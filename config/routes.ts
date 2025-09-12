@@ -40,12 +40,17 @@ export default [
     icon: "smile",
     component: "./Welcome",
   },
-
   {
     path: "/formdesign",
     name: "formDesign",
     layout: false,
     component: "./layout/admin/formDesign",
+  },
+  {
+    path: "/home/:uiType",
+    name: "home",
+    layout: false,
+    component: "./layout/front/$home",
   },
   {
     name: "list.table-list",
