@@ -13,7 +13,7 @@ const header = () => {
     },
   ];
   return (
-    <div className="px-2 flex justify-between items-center">
+    <div className="px-2 flex justify-between items-center bg-black bg-opacity-30">
       <h1 className="text-sm text-white font-bold">星致科技</h1>
       <div className="flex gap-2 items-center mr-4">
         {/* 设置 */}

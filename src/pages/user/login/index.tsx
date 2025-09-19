@@ -1,6 +1,7 @@
+import { loginApi } from "@/api/methods/login";
 import { Footer } from "@/components";
-import { login } from "@/services/ant-design-pro/api";
 import { getFakeCaptcha } from "@/services/ant-design-pro/login";
+import localStorage from "@/utils/localStorage";
 import {
   AlipayCircleOutlined,
   LockOutlined,
@@ -27,7 +28,6 @@ import { createStyles } from "antd-style";
 import React, { useState } from "react";
 import { flushSync } from "react-dom";
 import Settings from "../../../../config/defaultSettings";
-
 const useStyles = createStyles(({ token }) => {
   return {
     action: {
@@ -118,13 +118,12 @@ const Login: React.FC = () => {
   const { message } = App.useApp();
   const intl = useIntl();
 
-  const fetchUserInfo = async () => {
-    const userInfo = await initialState?.fetchUserInfo?.();
-    if (userInfo) {
+  const fetchUserInfo = (token: string) => {
+    if (token) {
       flushSync(() => {
         setInitialState((s) => ({
           ...s,
-          currentUser: userInfo,
+          token: token,
         }));
       });
     }
@@ -133,27 +132,28 @@ const Login: React.FC = () => {
   const handleSubmit = async (values: API.LoginParams) => {
     try {
       // 登录
-      const msg = await login({ ...values, type });
-      if (msg.status === "ok") {
+      const res: any = await loginApi.login({ ...values });
+      if (res.code === 200) {
+        localStorage.setValue("token", res.sessionId);
+        localStorage.setValue("userInfo", res.mainUser);
+        localStorage.setValue("userRBAC", res.userRBACInfo);
         const defaultLoginSuccessMessage = intl.formatMessage({
           id: "pages.login.success",
           defaultMessage: "登录成功！",
         });
+        fetchUserInfo(res.sessionId);
         message.success(defaultLoginSuccessMessage);
-        await fetchUserInfo();
         const urlParams = new URL(window.location.href).searchParams;
         window.location.href = urlParams.get("redirect") || "/";
         return;
       }
-      console.log(msg);
       // 如果失败去设置用户错误信息
-      setUserLoginState(msg);
+      setUserLoginState(res);
     } catch (error) {
       const defaultLoginFailureMessage = intl.formatMessage({
         id: "pages.login.failure",
         defaultMessage: "登录失败，请重试！",
       });
-      console.log(error);
       message.error(defaultLoginFailureMessage);
     }
   };
@@ -235,22 +235,22 @@ const Login: React.FC = () => {
           {type === "account" && (
             <>
               <ProFormText
-                name="username"
-                initialValue="admin"
+                name="loginName"
+                initialValue="liuxiaomei"
                 fieldProps={{
                   size: "large",
                   prefix: <UserOutlined />,
                 }}
                 placeholder={intl.formatMessage({
-                  id: "pages.login.username.placeholder",
-                  defaultMessage: "用户名: admin or user",
+                  id: "pages.login.loginName.placeholder",
+                  defaultMessage: "请输入用户名",
                 })}
                 rules={[
                   {
                     required: true,
                     message: (
                       <FormattedMessage
-                        id="pages.login.username.required"
+                        id="pages.login.loginName.required"
                         defaultMessage="请输入用户名!"
                       />
                     ),
@@ -259,14 +259,14 @@ const Login: React.FC = () => {
               />
               <ProFormText.Password
                 name="password"
-                initialValue="ant.design"
+                initialValue="12345"
                 fieldProps={{
                   size: "large",
                   prefix: <LockOutlined />,
                 }}
                 placeholder={intl.formatMessage({
                   id: "pages.login.password.placeholder",
-                  defaultMessage: "密码: ant.design",
+                  defaultMessage: "请输入密码",
                 })}
                 rules={[
                   {

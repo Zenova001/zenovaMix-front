@@ -27,6 +27,6 @@ const DynamicComponent = ({ type, ...props }: any) => {
   if (!Component) {
     return <div>未知组件类型: {type}</div>;
   }
-  return <Component {...props} />;
+  return <Component {...props} options={props?.selectOptionArray || []} />;
 };
 export default DynamicComponent;

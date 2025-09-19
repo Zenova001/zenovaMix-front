@@ -14,7 +14,7 @@ const MyIcon = ({ iconName, color, size, ...restProps }: Icon) => {
       },
     },
     scriptUrl:
-      "https://at.alicdn.com/t/c/font_5018337_pnecweicl9.js?spm=a313x.manage_type_myprojects.i1.10.40373a817XVQMl&file=font_5018337_pnecweicl9.js",
+      "https://at.alicdn.com/t/c/font_5018337_nqj25hkef4e.js?spm=a313x.manage_type_myprojects.i1.10.40373a81WOI0Jt&file=font_5018337_nqj25hkef4e.js",
   });
   return <IconFont {...restProps} type={iconName} />;
 };

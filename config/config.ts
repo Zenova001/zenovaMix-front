@@ -66,6 +66,11 @@ export default defineConfig({
       changeOrigin: true,
       pathRewrite: { "^/api": "" },
     },
+    "/by": {
+      target: "https://cn.bing.com/",
+      changeOrigin: true,
+      pathRewrite: { "^/by": "" },
+    },
   },
   /**
    * @name 快速热更新配置

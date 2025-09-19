@@ -53,6 +53,36 @@ export default [
     component: "./layout/front/$home",
   },
   {
+    path: "/home",
+    name: "home",
+    layout: false,
+    loading: false,
+    component: "./layout/front/$home",
+    routes: [
+      {
+        path: "/home/macui",
+        name: "macui",
+        layout: false,
+        loading: false,
+        component: "./layout/front/$home/macUI",
+      },
+      {
+        path: "/home/windowsui",
+        name: "windowsui",
+        layout: false,
+        loading: false,
+        component: "./layout/front/$home/windowsUI",
+      },
+      {
+        path: "/home/:uiType/:modalName",
+        name: "modal",
+        layout: false,
+        loading: false,
+        component: "./layout/front/$home/Modal",
+      },
+    ],
+  },
+  {
     name: "list.table-list",
     icon: "table",
     path: "/list",

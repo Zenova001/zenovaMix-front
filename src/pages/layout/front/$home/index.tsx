@@ -1,15 +1,48 @@
-import { useParams } from "@umijs/max";
+import { homeApi } from "@/api/methods/other";
+import { Outlet, useParams } from "@umijs/max";
+import { useEffect, useState } from "react";
 import Footer from "../components/footer";
 import Header from "../components/header";
-import MacUI from "./macUI";
-import WindowsUI from "./windowsUI";
+
 const home = (props: any) => {
   const params = useParams();
+  const [wallpaperList, setWallpaperList] = useState([]);
+  const [currentWallpaper, setCurrentWallpaper]: any = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  useEffect(() => {
+    homeApi.getHomeWallpaper().then((res: any) => {
+      setWallpaperList(res.images);
+      setCurrentWallpaper(res.images[0]);
+    });
+    // 轮播定时器
+    const timer = setInterval(() => {
+      if (currentIndex === wallpaperList.length - 1) {
+        setCurrentIndex(0);
+      }
+      setCurrentIndex((prevIndex) => {
+        // 计算下一个索引，自动循环
+        const nextIndex = (prevIndex + 1) % wallpaperList.length;
+        // 同步更新当前壁纸
+        setCurrentWallpaper(wallpaperList[nextIndex]);
+        return nextIndex;
+      });
+    }, 60000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [wallpaperList.length]);
+
   return (
-    <div className="h-screen flex flex-col bg-[url('https://wallpaperm.cmcm.com/398f4912b45260cca24eb3ec9b37e711.jpg')]">
+    <div
+      className={`h-screen flex flex-col md:bg-cover`}
+      style={{
+        backgroundImage: `url(https://cn.bing.com${currentWallpaper.url})`,
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <Header />
       <div className="flex-1">
-        {params.uiType === "macUi" ? <MacUI /> : <WindowsUI />}
+        <Outlet/>
       </div>
       <Footer />
     </div>
