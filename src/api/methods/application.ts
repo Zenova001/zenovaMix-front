@@ -28,5 +28,13 @@ const applicationApi = {
       params.filterConditionList
     );
   },
+  /**
+   * 根据表单ID获取表单新增布局信息
+   */
+  getFormLayout: (params?: any) => {
+    return alovaInstance.Post(
+      `/saas/customFormLayout/getCustomFormLayoutListByUuidAndRelatedFormIdAndHrupList?relatedFormId=${params.relatedFormId}`
+    );
+  },
 };
 export { applicationApi };

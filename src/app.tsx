@@ -19,6 +19,7 @@ export async function getInitialState(): Promise<{
   currentUser?: API.CurrentUser;
   loading?: boolean;
   token?: string | null;
+  isMobile?: boolean; // 新增设备类型判断
   fetchUserInfo?: () => Promise<API.CurrentUser | undefined>;
 }> {
   // const fetchUserInfo = async () => {
@@ -47,9 +48,19 @@ export async function getInitialState(): Promise<{
   //     settings: defaultSettings as Partial<LayoutSettings>,
   //   };
   // }
+  // 判断是否为移动设备
+  let isMobile =
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      typeof navigator !== "undefined" ? navigator.userAgent : ""
+    );
+  // 窗口宽度小于 768 也视为移动端
+  if (typeof window !== "undefined" && window.innerWidth < 768) {
+    isMobile = true;
+  }
   return {
     token: localStorage.getValue("token"),
     settings: defaultSettings as Partial<LayoutSettings>,
+    isMobile,
   };
 }
 

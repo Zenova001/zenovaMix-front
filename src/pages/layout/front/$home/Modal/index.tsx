@@ -3,8 +3,7 @@ import MyIcon from "@/components/MyIcon";
 import DynamicComponent from "@/pages/layout/admin/formDesign/components/DynamicComponent";
 import type { ActionType } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
-import { history, useLocation, useParams } from "@umijs/max";
-
+import { history, useLocation, useModel, useParams } from "@umijs/max";
 import {
   Button,
   Col,
@@ -15,7 +14,17 @@ import {
   theme,
   Tree,
 } from "antd";
-import { NavBar, SideBar, Tabs } from "antd-mobile";
+import {
+  Card,
+  Empty,
+  Grid,
+  Button as MobileButton,
+  Form as MobileForm,
+  NavBar,
+  SideBar,
+  Swiper,
+  TreeSelect,
+} from "antd-mobile";
 import { useEffect, useRef, useState } from "react";
 import "./index.less";
 type GithubIssueItem = {
@@ -37,27 +46,24 @@ const { Sider, Header, Content, Footer } = Layout;
 const { DirectoryTree } = Tree;
 const Dialog = ({ open, close, ...props }: any) => {
   const [fullScreen, setFullScreen] = useState(false);
+  const { initialState } = useModel("@@initialState");
+  const isMobile = initialState?.isMobile || false;
   const { search } = useLocation();
   const appId = new URLSearchParams(search).get("appId");
   const actionRef = useRef<ActionType>(null);
-  useEffect(() => {
-    window.addEventListener("resize", () => {
-      setFullScreen(window.innerWidth < 768);
-    });
-    return () => {
-      window.removeEventListener("resize", () => {
-        setFullScreen(window.innerWidth < 768);
-      });
-    };
-  }, []);
+
   // 获取应用详情
   const [appInfo, setAppInfo]: any = useState<GithubIssueItem>();
   // 目录树
   const [treeData, setTreeData]: any = useState<GithubIssueItem[]>([]);
-  // 表单数据
-  const [formDataList, setFormDataList]: any = useState<GithubIssueItem[]>([]);
+  // 选中表单
+  const [selectFormInfo, setSelectFormInfo]: any = useState("");
   // 选中的表单数据
   const [selectedForm, setSelectedForm]: any = useState<GithubIssueItem[]>();
+  // 移动端表单数据
+  const [mobileFormDataList, setMobileFormDataList]: any = useState<
+    GithubIssueItem[]
+  >([]);
   const getFormDataList = async (sendData: any) => {
     // 点击目录树节点，获取表单数据
     const res: any = await applicationApi.getFormData(sendData);
@@ -143,16 +149,18 @@ const Dialog = ({ open, close, ...props }: any) => {
       });
       setAppInfo(res.data);
       setTreeData(formatTreeData(res.data?.objectGroupInfo || []));
+      setActiveKey(res.data?.objectGroupInfo[0]?.id || "");
       if (res.data?.objectGroupInfo[0].children?.length) {
         setSelectedForm(res.data?.objectGroupInfo[0].children[0]);
       } else {
         setSelectedForm(res.data?.objectGroupInfo[0]);
       }
     };
-
     const [hoveredDataId, setHoveredDataId] = useState<string | null>(null);
     const [clickedDataId, setClickedDataId] = useState<string | null>(null);
-    const editDataRef = useRef(null);
+    const swiperRef: any = useRef(null);
+    const [activeKey, setActiveKey] = useState<string | null>(null);
+    const [formLayout, setFormLayout]: any = useState([]);
     useEffect(() => {
       getAppInfo();
     }, [appId]);
@@ -181,7 +189,6 @@ const Dialog = ({ open, close, ...props }: any) => {
                   {...JSON.parse(item.componentInfo)}
                   value={record[item.fieldName]}
                   label={false}
-                  ref={editDataRef}
                   onBlur={() => setClickedDataId(null)}
                 />
               ) : (
@@ -222,168 +229,300 @@ const Dialog = ({ open, close, ...props }: any) => {
       // 对原始数据数组的每个节点执行转换
       return rawData.map(transformNode);
     };
-
+    // 获取表单布局信息
+    const getFormLayout = async (formId: string) => {
+      const res: any = await applicationApi.getFormLayout({
+        relatedFormId: formId,
+      });
+      setFormLayout(res?.data ?? []);
+    };
+    const handleAddBtn = () => {
+      getFormLayout(selectFormInfo?.id || "");
+      swiperRef.current?.swipeTo(2);
+    };
     return (
       <div className="h-full w-full overflow-y-auto overflow-x-hidden">
-        <ConfigProvider theme={themeConfig}>
-          <div className="md:block hidden">
-            <Layout style={{ height: "100%", minHeight: "auto" }}>
-              <Sider
-                width="18%"
-                style={{
-                  backgroundColor: "transparent",
-                  padding: "4px",
-                  borderRight: "1px solid rgba(253, 253, 253, 0.12)",
-                }}
-              >
-                {selectedForm?.id && (
-                  <DirectoryTree
-                    icon={null}
-                    defaultSelectedKeys={[selectedForm?.id]}
-                    fieldNames={{
-                      title: "formName",
-                      key: "id",
-                      children: "children",
-                    }}
-                    titleRender={(node: any) => {
-                      if (node.isGroup) {
-                        return (
-                          <div className="flex items-center gap-2">
-                            <MyIcon iconName="nova-Group" />
-                            {node.formName}
-                          </div>
-                        );
-                      }
-                      return (
-                        <div
-                          className="flex items-center gap-2"
-                          onClick={() => onTreeNodeClick(node)}
-                        >
-                          <MyIcon iconName="nova-gform" />
-                          {node.formName}
-                        </div>
-                      );
-                    }}
-                    draggable
-                    defaultExpandAll
-                    treeData={treeData}
-                  />
-                )}
-              </Sider>
-              <Layout>
-                <Content style={{ padding: "4px" }}>
-                  {selectedForm && (
-                    <ProTable<GithubIssueItem>
-                      tableClassName="app-data-table"
-                      columns={handleColumns(
-                        selectedForm?.customFormFieldList || []
-                      )}
-                      actionRef={actionRef}
-                      cardBordered
-                      request={async (params: any, sort, filter) => {
-                        // 处理默认过滤条件：如果 filter 为空，则使用初始值
-                        const finalFilter = [
-                          {
-                            condition: "=",
-                            field: "1",
-                            logicalConnectionWord: "AND",
-                            value: "1",
-                          },
-                        ];
-                        const msg: any = await getFormDataList({
-                          page: params.current,
-                          size: params.pageSize,
-                          tableName: selectedForm?.formFieldDataTable,
-                          filterConditionList: finalFilter,
-                        });
-                        return {
-                          data: msg.list,
-                          success: true,
-                          total: msg.total,
-                        };
-                      }}
-                      scroll={{ x: 200 * 5 }}
-                      editable={{
-                        type: "multiple",
-                      }}
-                      pagination={{
-                        showSizeChanger: true,
-                      }}
-                      columnsState={{
-                        persistenceKey: "pro-table-singe-demos",
-                        persistenceType: "localStorage",
-                      }}
-                      rowKey="id"
-                      search={{
-                        labelWidth: "auto",
-                      }}
-                      options={{
-                        fullScreen: true,
-                      }}
-                      form={{
-                        // 由于配置了 transform，提交的参数与定义的不同这里需要转化一下
-                        syncToUrl: (values, type) => {
-                          if (type === "get") {
-                            return {
-                              ...values,
-                              created_at: [values.startTime, values.endTime],
-                            };
-                          }
-                          return values;
-                        },
-                      }}
-                      dateFormatter="string"
-                      headerTitle={selectedForm?.formName || "高级表格"}
-                      toolBarRender={() => [
-                        <Button key="button" type="primary">
-                          新建
-                        </Button>,
-                      ]}
-                    />
-                  )}
-                </Content>
-              </Layout>
-            </Layout>
-          </div>
-          <div className="md:hidden block bg-white h-full">
-            <NavBar>{appInfo?.appModuleName ?? ""}</NavBar>
-            <Tabs>
-              <Tabs.Tab title="待办" key="todo">
-                待办
-              </Tabs.Tab>
-              <Tabs.Tab title="待阅" key="toread">
-                待阅
-              </Tabs.Tab>
-              <Tabs.Tab title="已办" key="do">
-                已办
-              </Tabs.Tab>
-              <Tabs.Tab title="已阅" key="read">
-                已办
-              </Tabs.Tab>
-              <Tabs.Tab title="查看数据" key="data">
-                <div className="flex w-full h-full">
-                  <SideBar>
+        {isMobile ? (
+          <div className=" flex bg-white h-full flex-col overflow-hidden">
+            <Swiper
+              indicator={() => null}
+              style={{ height: "100%" }}
+              allowTouchMove={false}
+              ref={swiperRef}
+            >
+              {/* 表单选择页 */}
+              <Swiper.Item>
+                <NavBar>{appInfo?.appModuleName ?? ""}</NavBar>
+                <div className="flex flex-1">
+                  <div>
+                    <SideBar activeKey={activeKey} onChange={setActiveKey}>
+                      {treeData.map((item: any) => (
+                        <SideBar.Item key={item.id} title={item.formName} />
+                      ))}
+                    </SideBar>
+                  </div>
+                  <div className="w-full bg-white">
                     {treeData.map((item: any) => (
-                      <SideBar.Item key={item.id} title={item.formName} />
-                    ))}
-                  </SideBar>
-                  <div className="flex-1">
-                    {treeData.map((item: any) => (
-                      <div key={item.id} className="w-full">
-                        {item.children?.map((child: any) => (
-                          <div key={child.id}>
-                            <h2 id={`anchor-${child.id}`}>{child.formName}</h2>
-                            {child.text}
-                          </div>
-                        ))}
+                      <div
+                        key={item.id}
+                        className={`block h-full overflow-auto ${
+                          activeKey === item.id ? "block" : "hidden"
+                        }`}
+                      >
+                        {item.children.length ? (
+                          <TreeSelect
+                            fieldNames={{
+                              label: "formName",
+                              value: "id",
+                              children: "children",
+                            }}
+                            onChange={async (val: any, ext: any) => {
+                              if (ext.options[0]?.children?.length === 0) {
+                                swiperRef.current?.swipeTo(1);
+                                setSelectFormInfo(ext.options[0]);
+                                const res = await getFormDataList({
+                                  page: 1,
+                                  size: 10,
+                                  tableName: ext.options[0].formFieldDataTable,
+                                  filterConditionList: [
+                                    {
+                                      condition: "=",
+                                      field: "1",
+                                      logicalConnectionWord: "AND",
+                                      value: "1",
+                                    },
+                                  ],
+                                });
+                                setMobileFormDataList(res.list);
+                              }
+                            }}
+                            options={item.children}
+                          />
+                        ) : (
+                          <Empty
+                            style={{ padding: "64px 0" }}
+                            imageStyle={{ width: 128 }}
+                            description="暂无数据"
+                          />
+                        )}
                       </div>
                     ))}
                   </div>
                 </div>
-              </Tabs.Tab>
-            </Tabs>
+              </Swiper.Item>
+              {/* 数据页 */}
+              <Swiper.Item>
+                <div className="h-full flex flex-col">
+                  <NavBar onBack={() => swiperRef.current?.swipeTo(0)}>
+                    {selectFormInfo?.formName ?? ""}
+                  </NavBar>
+                  {/* 数据列表 */}
+                  <div className="p-2 flex-1 bg-gray-100 space-y-2 overflow-auto relative">
+                    {mobileFormDataList?.length === 0 && (
+                      <div>
+                        <Empty
+                          style={{ padding: "64px 0" }}
+                          imageStyle={{ width: 128 }}
+                          description="暂无数据"
+                        />
+                      </div>
+                    )}
+                    {mobileFormDataList?.map((data: any) => (
+                      <Card title={data?.data_name ?? ""} key={data.id}>
+                        <Grid columns={2} gap={8}>
+                          {selectFormInfo?.customFormFieldList?.map(
+                            (item: any) => (
+                              <Grid.Item span={1} key={item.id}>
+                                <div key={item.fieldName}>
+                                  <span className="text-stone-800">
+                                    {item?.fieldShowName ?? ""}：
+                                  </span>
+                                  <span className="text-black">
+                                    {data[item?.fieldName ?? ""]}
+                                  </span>
+                                </div>
+                              </Grid.Item>
+                            )
+                          )}
+                        </Grid>
+                      </Card>
+                    ))}
+                  </div>
+                  <div className="sticky flex items-center justify-center bottom-0 p-2 bg-white">
+                    <MobileButton block color="primary" onClick={handleAddBtn}>
+                      新增
+                    </MobileButton>
+                  </div>
+                </div>
+              </Swiper.Item>
+              {/* 新增页 */}
+              <Swiper.Item>
+                <div className="h-full flex flex-col">
+                  <NavBar onBack={() => swiperRef.current?.swipeTo(1)}>
+                    {selectFormInfo?.formName ?? ""}
+                  </NavBar>
+                  <div className="p-2 flex-1 bg-gray-100 space-y-2 overflow-auto relative">
+                    {formLayout.length > 0 ? (
+                      <MobileForm
+                        name="mobileForm"
+                        footer={
+                          <MobileButton
+                            block
+                            type="submit"
+                            color="primary"
+                            size="large"
+                          >
+                            提交
+                          </MobileButton>
+                        }
+                      >
+                        {JSON.parse(
+                          formLayout[0].layoutInfo
+                        ).allFormComponentInfo?.map((component: any) => (
+                          <MobileForm.Item
+                            key={component.componentId}
+                            name={component.componentId}
+                            label={component?.label ?? ""}
+                            rules={component?.rules || []}
+                          >
+                            <DynamicComponent
+                              {...component.setting}
+                              key={component.componentId}
+                              type={component?.componentType ?? ""}
+                              {...component}
+                            />
+                          </MobileForm.Item>
+                        ))}
+                      </MobileForm>
+                    ) : null}
+                  </div>
+                </div>
+              </Swiper.Item>
+            </Swiper>
           </div>
-        </ConfigProvider>
+        ) : (
+          <ConfigProvider theme={themeConfig}>
+            <div className="h-full">
+              <Layout style={{ height: "100%", minHeight: "auto" }}>
+                <Sider
+                  width="18%"
+                  style={{
+                    backgroundColor: "transparent",
+                    padding: "4px",
+                    borderRight: "1px solid rgba(253, 253, 253, 0.12)",
+                  }}
+                >
+                  {selectedForm?.id && (
+                    <DirectoryTree
+                      icon={null}
+                      defaultSelectedKeys={[selectedForm?.id]}
+                      fieldNames={{
+                        title: "formName",
+                        key: "id",
+                        children: "children",
+                      }}
+                      titleRender={(node: any) => {
+                        if (node.isGroup) {
+                          return (
+                            <div className="flex items-center gap-2">
+                              <MyIcon iconName="nova-Group" />
+                              {node.formName}
+                            </div>
+                          );
+                        }
+                        return (
+                          <div
+                            className="flex items-center gap-2"
+                            onClick={() => onTreeNodeClick(node)}
+                          >
+                            <MyIcon iconName="nova-gform" />
+                            {node.formName}
+                          </div>
+                        );
+                      }}
+                      draggable
+                      defaultExpandAll
+                      treeData={treeData}
+                    />
+                  )}
+                </Sider>
+                <Layout>
+                  <Content style={{ padding: "4px" }}>
+                    {selectedForm && (
+                      <ProTable<GithubIssueItem>
+                        tableClassName="app-data-table"
+                        columns={handleColumns(
+                          selectedForm?.customFormFieldList || []
+                        )}
+                        actionRef={actionRef}
+                        cardBordered
+                        request={async (params: any, sort, filter) => {
+                          // 处理默认过滤条件：如果 filter 为空，则使用初始值
+                          const finalFilter = [
+                            {
+                              condition: "=",
+                              field: "1",
+                              logicalConnectionWord: "AND",
+                              value: "1",
+                            },
+                          ];
+                          const msg: any = await getFormDataList({
+                            page: params.current,
+                            size: params.pageSize,
+                            tableName: selectedForm?.formFieldDataTable,
+                            filterConditionList: finalFilter,
+                          });
+                          return {
+                            data: msg.list,
+                            success: true,
+                            total: msg.total,
+                          };
+                        }}
+                        scroll={{ x: 200 * 5 }}
+                        editable={{
+                          type: "multiple",
+                        }}
+                        pagination={{
+                          showSizeChanger: true,
+                        }}
+                        columnsState={{
+                          persistenceKey: "pro-table-singe-demos",
+                          persistenceType: "localStorage",
+                        }}
+                        rowKey="id"
+                        search={{
+                          labelWidth: "auto",
+                        }}
+                        options={{
+                          fullScreen: true,
+                        }}
+                        form={{
+                          // 由于配置了 transform，提交的参数与定义的不同这里需要转化一下
+                          syncToUrl: (values, type) => {
+                            if (type === "get") {
+                              return {
+                                ...values,
+                                created_at: [values.startTime, values.endTime],
+                              };
+                            }
+                            return values;
+                          },
+                        }}
+                        dateFormatter="string"
+                        headerTitle={selectedForm?.formName || "高级表格"}
+                        toolBarRender={() => [
+                          <Button key="button" type="primary">
+                            新建
+                          </Button>,
+                        ]}
+                      />
+                    )}
+                  </Content>
+                </Layout>
+              </Layout>
+            </div>
+          </ConfigProvider>
+        )}
       </div>
     );
   };
@@ -391,7 +530,7 @@ const Dialog = ({ open, close, ...props }: any) => {
     <div className="h-full w-full">
       <Modal
         wrapClassName="zenova-modal"
-        title={header()}
+        title={!isMobile && header()}
         open={true}
         centered
         {...props}
@@ -401,7 +540,7 @@ const Dialog = ({ open, close, ...props }: any) => {
         mask={false}
         width={fullScreen ? "100vw" : 1500}
         styles={
-          fullScreen && {
+          (fullScreen || isMobile) && {
             content: {
               height: "100vh",
               width: "100%",
