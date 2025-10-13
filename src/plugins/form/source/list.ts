@@ -9,5 +9,106 @@ const list = [
     value: "custom_input",
     icon: "nova-input",
   },
+  {
+    label: "密码框",
+    value: "custom_inputPassword",
+    icon: "nova-mimakuang",
+  },
+  {
+    label: "文本框",
+    value: "custom_inputTextarea",
+    icon: "nova-wenbenyu",
+  },
+  {
+    label: "数字输入框",
+    value: "custom_inputNumber",
+    icon: "nova-fuhao-shuzishurukuang",
+  },
+  {
+    label: "金额输入框",
+    value: "custom_inputMoney",
+    icon: "nova-chongzhi",
+  },
+  {
+    label: "日期时间",
+    value: "custom_date",
+    icon: "nova-riqishijian_line",
+  },
+  {
+    label: "下拉选择框",
+    value: "custom_select",
+    icon: "nova-xialaxuanzekuang",
+  },
+  {
+    label: "复选框",
+    value: "custom_checkBox",
+    icon: "nova-fuxuankuangduoge",
+  },
+  {
+    label: "级联选择器",
+    value: "custom_cascader",
+    icon: "nova-jilianxuanzeqi",
+  },
+  {
+    label: "多表头",
+    value: "custom_input",
+    icon: "nova-a-duobiaotou15x",
+  },
+  {
+    label: "明细表",
+    value: "custom_input",
+    icon: "nova-caigoufapiaomingxibiao",
+  },
+  {
+    label: "地址本",
+    value: "custom_addressBook",
+    icon: "nova-tongxunlu",
+  },
+
+  {
+    label: "步骤条",
+    value: "custom_step",
+    icon: "nova-dagang-buzhoutiao_buzhoutiao",
+  },
+  {
+    label: "评分",
+    value: "custom_rate",
+    icon: "nova-pingfen",
+  },
+  {
+    label: "滑块",
+    value: "custom_slider",
+    icon: "nova-huakuai",
+  },
+  {
+    label: "二维码",
+    value: "custom_qrcode",
+    icon: "nova-erweima",
+  },
+  {
+    label: "条形码",
+    value: "custom_barcode",
+    icon: "nova-tiaoxingma",
+  },
+  {
+    label: "地图PDA",
+    value: "custom_mapPDA",
+    icon: "nova-ditu",
+  },
+  {
+    label: "上传",
+    value: "custom_upload",
+    icon: "nova-yunshangchuan",
+  },
+  {
+    label: "按钮",
+    value: "custom_button",
+    icon: "nova-anniu1",
+  },
+  {
+    label: "开关",
+    value: "custom_switch",
+    icon: "nova-kaiguan",
+  },
 ];
 export default list;

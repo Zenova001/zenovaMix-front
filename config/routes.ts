@@ -24,15 +24,10 @@ export default [
     redirect: "/welcome",
   },
   {
-    path: "/user",
+    name: "login",
+    path: "/login",
     layout: false,
-    routes: [
-      {
-        name: "login",
-        path: "/user/login",
-        component: "./user/login",
-      },
-    ],
+    component: "./login",
   },
   {
     path: "/welcome",

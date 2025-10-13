@@ -36,5 +36,27 @@ const applicationApi = {
       `/saas/customFormLayout/getCustomFormLayoutListByUuidAndRelatedFormIdAndHrupList?relatedFormId=${params.relatedFormId}`
     );
   },
+  /**
+   * 根据数据ID,数据表名,布局表名获取字段以及组件信息
+   */
+  getFormFieldAndComponent: (params?: any) => {
+    return alovaInstance.Post(
+      `/saas/customObjectData/getFormFieldAndLayoutData?id=${params.id}&formFiledDataTableName=${params.formFiledDataTableName}&formLayoutDataTableName=${params.formLayoutDataTableName}`
+    );
+  },
+  /**
+   * 更改单个数据信息
+   */
+  saveFormData: (params?: any) => {
+    return alovaInstance.Post(
+      `/saas/customObjectData/updateCustomObjectDataListByFilterConditionsWithBusinessLogic?caId=${params.caId}&tableName=${params.tableName}&excludeAppId=${params.excludeAppId}`,
+      {
+        customObjectData: params.customObjectData,
+        operator: params.operator,
+        noUpdateColumnName: params.noUpdateColumnName,
+        filterConditionList: params.filterConditionList,
+      }
+    );
+  },
 };
 export { applicationApi };

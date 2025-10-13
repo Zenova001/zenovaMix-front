@@ -1,0 +1,45 @@
+import AddressBookConfig from "./config/addressBook";
+import ButtonConfig from "./config/button";
+import CascaderConfig from "./config/cascader";
+import CheckBoxConfig from "./config/checkBox";
+import InputConfig from "./config/input";
+import MoneyConfig from "./config/money";
+import NumberConfig from "./config/number";
+import PasswordConfig from "./config/password";
+import RadioConfig from "./config/radio";
+import RateConfig from "./config/rate";
+import SelectConfig from "./config/select";
+import TextareaConfig from "./config/textarea";
+const configComponents: any = {
+  custom_input: InputConfig,
+  custom_button: ButtonConfig,
+  custom_select: SelectConfig,
+  custom_addressBook: AddressBookConfig,
+  custom_checkBox: CheckBoxConfig,
+  custom_inputPassword: PasswordConfig,
+  custom_inputTextarea: TextareaConfig,
+  custom_inputNumber: NumberConfig,
+  custom_inputMoney: MoneyConfig,
+  custom_cascader: CascaderConfig,
+  custom_rate: RateConfig,
+  custom_radio: RadioConfig,
+};
+const Right = (props: any) => {
+  const ConfigComponent = configComponents[props?.type] || null;
+  return (
+    <div className="w-full h-full overflow-auto">
+      {props?.type ? (
+        <ConfigComponent
+          component={props?.component}
+          allComponents={props?.allComponents}
+          onChangeComponent={props?.onChangeComponent}
+        />
+      ) : (
+        <div className="text-center h-full flex items-center justify-center text-gray-400">
+          请点击选中设计器中的组件进行配置
+        </div>
+      )}
+    </div>
+  );
+};
+export default Right;

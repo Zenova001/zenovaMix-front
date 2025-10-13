@@ -1,6 +1,8 @@
 import { applicationApi } from "@/api/methods/application";
+import DynamicComponent from "@/components/DynamicComponent/application";
+import Loading from "@/components/Loading";
 import MyIcon from "@/components/MyIcon";
-import DynamicComponent from "@/pages/layout/admin/formDesign/components/DynamicComponent";
+import { decryptUserInfo } from "@/utils/decrypt";
 import type { ActionType } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
 import { history, useLocation, useModel, useParams } from "@umijs/max";
@@ -15,18 +17,26 @@ import {
   Tree,
 } from "antd";
 import {
+  ActionSheet,
   Card,
-  Empty,
+  ErrorBlock,
   Grid,
   Button as MobileButton,
+  Dropdown as MobileDropdown,
   Form as MobileForm,
+  Modal as MobileModal,
+  Tag as MobileTag,
+  Toast as MobileToast,
   NavBar,
+  SearchBar,
+  Selector,
   SideBar,
   Swiper,
   TreeSelect,
 } from "antd-mobile";
 import { useEffect, useRef, useState } from "react";
 import "./index.less";
+
 type GithubIssueItem = {
   url: string;
   id: number;
@@ -49,9 +59,9 @@ const Dialog = ({ open, close, ...props }: any) => {
   const { initialState } = useModel("@@initialState");
   const isMobile = initialState?.isMobile || false;
   const { search } = useLocation();
+  const params = useParams();
   const appId = new URLSearchParams(search).get("appId");
   const actionRef = useRef<ActionType>(null);
-
   // 获取应用详情
   const [appInfo, setAppInfo]: any = useState<GithubIssueItem>();
   // 目录树
@@ -64,9 +74,28 @@ const Dialog = ({ open, close, ...props }: any) => {
   const [mobileFormDataList, setMobileFormDataList]: any = useState<
     GithubIssueItem[]
   >([]);
+  // 移动端分页
+  const [mobilePage, setMobilePage]: any = useState(1);
+  // 活动面板
+  const [actionVisible, setActionVisible]: any = useState(false);
+  // total 总数
+  const [total, setTotal]: any = useState(0);
+  // 获取表单数据
+  const getFormData = async (params: any) => {
+    const res = await getFormDataList({
+      page: mobilePage,
+      size: 10,
+      tableName: params.tableName,
+      filterConditionList: params.filterConditionList,
+    });
+    setMobileFormDataList(res.list);
+  };
+  // 用户信息
+  const userInfo = decryptUserInfo();
   const getFormDataList = async (sendData: any) => {
     // 点击目录树节点，获取表单数据
     const res: any = await applicationApi.getFormData(sendData);
+    setTotal(res?.total || 0);
     return res;
   };
   // 目录树点击事件
@@ -75,7 +104,6 @@ const Dialog = ({ open, close, ...props }: any) => {
     actionRef.current?.reload();
   };
   const header = () => {
-    const params = useParams();
     return (
       <div>
         <Row>
@@ -149,7 +177,7 @@ const Dialog = ({ open, close, ...props }: any) => {
       });
       setAppInfo(res.data);
       setTreeData(formatTreeData(res.data?.objectGroupInfo || []));
-      setActiveKey(res.data?.objectGroupInfo[0]?.id || "");
+      setSideBarKey(res.data?.objectGroupInfo[0]?.id || "");
       if (res.data?.objectGroupInfo[0].children?.length) {
         setSelectedForm(res.data?.objectGroupInfo[0].children[0]);
       } else {
@@ -159,8 +187,24 @@ const Dialog = ({ open, close, ...props }: any) => {
     const [hoveredDataId, setHoveredDataId] = useState<string | null>(null);
     const [clickedDataId, setClickedDataId] = useState<string | null>(null);
     const swiperRef: any = useRef(null);
-    const [activeKey, setActiveKey] = useState<string | null>(null);
+    const scrollRef: any = useRef(null);
+    const [sideBarKey, setSideBarKey] = useState<string | null>(null);
     const [formLayout, setFormLayout]: any = useState([]);
+    const [editForm] = MobileForm.useForm();
+    // 选中的卡片数据
+    const [selectedData, setSelectedData]: any = useState("");
+    // 表单字段以及组件信息
+    const [formFieldAndComponent, setFormFieldAndComponent]: any = useState({});
+    // 搜索框
+    const [searchText, setSearchText]: any = useState("");
+    // 过滤条件
+    const [filterConditionList, setFilterConditionList]: any = useState([]);
+    // 加载状态
+    const [loading, setLoading]: any = useState(false);
+    // 操作key
+    const [activeKey, setActiveKey] = useState<string | null>(null);
+    // 过滤弹窗Ref
+    const filterDropdownRef: any = useRef(null);
     useEffect(() => {
       getAppInfo();
     }, [appId]);
@@ -236,9 +280,100 @@ const Dialog = ({ open, close, ...props }: any) => {
       });
       setFormLayout(res?.data ?? []);
     };
+    // 获取表单字段以及组件信息
+    const getFormFieldAndComponent = async (params?: any) => {
+      const res: any = await applicationApi.getFormFieldAndComponent(params);
+      setFormFieldAndComponent(res.formFiledData ?? {});
+    };
+    // 活动面板触发
+    const handleAction = async (action: any) => {
+      setActiveKey(action.key);
+      if (action.key === "edit" || action.key === "view") {
+        getFormFieldAndComponent({
+          id: selectedData?.id || "",
+          formFiledDataTableName: selectFormInfo?.formFieldDataTable || "",
+          formLayoutDataTableName: selectFormInfo?.formLayoutDataTable || "",
+        });
+        setActionVisible(false);
+        swiperRef.current?.swipeTo(3);
+      }
+    };
     const handleAddBtn = () => {
       getFormLayout(selectFormInfo?.id || "");
       swiperRef.current?.swipeTo(2);
+    };
+    // 当数据变化时更新表单值
+    useEffect(() => {
+      if (selectedData?.id && formFieldAndComponent?.obj_aev_layout) {
+        const layout = JSON.parse(formFieldAndComponent.obj_aev_layout);
+        const values = Object.fromEntries(
+          layout.allFormComponentInfo?.map((comp: any) => [
+            comp.fieldInfo?.coreFieldName,
+            comp.value ?? "",
+          ])
+        );
+        editForm.setFieldsValue(values);
+      }
+    }, [selectedData?.id, formFieldAndComponent?.obj_aev_layout, editForm]);
+    // 自定义右侧
+    const right = (
+      <div className="flex items-center gap-4 justify-end">
+        <div>
+          <MyIcon iconName="nova-fenxiang1" color="#333" size={18} />
+        </div>
+        <div>
+          <MyIcon iconName="nova-more" color="#333" size={24} />
+        </div>
+      </div>
+    );
+    // 处理提交
+    const handleSubmit = async () => {
+      const values = editForm.getFieldsValue();
+      const submitParams = {
+        customObjectData: {
+          data_name: selectedData?.data_name || "",
+          creater: JSON.stringify({
+            hrupId: `${userInfo.id}$user#`,
+            hrupName: userInfo.userName,
+          }),
+          modified_by: JSON.stringify({
+            hrupId: `${userInfo.id}$user#`,
+            hrupName: userInfo.userName,
+          }),
+          status: 1,
+          obj_aev_layout: formFieldAndComponent.obj_aev_layout || "",
+          obj_aev_layout_id: formFieldAndComponent.obj_aev_layout_id,
+          ...values,
+        },
+        operator: {
+          hrupId: `${userInfo.id}$user#`,
+          hrupName: userInfo.userName,
+        },
+        tableName: selectFormInfo?.formFieldDataTable || "",
+        excludeAppId: null,
+        noUpdateColumnName: ["id"],
+        caId: selectFormInfo?.id || "",
+        filterConditionList: [
+          {
+            condition: "=",
+            field: "id",
+            logicalConnectionWord: "AND",
+            value: selectedData?.id || "",
+          },
+        ],
+      };
+      const res: any = await applicationApi.saveFormData(submitParams);
+      if (res.code !== "200") {
+        MobileToast.show({
+          icon: "fail",
+          content: res.msg || "保存失败",
+        });
+        return;
+      }
+      MobileToast.show({
+        icon: "success",
+        content: "保存成功",
+      });
     };
     return (
       <div className="h-full w-full overflow-y-auto overflow-x-hidden">
@@ -252,10 +387,15 @@ const Dialog = ({ open, close, ...props }: any) => {
             >
               {/* 表单选择页 */}
               <Swiper.Item>
-                <NavBar>{appInfo?.appModuleName ?? ""}</NavBar>
+                <NavBar
+                  onBack={() => history.push(`/home/${params.uiType}`)}
+                  right={right}
+                >
+                  {appInfo?.appModuleName ?? ""}
+                </NavBar>
                 <div className="flex flex-1">
                   <div>
-                    <SideBar activeKey={activeKey} onChange={setActiveKey}>
+                    <SideBar activeKey={sideBarKey} onChange={setSideBarKey}>
                       {treeData.map((item: any) => (
                         <SideBar.Item key={item.id} title={item.formName} />
                       ))}
@@ -266,7 +406,7 @@ const Dialog = ({ open, close, ...props }: any) => {
                       <div
                         key={item.id}
                         className={`block h-full overflow-auto ${
-                          activeKey === item.id ? "block" : "hidden"
+                          sideBarKey === item.id ? "block" : "hidden"
                         }`}
                       >
                         {item.children.length ? (
@@ -280,9 +420,7 @@ const Dialog = ({ open, close, ...props }: any) => {
                               if (ext.options[0]?.children?.length === 0) {
                                 swiperRef.current?.swipeTo(1);
                                 setSelectFormInfo(ext.options[0]);
-                                const res = await getFormDataList({
-                                  page: 1,
-                                  size: 10,
+                                getFormData({
                                   tableName: ext.options[0].formFieldDataTable,
                                   filterConditionList: [
                                     {
@@ -293,17 +431,23 @@ const Dialog = ({ open, close, ...props }: any) => {
                                     },
                                   ],
                                 });
-                                setMobileFormDataList(res.list);
                               }
                             }}
                             options={item.children}
                           />
                         ) : (
-                          <Empty
-                            style={{ padding: "64px 0" }}
-                            imageStyle={{ width: 128 }}
-                            description="暂无数据"
-                          />
+                          <div>
+                            <ErrorBlock
+                              status="empty"
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            />
+                          </div>
                         )}
                       </div>
                     ))}
@@ -313,22 +457,201 @@ const Dialog = ({ open, close, ...props }: any) => {
               {/* 数据页 */}
               <Swiper.Item>
                 <div className="h-full flex flex-col">
-                  <NavBar onBack={() => swiperRef.current?.swipeTo(0)}>
+                  <NavBar
+                    right={right}
+                    onBack={() => {
+                      swiperRef.current?.swipeTo(0);
+                      filterDropdownRef.current?.close();
+                    }}
+                  >
                     {selectFormInfo?.formName ?? ""}
                   </NavBar>
+                  <div className="sticky flex justify-between top-0 bg-white p-2 gap-2 items-center">
+                    <SearchBar placeholder="请输入内容" className="flex-1" />
+                    <MobileDropdown ref={filterDropdownRef}>
+                      <MobileDropdown.Item
+                        key="filter"
+                        title={
+                          <div>
+                            <MyIcon
+                              iconName="nova-a-guangqi_guolv11x"
+                              size={22}
+                              color="#666"
+                            />
+                          </div>
+                        }
+                      >
+                        <div className="p-2">
+                          {selectFormInfo?.customFormFieldList?.length > 0 ? (
+                            <div>
+                              {selectFormInfo?.customFormFieldList
+                                ?.filter(
+                                  (item: any) =>
+                                    item.componentType === "custom_select" ||
+                                    item.componentType === "custom_radio"
+                                )
+                                .map((item: any) => (
+                                  <div className="mb-2" key={item.id}>
+                                    <p>{item?.fieldShowName ?? ""}</p>
+                                    <Selector
+                                      options={
+                                        JSON.parse(item?.componentInfo)
+                                          ?.selectOptionArray || []
+                                      }
+                                      multiple
+                                      onChange={(val: any) => {
+                                        setFilterConditionList(
+                                          val.map((f: any) => ({
+                                            condition: "=",
+                                            field: item.fieldName,
+                                            logicalConnectionWord: "AND",
+                                            value: f,
+                                          }))
+                                        );
+                                      }}
+                                    />
+                                  </div>
+                                ))}
+                              <div className="mb-2">
+                                <p>状态</p>
+                                <Selector
+                                  options={[
+                                    {
+                                      label: "有效",
+                                      value: "1",
+                                    },
+                                    {
+                                      label: "无效",
+                                      value: "0",
+                                    },
+                                  ]}
+                                  multiple
+                                  onChange={(val: any) => {
+                                    setFilterConditionList(
+                                      val.map((f: any) => ({
+                                        condition: "=",
+                                        field: "status",
+                                        logicalConnectionWord: "AND",
+                                        value: f,
+                                      }))
+                                    );
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <MobileButton
+                                  color="primary"
+                                  block
+                                  onClick={() => {
+                                    getFormData({
+                                      tableName:
+                                        selectFormInfo?.formFieldDataTable ||
+                                        "",
+                                      filterConditionList: [
+                                        ...filterConditionList,
+                                        {
+                                          condition: "=",
+                                          field: "1",
+                                          logicalConnectionWord: "AND",
+                                          value: "1",
+                                        },
+                                      ],
+                                    });
+                                    filterDropdownRef.current?.close();
+                                  }}
+                                >
+                                  确定
+                                </MobileButton>
+                              </div>
+                            </div>
+                          ) : (
+                            <ErrorBlock
+                              status="empty"
+                              style={{
+                                width: "100%",
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            />
+                          )}
+                        </div>
+                      </MobileDropdown.Item>
+                    </MobileDropdown>
+                  </div>
                   {/* 数据列表 */}
-                  <div className="p-2 flex-1 bg-gray-100 space-y-2 overflow-auto relative">
+                  <div
+                    className="p-2 flex-1 bg-gray-100 space-y-2 overflow-auto relative"
+                    ref={scrollRef}
+                    onScroll={async () => {
+                      if (total === mobileFormDataList?.length) return;
+                      if (
+                        scrollRef.current?.scrollTop +
+                          scrollRef.current?.clientHeight +
+                          50 >=
+                        scrollRef.current?.scrollHeight
+                      ) {
+                        setLoading(true);
+                        const data = await getFormDataList({
+                          page: mobilePage + 1,
+                          size: 10,
+                          tableName: selectFormInfo?.formFieldDataTable || "",
+                          filterConditionList: [
+                            {
+                              condition: "=",
+                              field: "1",
+                              logicalConnectionWord: "AND",
+                              value: "1",
+                            },
+                          ],
+                        });
+                        setMobileFormDataList([
+                          ...mobileFormDataList,
+                          ...(data?.list || []),
+                        ]);
+                        setMobilePage(mobilePage + 1);
+                        setLoading(false);
+                      }
+                    }}
+                  >
                     {mobileFormDataList?.length === 0 && (
                       <div>
-                        <Empty
-                          style={{ padding: "64px 0" }}
-                          imageStyle={{ width: 128 }}
-                          description="暂无数据"
+                        <ErrorBlock
+                          status="empty"
+                          style={{
+                            width: "100%",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                          fullPage
                         />
                       </div>
                     )}
                     {mobileFormDataList?.map((data: any) => (
-                      <Card title={data?.data_name ?? ""} key={data.id}>
+                      <Card
+                        title={
+                          <div className="flex items-center gap-2">
+                            <span className="text-stone-800">
+                              {data?.data_name ?? ""}
+                            </span>
+                            <MobileTag
+                              color={
+                                data?.status === "1" ? "success" : "warning"
+                              }
+                            >
+                              {data?.status === "1" ? "有效" : "无效"}
+                            </MobileTag>
+                          </div>
+                        }
+                        key={data.id}
+                        onClick={() => {
+                          setActionVisible(true);
+                          setSelectedData(data);
+                        }}
+                      >
                         <Grid columns={2} gap={8}>
                           {selectFormInfo?.customFormFieldList?.map(
                             (item: any) => (
@@ -347,7 +670,37 @@ const Dialog = ({ open, close, ...props }: any) => {
                         </Grid>
                       </Card>
                     ))}
+                    <ActionSheet
+                      visible={actionVisible}
+                      actions={[
+                        { text: "查看", key: "view" },
+                        { text: "修改", key: "edit" },
+                        {
+                          text: "删除",
+                          key: "delete",
+                          danger: true,
+                          onClick: () =>
+                            MobileModal.confirm({
+                              content: (
+                                <p className="text-center">
+                                  是否删除
+                                  <span className="text-red-500">
+                                    {selectedData.data_name}
+                                  </span>
+                                  这条数据
+                                </p>
+                              ),
+                              onConfirm: async () => {
+                                console.log(1);
+                              },
+                            }),
+                        },
+                      ]}
+                      onAction={handleAction}
+                      onClose={() => setActionVisible(false)}
+                    />
                   </div>
+
                   <div className="sticky flex items-center justify-center bottom-0 p-2 bg-white">
                     <MobileButton block color="primary" onClick={handleAddBtn}>
                       新增
@@ -358,7 +711,10 @@ const Dialog = ({ open, close, ...props }: any) => {
               {/* 新增页 */}
               <Swiper.Item>
                 <div className="h-full flex flex-col">
-                  <NavBar onBack={() => swiperRef.current?.swipeTo(1)}>
+                  <NavBar
+                    right={right}
+                    onBack={() => swiperRef.current?.swipeTo(1)}
+                  >
                     {selectFormInfo?.formName ?? ""}
                   </NavBar>
                   <div className="p-2 flex-1 bg-gray-100 space-y-2 overflow-auto relative">
@@ -376,29 +732,93 @@ const Dialog = ({ open, close, ...props }: any) => {
                           </MobileButton>
                         }
                       >
-                        {JSON.parse(
-                          formLayout[0].layoutInfo
-                        ).allFormComponentInfo?.map((component: any) => (
-                          <MobileForm.Item
-                            key={component.componentId}
-                            name={component.componentId}
-                            label={component?.label ?? ""}
-                            rules={component?.rules || []}
-                          >
-                            <DynamicComponent
-                              {...component.setting}
+                        {JSON.parse(formLayout[0].layoutInfo)
+                          .allFormComponentInfo?.filter(
+                            (item: any) => item?.componentType !== "custom_void"
+                          )
+                          .map((component: any) => (
+                            <MobileForm.Item
                               key={component.componentId}
-                              type={component?.componentType ?? ""}
-                              {...component}
-                            />
-                          </MobileForm.Item>
-                        ))}
+                              name={component.fieldInfo?.coreFieldName}
+                              label={component?.label ?? ""}
+                              rules={component?.rules || []}
+                            >
+                              <DynamicComponent
+                                key={component.componentId}
+                                type={component?.componentType ?? ""}
+                                props={component}
+                              />
+                            </MobileForm.Item>
+                          ))}
                       </MobileForm>
                     ) : null}
                   </div>
                 </div>
               </Swiper.Item>
+              {/* 编辑页或者查看页 */}
+              <Swiper.Item>
+                {/* 编辑 */}
+                <div className="h-full flex flex-col">
+                  <NavBar
+                    right={right}
+                    onBack={() => swiperRef.current?.swipeTo(1)}
+                  >
+                    {selectFormInfo?.formName ?? ""}
+                  </NavBar>
+                  <div
+                    className="p-2 flex-1 bg-gray-100 space-y-2 overflow-auto relative"
+                    key={selectedData?.id}
+                  >
+                    {formFieldAndComponent?.obj_aev_layout_id ? (
+                      <MobileForm name="mobileEditForm" form={editForm}>
+                        {JSON.parse(formFieldAndComponent.obj_aev_layout)
+                          ?.allFormComponentInfo?.filter(
+                            (item: any) => item?.componentType !== "custom_void"
+                          )
+                          .map((component: any) => (
+                            <MobileForm.Item
+                              key={component?.componentId}
+                              name={component.fieldInfo?.coreFieldName}
+                              label={component?.label ?? ""}
+                              rules={component?.rules || []}
+                            >
+                              <DynamicComponent
+                                key={component.componentId}
+                                type={component?.componentType ?? ""}
+                                props={component}
+                                disabled={activeKey === "view"}
+                              />
+                            </MobileForm.Item>
+                          ))}
+                      </MobileForm>
+                    ) : null}
+                  </div>
+                  {activeKey === "edit" && (
+                    <div className="flex items-center justify-center gap-4 p-2 bg-[rgb(243,244,246)]">
+                      <div className="flex items-center flex-col justify-center gap-1">
+                        <MyIcon
+                          iconName="nova-baocuncaogao"
+                          color="#333"
+                          size={24}
+                        />
+                        <p className="text-center text-[#333]">存草稿</p>
+                      </div>
+                      <MobileButton
+                        block
+                        type="submit"
+                        color="primary"
+                        size="large"
+                        className="flex-1"
+                        onClick={handleSubmit}
+                      >
+                        提交
+                      </MobileButton>
+                    </div>
+                  )}
+                </div>
+              </Swiper.Item>
             </Swiper>
+            <Loading Loading={loading} />
           </div>
         ) : (
           <ConfigProvider theme={themeConfig}>

@@ -4,13 +4,24 @@ import { SettingDrawer } from "@ant-design/pro-components";
 import "@ant-design/v5-patch-for-react-19";
 import type { RequestConfig, RunTimeLayoutConfig } from "@umijs/max";
 import { history } from "@umijs/max";
+import { ConfigProvider } from "antd";
+import { unstableSetRender } from "antd-mobile";
+import { useEffect } from "react";
+import { createRoot } from "react-dom/client";
 import defaultSettings from "../config/defaultSettings";
 import { errorConfig } from "./requestErrorConfig";
 import localStorage from "./utils/localStorage";
-
 const isDev = process.env.NODE_ENV === "development";
 const loginPath = "/user/login";
-
+unstableSetRender((node: any, container: any) => {
+  container._reactRoot ||= createRoot(container);
+  const root = container._reactRoot;
+  root.render(node);
+  return async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    root.unmount();
+  };
+});
 /**
  * @see https://umijs.org/docs/api/runtime-config#getinitialstate
  * */
@@ -57,6 +68,7 @@ export async function getInitialState(): Promise<{
   if (typeof window !== "undefined" && window.innerWidth < 768) {
     isMobile = true;
   }
+
   return {
     token: localStorage.getValue("token"),
     settings: defaultSettings as Partial<LayoutSettings>,
@@ -69,6 +81,21 @@ export const layout: RunTimeLayoutConfig = ({
   initialState,
   setInitialState,
 }) => {
+  useEffect(() => {
+    const checkIsMobile = () => {
+      const mobile = window.innerWidth < 768;
+      if (initialState?.isMobile !== mobile) {
+        setInitialState({
+          ...initialState,
+          isMobile: mobile,
+        });
+      }
+    };
+
+    checkIsMobile();
+    window.addEventListener("resize", checkIsMobile);
+    return () => window.removeEventListener("resize", checkIsMobile);
+  }, [initialState, setInitialState]);
   return {
     actionsRender: () => [<SelectLang key="SelectLang" />],
     avatarProps: {
@@ -81,6 +108,7 @@ export const layout: RunTimeLayoutConfig = ({
     waterMarkProps: {
       content: "",
     },
+
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
@@ -116,7 +144,7 @@ export const layout: RunTimeLayoutConfig = ({
     childrenRender: (children) => {
       return (
         <>
-          {children}
+          <ConfigProvider>{children}</ConfigProvider>
           <SettingDrawer
             disableUrlParams
             enableDarkTheme

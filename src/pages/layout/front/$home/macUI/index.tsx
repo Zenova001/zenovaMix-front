@@ -95,7 +95,10 @@ const MacUI = () => {
                   }}
                 >
                   {item.applicationModuleList.map((app: any) => (
-                    <div className="flex items-center justify-center">
+                    <div
+                      className="flex items-center justify-center"
+                      key={app.appModuleId}
+                    >
                       <MyIcon
                         iconName="nova-crmxitong"
                         size={18}

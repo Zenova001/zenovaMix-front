@@ -1,7 +1,16 @@
+import { loginApi } from "@/api/methods/login";
 import MyIcon from "@/components/MyIcon";
 import Time from "@/components/Time";
-import { Avatar, Dropdown } from "antd";
+import { decryptUserInfo } from "@/utils/decrypt";
+import localStorage from "@/utils/localStorage";
+import { history, useModel } from "@umijs/max";
+import { Avatar, Dropdown, Modal, message } from "antd";
+import { Modal as MobileModal } from "antd-mobile";
+
 const header = () => {
+  const { initialState } = useModel("@@initialState");
+  const isMobile = initialState?.isMobile || false;
+  const userInfo = decryptUserInfo();
   const items = [
     {
       key: "1",
@@ -9,7 +18,53 @@ const header = () => {
     },
     {
       key: "2",
+      label: <span>进入后台</span>,
+      onClick: () => {
+        history.push("/welcome");
+      },
+    },
+    {
+      key: "3",
       label: <span>退出登录</span>,
+      danger: true,
+      onClick: () => {
+        if (isMobile) {
+          MobileModal.confirm({
+            title: "警告",
+            content: "确定是退出登录",
+            onConfirm: async () => {
+              const res: any = await loginApi.signOut();
+              if (res.code === "200") {
+                message.success({
+                  content: "退出成功",
+                });
+                localStorage.cleanValue("token");
+                localStorage.cleanValue("userRBAC");
+                localStorage.cleanValue("userInfo");
+                history.push("/login");
+              }
+            },
+          });
+        } else {
+          Modal.confirm({
+            title: "警告",
+            centered: true,
+            content: "确定是退出登录",
+            onOk: async () => {
+              const res: any = await loginApi.signOut();
+              if (res.code === "200") {
+                message.success({
+                  content: "退出成功",
+                });
+                localStorage.cleanValue("token");
+                localStorage.cleanValue("userRBAC");
+                localStorage.cleanValue("userInfo");
+                history.push("/user/login");
+              }
+            },
+          });
+        }
+      },
     },
   ];
   return (
@@ -27,13 +82,14 @@ const header = () => {
         {/* 用户头像 */}
         <Dropdown menu={{ items }}>
           <div className="bg-[rgb(39,39,39)] bg-opacity-80 py-1 px-2">
-            <span className="text-white mr-1 text-xs">用户</span>
+            <span className="text-white mr-1 text-xs">
+              {userInfo?.userName ?? ""}
+            </span>
             <Avatar
               style={{ color: "#f56a00", backgroundColor: "#fde3cf" }}
               size={20}
-            >
-              U
-            </Avatar>
+              src={userInfo?.avatarImgUrl ?? ""}
+            />
           </div>
         </Dropdown>
       </div>
