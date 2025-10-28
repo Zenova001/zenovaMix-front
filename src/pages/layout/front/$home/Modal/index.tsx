@@ -6,16 +6,7 @@ import { decryptUserInfo } from "@/utils/decrypt";
 import type { ActionType } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
 import { history, useLocation, useModel, useParams } from "@umijs/max";
-import {
-  Button,
-  Col,
-  ConfigProvider,
-  Layout,
-  Modal,
-  Row,
-  theme,
-  Tree,
-} from "antd";
+import { Button, Col, ConfigProvider, Layout, Modal, Row, Tree } from "antd";
 import {
   ActionSheet,
   Card,
@@ -208,9 +199,9 @@ const Dialog = ({ open, close, ...props }: any) => {
     useEffect(() => {
       getAppInfo();
     }, [appId]);
-    const themeConfig = {
-      algorithm: [theme.compactAlgorithm, theme.darkAlgorithm],
-    };
+    // const themeConfig = {
+    //   algorithm: [theme.compactAlgorithm, theme.darkAlgorithm],
+    // };
     // 处理表格列
     const handleColumns = (formFields: any) => {
       return (
@@ -821,7 +812,7 @@ const Dialog = ({ open, close, ...props }: any) => {
             <Loading Loading={loading} />
           </div>
         ) : (
-          <ConfigProvider theme={themeConfig}>
+          <ConfigProvider>
             <div className="h-full">
               <Layout style={{ height: "100%", minHeight: "auto" }}>
                 <Sider

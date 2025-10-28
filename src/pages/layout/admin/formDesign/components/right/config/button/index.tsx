@@ -87,15 +87,15 @@ const ButtonConfig = (props: any) => {
                 }}
               />
             </Form.Item>
-            <Form.Item label="默认值">
+            <Form.Item label="按钮文本">
               <Input
-                value={component.componentSetting?.defaultValue}
+                value={component.componentSetting?.label}
                 onChange={(e) =>
                   onChangeComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      defaultValue: e.target.value,
+                      label: e.target.value,
                     },
                   })
                 }
@@ -106,7 +106,7 @@ const ButtonConfig = (props: any) => {
                 value={component.componentSetting?.size}
                 options={[
                   { label: "小", value: "small" },
-                  { label: "默认", value: "default" },
+                  { label: "默认", value: "middle" },
                   { label: "大", value: "large" },
                 ]}
                 onChange={(value) =>
@@ -120,29 +120,41 @@ const ButtonConfig = (props: any) => {
                 }
               />
             </Form.Item>
-            <Form.Item label="提示语">
-              <Input
-                value={component.componentSetting?.placeholder}
-                onChange={(e) =>
+            <Form.Item label="形状">
+              <Select
+                value={component.componentSetting?.shape}
+                options={[
+                  { label: "默认", value: "default" },
+                  { label: "圆角矩形", value: "round" },
+                  { label: "圆形", value: "circle" },
+                ]}
+                onChange={(value) =>
                   onChangeComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      placeholder: e.target.value,
+                      shape: value,
                     },
                   })
                 }
               />
             </Form.Item>
-            <Form.Item label="隐藏标签">
-              <Switch
-                value={component.componentSetting?.isShowLabel}
-                onChange={(checked) =>
+            <Form.Item label="按钮类型">
+              <Select
+                value={component.componentSetting?.type}
+                options={[
+                  { label: "默认", value: "default" },
+                  { label: "普通", value: "primary" },
+                  { label: "虚线", value: "dashed" },
+                  { label: "链接", value: "link" },
+                  { label: "文本", value: "text" },
+                ]}
+                onChange={(value) =>
                   onChangeComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      type: value,
                     },
                   })
                 }

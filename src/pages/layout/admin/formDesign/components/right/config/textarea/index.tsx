@@ -4,6 +4,7 @@ import {
   Collapse,
   Form,
   Input,
+  InputNumber,
   List,
   Segmented,
   Select,
@@ -100,6 +101,42 @@ const TextareaConfig = (props: any) => {
                 }
               />
             </Form.Item>
+            <Form.Item label="最大行数">
+              <InputNumber
+                value={component.componentSetting?.autoSize?.maxRows || 1}
+                style={{ width: "100%" }}
+                onChange={(value) =>
+                  onChangeComponent({
+                    ...component,
+                    componentSetting: {
+                      ...component.componentSetting,
+                      autoSize: {
+                        ...component.componentSetting?.autoSize,
+                        maxRows: value,
+                      },
+                    },
+                  })
+                }
+              />
+            </Form.Item>
+            <Form.Item label="最小行数">
+              <InputNumber
+                value={component.componentSetting?.autoSize?.minRows || 1}
+                style={{ width: "100%" }}
+                onChange={(value) =>
+                  onChangeComponent({
+                    ...component,
+                    componentSetting: {
+                      ...component.componentSetting,
+                      autoSize: {
+                        ...component.componentSetting?.autoSize,
+                        minRows: value,
+                      },
+                    },
+                  })
+                }
+              />
+            </Form.Item>
             <Form.Item label="尺寸">
               <Select
                 value={component.componentSetting?.size}
@@ -119,7 +156,21 @@ const TextareaConfig = (props: any) => {
                 }
               />
             </Form.Item>
-            <Form.Item label="提示语">
+            <Form.Item label="提示">
+              <Input
+                value={component.componentSetting?.tooltip}
+                onChange={(e) =>
+                  onChangeComponent({
+                    ...component,
+                    componentSetting: {
+                      ...component.componentSetting,
+                      tooltip: e.target.value,
+                    },
+                  })
+                }
+              />
+            </Form.Item>
+            <Form.Item label="提示文本">
               <Input
                 value={component.componentSetting?.placeholder}
                 onChange={(e) =>

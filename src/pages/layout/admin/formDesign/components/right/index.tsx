@@ -1,14 +1,22 @@
 import AddressBookConfig from "./config/addressBook";
+import BarcodeConfig from "./config/barcode";
 import ButtonConfig from "./config/button";
 import CascaderConfig from "./config/cascader";
 import CheckBoxConfig from "./config/checkBox";
+import DateConfig from "./config/datePicker";
+import DateRangePickerConfig from "./config/dateRangePicker";
+import DateTimeConfig from "./config/dateTime";
+import DetailedTableConfig from "./config/detailedTable";
 import InputConfig from "./config/input";
 import MoneyConfig from "./config/money";
 import NumberConfig from "./config/number";
 import PasswordConfig from "./config/password";
+import QRCodeConfig from "./config/qrcode";
 import RadioConfig from "./config/radio";
 import RateConfig from "./config/rate";
 import SelectConfig from "./config/select";
+import SliderConfig from "./config/slider";
+import SwitchConfig from "./config/switch";
 import TextareaConfig from "./config/textarea";
 const configComponents: any = {
   custom_input: InputConfig,
@@ -20,9 +28,17 @@ const configComponents: any = {
   custom_inputTextarea: TextareaConfig,
   custom_inputNumber: NumberConfig,
   custom_inputMoney: MoneyConfig,
+  custom_datePicker: DateConfig,
+  custom_switch: SwitchConfig,
+  custom_dateTimePicker: DateTimeConfig,
+  custom_dateRangePicker: DateRangePickerConfig,
   custom_cascader: CascaderConfig,
   custom_rate: RateConfig,
   custom_radio: RadioConfig,
+  custom_qrcode: QRCodeConfig,
+  custom_barcode: BarcodeConfig,
+  custom_detailedTable: DetailedTableConfig,
+  custom_slider: SliderConfig,
 };
 const Right = (props: any) => {
   const ConfigComponent = configComponents[props?.type] || null;

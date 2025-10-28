@@ -98,7 +98,7 @@ class BaseFieldComponent {
     this.componentLabel = options.componentLabel; // 组件显示标签（必传）
     this.componentIcon = options.componentIcon; // 组件图标（必传）
     this.componentName = options.componentName;
-    this.fieldValue = ""; // 组件默认值（空）
+    this.fieldValue = options.fieldValue || ""; // 组件默认值（空）
     this.createTime = new Date(); // 创建时间（默认当前时间）
     this.updateTime = new Date(); // 更新时间（默认当前时间）
     this.creater = {

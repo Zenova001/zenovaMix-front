@@ -108,7 +108,6 @@ export const layout: RunTimeLayoutConfig = ({
     waterMarkProps: {
       content: "",
     },
-
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;

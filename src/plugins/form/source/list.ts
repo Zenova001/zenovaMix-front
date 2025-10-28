@@ -31,8 +31,18 @@ const list = [
   },
   {
     label: "日期时间",
-    value: "custom_date",
+    value: "custom_datePicker",
     icon: "nova-riqishijian_line",
+  },
+  {
+    label: "日期区间",
+    value: "custom_dateRangePicker",
+    icon: "nova-riqiqujianshuru",
+  },
+  {
+    label: "任意时间",
+    value: "custom_dateTimePicker",
+    icon: "nova-renyishijiandian",
   },
   {
     label: "下拉选择框",
@@ -51,12 +61,12 @@ const list = [
   },
   {
     label: "多表头",
-    value: "custom_input",
+    value: "custom_tableHeader",
     icon: "nova-a-duobiaotou15x",
   },
   {
     label: "明细表",
-    value: "custom_input",
+    value: "custom_detailedTable",
     icon: "nova-caigoufapiaomingxibiao",
   },
   {

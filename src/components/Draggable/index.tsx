@@ -1,7 +1,7 @@
 import { useDraggable } from "@dnd-kit/core";
 
 const Draggable = (props: any) => {
-  const { attributes, listeners, setNodeRef, transform } = useDraggable({
+  const { attributes, listeners, setNodeRef, over } = useDraggable({
     id: props.id,
     data: props.data,
   });

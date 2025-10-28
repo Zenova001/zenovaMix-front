@@ -150,6 +150,20 @@ const MoneyConfig = (props: any) => {
                 }
               />
             </Form.Item>
+            <Form.Item label="提示">
+              <Input
+                value={component.componentSetting?.tooltip}
+                onChange={(e) =>
+                  onChangeComponent({
+                    ...component,
+                    componentSetting: {
+                      ...component.componentSetting,
+                      tooltip: e.target.value,
+                    },
+                  })
+                }
+              />
+            </Form.Item>
             <Form.Item label="最小金额">
               <InputNumber
                 value={component.componentSetting?.min}

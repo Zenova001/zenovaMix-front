@@ -1,14 +1,20 @@
+import CustomBarCode from "@/plugins/form/CustomBarCode";
+import CustomButton from "@/plugins/form/CustomButton";
 import CustomCascader from "@/plugins/form/CustomCascader";
-import CustomCheckBox from "@/plugins/form/CustomCheckBox";
-import CustomDate from "@/plugins/form/CustomDate";
+import CustomDate from "@/plugins/form/CustomDatePicker";
+import CustomDateRangePicker from "@/plugins/form/CustomDateRangePicker";
+import CustomDetailedTable from "@/plugins/form/CustomDetailedTable";
 import CustomInput from "@/plugins/form/CustomInput";
 import CustomInputMoney from "@/plugins/form/CustomInputMoney";
 import CustomInputNumber from "@/plugins/form/CustomInputNumber";
 import CustomInputPassword from "@/plugins/form/CustomInputPassword";
 import CustomInputTextarea from "@/plugins/form/CustomInputTexare";
+import CustomQRCode from "@/plugins/form/CustomQRCode";
 import CustomRadio from "@/plugins/form/CustomRadio";
 import CustomRate from "@/plugins/form/CustomRate";
 import CustomSelect from "@/plugins/form/CustomSelect";
+import CustomSwitch from "@/plugins/form/CustomSwitch";
+import CustomDateTimePicker from "@/plugins/form/CutomDateTimePicker";
 import { v4 as uuidv4 } from "uuid";
 const createFormObj = (type: string) => {
   if (type === "custom_input") {
@@ -37,6 +43,7 @@ const createFormObj = (type: string) => {
         isShowComponent: false,
         maxLength: 30,
         disabled: false,
+        tooltip: "",
       },
       creater: {
         hrupId: null,
@@ -125,63 +132,6 @@ const createFormObj = (type: string) => {
     };
     return new CustomRadio(obj);
   }
-  if (type === "custom_date") {
-    const obj = {
-      isPreset: false,
-      componentCategory: "field",
-      componentId: uuidv4(),
-      componentType: "custom_date",
-      componentName: "日期时间",
-      componentIcon: "nova-24radio",
-      componentLabel: "日期时间",
-      componentValue: "",
-      componentEvents: [],
-      componentStyles: "",
-      fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
-      componentSetting: {
-        isHide: false,
-        span: 12,
-        offset: 0,
-        size: "default",
-        isShowLabel: true,
-        isShowFieldNameSyncLabel: true,
-        minRows: 2,
-        maxRows: 4,
-        disabled: false,
-        disabledDate: () => {},
-        format: "",
-        order: false,
-        inputReadOnly: false,
-        minDate: "",
-        maxDate: "",
-        open: false,
-      },
-      creater: {
-        hrupId: null,
-        hrupName: "",
-        hrupType: "",
-        hrupImg: "",
-      },
-      modifiedBy: {
-        hrupId: null,
-        hrupName: "",
-        hrupType: "",
-        hrupImg: "",
-      },
-      extendAttributes: {
-        type: "text", // 输入框类型：text（默认）、number、password等
-        minRows: 2, // 多行输入最小行数（默认2）
-        maxRows: 4, // 多行输入最大行数（默认4）
-        maxlength: 30, // 最大字符长度（默认30）
-        placeholder: "请输入……", // 提示文本（默认）
-      },
-      editAuthorityArray: [],
-      viewAuthorityArray: [],
-    };
-    return new CustomDate(obj);
-  }
   if (type === "custom_checkBox") {
     const obj = {
       isPreset: false,
@@ -189,7 +139,7 @@ const createFormObj = (type: string) => {
       componentId: uuidv4(),
       componentType: "custom_checkBox",
       componentName: "复选框",
-      componentIcon: "nova-24radio",
+      componentIcon: "nova-fuxuankuangduoge",
       componentLabel: "复选框",
       componentValue: "",
       componentEvents: [],
@@ -204,9 +154,10 @@ const createFormObj = (type: string) => {
         size: "default",
         isShowLabel: true,
         isShowFieldNameSyncLabel: true,
-        minRows: 2,
-        maxRows: 4,
         disabled: false,
+        optionType: "default",
+        block: false,
+        buttonStyle: "outline",
         options: [
           {
             label: "唱",
@@ -238,17 +189,154 @@ const createFormObj = (type: string) => {
         hrupType: "",
         hrupImg: "",
       },
-      extendAttributes: {
-        type: "text", // 输入框类型：text（默认）、number、password等
-        minRows: 2, // 多行输入最小行数（默认2）
-        maxRows: 4, // 多行输入最大行数（默认4）
-        maxlength: 30, // 最大字符长度（默认30）
-        placeholder: "请输入……", // 提示文本（默认）
-      },
+      extendAttributes: {},
       editAuthorityArray: [],
       viewAuthorityArray: [],
     };
-    return new CustomCheckBox(obj);
+    return new CustomRadio(obj);
+  }
+  if (type === "custom_datePicker") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_datePicker",
+      componentName: "日期时间",
+      componentIcon: "nova-24radio",
+      componentLabel: "日期时间",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 12,
+        offset: 0,
+        size: "default",
+        isShowLabel: true,
+        isShowFieldNameSyncLabel: true,
+        disabled: false,
+        picker: "date",
+        multiple: false,
+        format: "",
+        order: false,
+        inputReadOnly: false,
+        minDate: "",
+        maxDate: "",
+        disabledDate: "none",
+        placeholder: "请选择日期时间",
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomDate(obj);
+  }
+  if (type === "custom_dateTimePicker") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_dateTimePicker",
+      componentName: "时间选择器",
+      componentIcon: "nova-renyishijiandian",
+      componentLabel: "时间选择器",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 12,
+        offset: 0,
+        size: "default",
+        isShowLabel: true,
+        isShowFieldNameSyncLabel: true,
+        format: "",
+        picker: "time",
+        disabled: false,
+        placeholder: "请输入……", // 提示文本（默认）
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomDateTimePicker(obj);
+  }
+  if (type === "custom_dateRangePicker") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_dateRangePicker",
+      componentName: "日期范围选择器",
+      componentIcon: "nova-riqiqujianshuru",
+      componentLabel: "日期范围选择器",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 12,
+        offset: 0,
+        size: "default",
+        isShowLabel: true,
+        isShowFieldNameSyncLabel: true,
+        format: "",
+        picker: "date",
+        disabled: false,
+        placeholder: "请输入……", // 提示文本（默认）
+        minDate: "",
+        maxDate: "",
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomDateRangePicker(obj);
   }
   if (type === "custom_select") {
     const obj = {
@@ -272,9 +360,10 @@ const createFormObj = (type: string) => {
         size: "default",
         isShowLabel: true,
         isShowFieldNameSyncLabel: true,
-        minRows: 2,
-        maxRows: 4,
+        maxCount: 1,
+        mode: "multiple",
         disabled: false,
+        placeholder: "请输入……", // 提示文本（默认）
         options: [
           { label: "全部", value: "all" },
           { label: "未解决", value: "open" },
@@ -294,13 +383,7 @@ const createFormObj = (type: string) => {
         hrupType: "",
         hrupImg: "",
       },
-      extendAttributes: {
-        type: "text", // 输入框类型：text（默认）、number、password等
-        minRows: 2, // 多行输入最小行数（默认2）
-        maxRows: 4, // 多行输入最大行数（默认4）
-        maxlength: 30, // 最大字符长度（默认30）
-        placeholder: "请输入……", // 提示文本（默认）
-      },
+      extendAttributes: {},
       editAuthorityArray: [],
       viewAuthorityArray: [],
     };
@@ -371,16 +454,52 @@ const createFormObj = (type: string) => {
         placeholder: "请选择",
         options: [
           {
-            label: "中国",
-            value: "1",
+            label: "浙江",
+            value: "浙江",
             children: [
               {
-                label: "北京",
-                value: "1-1",
+                label: "杭州",
+                value: "杭州",
+              },
+              {
+                label: "宁波",
+                value: "宁波",
                 children: [
                   {
-                    label: "东城区",
-                    value: "1-1-1",
+                    label: "街道",
+                    value: "街道",
+                    children: [
+                      {
+                        label: "小区1",
+                        value: "小区1",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            label: "江苏",
+            value: "江苏",
+            children: [
+              {
+                label: "南京",
+                value: "南京",
+              },
+              {
+                label: "苏州",
+                value: "苏州",
+                children: [
+                  {
+                    label: "街道",
+                    value: "街道",
+                    children: [
+                      {
+                        label: "小区2",
+                        value: "小区2",
+                      },
+                    ],
                   },
                 ],
               },
@@ -596,6 +715,8 @@ const createFormObj = (type: string) => {
         offset: 0,
         isShowLabel: true,
         disabled: false,
+        count: 5,
+        allowHalf: true,
       },
       creater: {
         hrupId: null,
@@ -615,7 +736,274 @@ const createFormObj = (type: string) => {
     };
     return new CustomRate(obj);
   }
-
+  if (type === "custom_switch") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_switch",
+      componentName: "开关",
+      componentIcon: "nova-kaiguan",
+      componentLabel: "开关",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 12,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        size: "default",
+        unCheckedChildren: "",
+        checkedChildren: "",
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomSwitch(obj);
+  }
+  if (type === "custom_button") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_button",
+      componentName: "按钮",
+      componentIcon: "nova-anniu1",
+      componentLabel: "按钮",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 12,
+        offset: 0,
+        isShowLabel: false,
+        disabled: false,
+        shape: "default",
+        size: "middle",
+        type: "default",
+        label: "按钮",
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomButton(obj);
+  }
+  if (type === "custom_qrcode") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_qrcode",
+      componentName: "二维码",
+      componentIcon: "nova-erweima",
+      componentLabel: "二维码",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 12,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        errorLevel: "M",
+        bordered: true,
+        bgColor: "transparent",
+        color: "#000",
+        size: 160,
+        iconSize: "",
+        icon: "",
+        type: "canvas",
+        value: "https://ant.design/",
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomQRCode(obj);
+  }
+  if (type === "custom_barcode") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_barcode",
+      componentName: "条形码",
+      componentIcon: "nova-tiaoxingma",
+      componentLabel: "条形码",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 12,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        displayValue: true,
+        width: 2,
+        type: "CODE128",
+        value: "https://ant.design/",
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomBarCode(obj);
+  }
+  if (type === "custom_slider") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_slider",
+      componentName: "滑动条",
+      componentIcon: "nova-huakuai",
+      componentLabel: "滑动条",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 12,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        max: 10,
+        min: 0,
+        range: false,
+        value: 0,
+        reverse: false,
+        step: 1,
+        dots: false,
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomBarCode(obj);
+  }
+  if (type === "custom_detailedTable") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: "table-form-design-" + uuidv4(),
+      componentType: "custom_detailedTable",
+      componentName: "详细表格",
+      componentIcon: "nova-caigoufapiaomingxibiao",
+      componentLabel: "详细表格",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        layout: "vertical",
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomDetailedTable(obj);
+  }
   return;
 };
 

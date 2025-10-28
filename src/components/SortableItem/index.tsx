@@ -1,56 +1,78 @@
+import { FormDesignContext, FormDesignDispatchContext } from "@/utils/context";
 import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { Col, Tooltip } from "antd";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import MyIcon from "../MyIcon";
-
+import "./index.less";
 const SortableItem = (props: any) => {
-  const { formDesign } = props;
+  const { formDesign, toggleDragSort, getDraggComponent, index } = props;
   const [hover, setHover] = useState(false);
+  const dispatch: any = useContext(FormDesignDispatchContext);
+  const selectComponent: any = useContext(FormDesignContext);
   const {
+    activeIndex,
     attributes,
     listeners,
     setNodeRef,
     transform,
     transition,
     isDragging,
-  } = useSortable({
+    isOver,
+    overIndex,
+    over,
+  }: any = useSortable({
     id: props.id,
     data: props.component,
   });
   const style = {
-    transform: CSS.Transform.toString(transform),
+    // transform: CSS.Transform.toString(transform),
     transition,
     zIndex: 1,
-    border: props.activeIndex === props.id ? "1px solid #165dff" : "",
+    border:
+      selectComponent?.componentId === props.id ? "1px solid #165dff" : "",
     opacity: isDragging ? "0.5" : "1",
   };
+  useEffect(() => {
+    toggleDragSort(isDragging);
+    if (isDragging) {
+      getDraggComponent(props.component);
+    }
+  }, [isDragging]);
+
   return (
     <Col
       span={formDesign === "pc" ? props.span : 24}
       offset={formDesign === "pc" ? props.offset : 0}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
+      onMouseEnter={(e) => {
+        e.stopPropagation();
+        setHover(true);
+      }}
+      onMouseLeave={(e) => {
+        e.stopPropagation();
+        setHover(false);
+      }}
     >
       <div
         ref={setNodeRef}
         style={style}
         {...attributes}
+        {...listeners}
         className={`w-full border relative ${
           hover ? "border-blue-600 border-dashed" : "border-transparent"
         }`}
-        onClick={() => props.onChangeCofigComponent(props.component)}
+        onClick={(e) => {
+          e.stopPropagation();
+          // props.onChangeCofigComponent(props.component);
+          dispatch({ type: "change", data: props.component });
+        }}
       >
         {props.children}
         {hover && (
-          <div
-            className="bg-blue-500 top-0 right-0 p-1 z-10 cursor-grab flex absolute items-center justify-center"
-            {...listeners}
-          >
+          <div className="bg-blue-500 top-0 right-0 p-1 z-10 cursor-grab flex absolute items-center justify-center">
             <MyIcon iconName="nova-move" color="white" />
           </div>
         )}
-        {(hover || props.activeIndex === props.id) && (
+        {(hover || selectComponent?.componentId === props.id) && (
           <div className="bottom-[-1px] right-0 p-1 flex gap-1 absolute items-center justify-center">
             {/* 追加到字段 */}
             <Tooltip placement="bottom" title="追加到字段">
@@ -84,6 +106,19 @@ const SortableItem = (props: any) => {
             </Tooltip>
           </div>
         )}
+        {isOver &&
+          !over?.id?.startsWith("table-form-design-") &&
+          !isDragging && (
+            <div
+              className={`position-active position-active-${
+                activeIndex !== -1
+                  ? overIndex < activeIndex
+                    ? "left"
+                    : "right"
+                  : "left"
+              }`}
+            ></div>
+          )}
       </div>
     </Col>
   );

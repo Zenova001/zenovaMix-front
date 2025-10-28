@@ -89,13 +89,13 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="默认值">
               <Input
-                value={component.componentSetting?.defaultValue}
+                value={component.componentSetting?.value}
                 onChange={(e) =>
                   onChangeComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      defaultValue: e.target.value,
+                      value: e.target.value,
                     },
                   })
                 }
@@ -150,7 +150,21 @@ const NumberConfig = (props: any) => {
                 }
               />
             </Form.Item>
-            <Form.Item label="提示语">
+            <Form.Item label="提示">
+              <Input
+                value={component.componentSetting?.tooltip}
+                onChange={(e) =>
+                  onChangeComponent({
+                    ...component,
+                    componentSetting: {
+                      ...component.componentSetting,
+                      tooltip: e.target.value,
+                    },
+                  })
+                }
+              />
+            </Form.Item>
+            <Form.Item label="提示文本">
               <Input
                 value={component.componentSetting?.placeholder}
                 onChange={(e) =>

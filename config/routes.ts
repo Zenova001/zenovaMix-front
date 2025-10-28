@@ -42,6 +42,12 @@ export default [
     component: "./layout/admin/formDesign",
   },
   {
+    path: "/formdesign/mobile",
+    name: "formDesignMobile",
+    layout: false,
+    component: "./layout/admin/formDesign/mobile",
+  },
+  {
     path: "/home/:uiType",
     name: "home",
     layout: false,

@@ -1,6 +1,12 @@
 import MyIcon from "@/components/MyIcon";
 import { Button, Col, Row, Segmented } from "antd";
-const Top = (props: any) => {
+
+interface TopProps {
+  formDesign: string;
+  onChangeFormDesign: (val: string) => void | undefined;
+}
+
+const Top = (props: TopProps) => {
   const { formDesign, onChangeFormDesign } = props;
   return (
     <div>
@@ -46,4 +52,5 @@ const Top = (props: any) => {
     </div>
   );
 };
+
 export default Top;

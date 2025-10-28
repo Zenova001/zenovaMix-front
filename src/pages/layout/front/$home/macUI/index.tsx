@@ -150,18 +150,18 @@ const MacUI = () => {
         }
         open={visible}
         footer={null}
-        styles={{
-          content: {
-            backgroundColor: "rgba(0, 0, 0, .8)",
-            borderRadius: "5px",
-          },
-          header: {
-            backgroundColor: "transparent",
-          },
-          body: {
-            backgroundColor: "transparent",
-          },
-        }}
+        // styles={{
+        //   content: {
+        //     backgroundColor: "rgba(0, 0, 0, .8)",
+        //     borderRadius: "5px",
+        //   },
+        //   header: {
+        //     backgroundColor: "transparent",
+        //   },
+        //   body: {
+        //     backgroundColor: "transparent",
+        //   },
+        // }}
         onCancel={() => setVisible(false)}
       >
         <div
