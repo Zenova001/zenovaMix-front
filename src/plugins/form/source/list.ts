@@ -77,7 +77,7 @@ const list = [
 
   {
     label: "步骤条",
-    value: "custom_step",
+    value: "custom_steps",
     icon: "nova-dagang-buzhoutiao_buzhoutiao",
   },
   {

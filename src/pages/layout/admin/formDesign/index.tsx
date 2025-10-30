@@ -230,6 +230,8 @@ import MyIcon from "@/components/MyIcon";
 import SortableItem from "@/components/SortableItem";
 import { FormDesignContext, FormDesignDispatchContext } from "@/utils/context";
 import createFormObj from "@/utils/createFormObj";
+import { HistoryManager } from "@/utils/form/historyManager";
+import { ShortcutManager } from "@/utils/form/shortcutManager";
 import { ProForm } from "@ant-design/pro-components";
 import {
   DndContext,
@@ -245,7 +247,8 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { Button, Layout, notification, Space } from "antd";
+import { Button, Layout, notification, Space, Tooltip } from "antd";
+import dayjs from "dayjs";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import Left from "./components/left";
@@ -253,45 +256,10 @@ import Right from "./components/right";
 import Top from "./components/top";
 import "./index.less";
 const { Header, Footer, Sider, Content } = Layout;
-
-// 预览
-const PerView = (props: any) => {
-  const { type } = props;
-  return (
-    <div className="flex-1 overflow-hidden">
-      {type ? (
-        <DynamicComponent
-          component={props?.component}
-          allComponents={props?.allComponents}
-          onChangeComponent={props?.onChangeComponent}
-        />
-      ) : (
-        <div className="text-center h-full flex items-center justify-center text-gray-400">
-          请点击选中设计器中的组件进行配置
-        </div>
-      )}
-    </div>
-  );
-};
-// 设计
-const Design = (props: any) => {
-  const { type } = props;
-  return (
-    <div className="flex-1 overflow-hidden">
-      {type ? (
-        <DynamicComponent
-          component={props?.component}
-          allComponents={props?.allComponents}
-          onChangeComponent={props?.onChangeComponent}
-        />
-      ) : (
-        <div className="text-center h-full flex items-center justify-center text-gray-400">
-          请点击选中设计器中的组件进行配置
-        </div>
-      )}
-    </div>
-  );
-};
+// 初始化历史管理器（分别管理PC和移动端组件）
+const pcHistory = new HistoryManager<any[]>(50);
+const mobileHistory = new HistoryManager<any[]>(50);
+const shortcutManager = new ShortcutManager();
 
 const FormDesign = () => {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -302,9 +270,6 @@ const FormDesign = () => {
   const [sortEvent, setSortEvent]: any = useState(null);
   const iframeRef = useRef<any>(null);
   const [synchronize, setSynchronize] = useState<boolean>(false);
-  // const [selectComponent, setSelectComponent]: any = useState<object | null>(
-  //   null
-  // );
 
   const [selectComponent, dispatch]: any = useReducer(
     handleChangeComponent,
@@ -315,7 +280,72 @@ const FormDesign = () => {
   const [dragSort, setDragSort] = useState<boolean>(false);
   const [formDesign, setFormDesign] = useState<any>("pc");
 
-  // // 拖拽排序开始
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+
+  // 初始化快捷键
+  useEffect(() => {
+    // 注册撤销快捷键（Ctrl+Z/Cmd+Z）
+    shortcutManager.register("ctrl+z", handleUndo);
+    // 注册恢复快捷键（Ctrl+Shift+Z/Cmd+Shift+Z）
+    shortcutManager.register("ctrl+y", handleRedo);
+
+    // 组件卸载时清理
+    return () => {
+      shortcutManager.destroy();
+    };
+  }, [formDesign]);
+
+  useEffect(() => {
+    const currentHistory = formDesign === "pc" ? pcHistory : mobileHistory;
+    setCanUndo(currentHistory.canUndo());
+    setCanRedo(currentHistory.canRedo());
+  }, [components, mobileComponents, formDesign]);
+
+  // 撤销操作
+  const handleUndo = () => {
+    const currentHistory = formDesign === "pc" ? pcHistory : mobileHistory;
+    const prevState = currentHistory.undo();
+    if (prevState) {
+      if (formDesign === "pc") {
+        setComponents([...prevState]);
+      } else {
+        setMobileComponents([...prevState]);
+      }
+    }
+    dispatch({ type: "redo", data: null });
+  };
+
+  // 恢复操作
+  const handleRedo = () => {
+    const currentHistory = formDesign === "pc" ? pcHistory : mobileHistory;
+    const nextState = currentHistory.redo();
+    if (nextState) {
+      if (formDesign === "pc") {
+        setComponents(nextState);
+      } else {
+        setMobileComponents(nextState);
+      }
+    }
+    dispatch({ type: "redo", data: null });
+  };
+  // 保存状态快照
+  const saveStateSnapshot = (type: string, data: any[]) => {
+    if (formDesign === "pc") {
+      pcHistory.saveState({
+        type,
+        data,
+        time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+      });
+    } else {
+      mobileHistory.saveState({
+        type,
+        data,
+        time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+      });
+    }
+  };
+  // 拖拽排序开始
   // const dragSortStart = (result: any) => {
   //   const item = result.active.data.current;
   //   setSortEvent(item);
@@ -348,9 +378,11 @@ const FormDesign = () => {
     if (synchronize) {
       if (!dragSort && !result.over?.id.startsWith("table-form-design")) {
         const type = result.active.data.current.value;
-        const item = createFormObj(type);
+        const newItem = createFormObj(type);
         setActiveId(result.active.id);
-        setComponents([...components, item]);
+        setComponents([...components, newItem]);
+        saveStateSnapshot("add", [...components, newItem]);
+        return;
       }
       if (!result.active.id || !result.over?.id) {
         return;
@@ -365,6 +397,12 @@ const FormDesign = () => {
       setComponents((components: any) => {
         return arrayMove(components, activeIndex, overIndex);
       });
+      if (dragSort) {
+        saveStateSnapshot(
+          "move",
+          arrayMove(components, activeIndex, overIndex)
+        );
+      }
       setSortEvent(null);
     } else {
       if (formDesign === "pc") {
@@ -373,6 +411,7 @@ const FormDesign = () => {
           const item = createFormObj(type);
           setActiveId(result.active.id);
           setComponents([...components, item]);
+          saveStateSnapshot("add", [...components, item]);
         }
         if (!result.active.id || !result.over?.id) {
           return;
@@ -387,6 +426,12 @@ const FormDesign = () => {
         setComponents((components: any) => {
           return arrayMove(components, activeIndex, overIndex);
         });
+        if (dragSort) {
+          saveStateSnapshot(
+            "move",
+            arrayMove(components, activeIndex, overIndex)
+          );
+        }
         setSortEvent(null);
       } else {
         if (!dragSort) {
@@ -394,6 +439,7 @@ const FormDesign = () => {
           const item = createFormObj(type);
           setActiveId(result.active.id);
           setMobileComponents([...mobileComponents, item]);
+          saveStateSnapshot("add", [...mobileComponents, item]);
         }
         setSortEvent(null);
       }
@@ -564,7 +610,26 @@ const FormDesign = () => {
             collisionDetection={pointerWithin}
           >
             <Sider width="22%" style={{ background: "#fff" }}>
-              <Left dragComponent={activeComponent} />
+              <Left
+                dragComponent={activeComponent}
+                historyManager={
+                  formDesign === "phone" ? mobileHistory : pcHistory
+                }
+                onSelectHistory={(index: number) => {
+                  if (formDesign === "phone") {
+                    setMobileComponents(mobileHistory.setCurrentIndex(index));
+                  } else {
+                    setComponents(pcHistory.setCurrentIndex(index));
+                  }
+                }}
+                onRemoveHistory={(index: number) => {
+                  if (formDesign === "phone") {
+                    mobileHistory.removeCurrentHistory(index);
+                  } else {
+                    pcHistory.removeCurrentHistory(index);
+                  }
+                }}
+              />
             </Sider>
             {/* 表单设计区域 */}
             <Content className="p-2 flex flex-col">
@@ -572,12 +637,32 @@ const FormDesign = () => {
               <div className="flex items-center justify-between mb-2 ">
                 {/* 撤回和恢复 */}
                 <div className="flex items-center justify-between">
-                  <button className="cursor-pointer p-1 flex items-center justify-center border-l border-b border-t bg-white">
-                    <MyIcon iconName="nova-gongdan" size={14} color="gray" />
-                  </button>
-                  <button className="cursor-pointer p-1 flex items-center justify-center border bg-white">
-                    <MyIcon iconName="nova-huifu" size={14} color="gray" />
-                  </button>
+                  <Tooltip title="撤回">
+                    <button
+                      className={` p-1 flex ${
+                        canUndo
+                          ? "shadow-sm cursor-pointer  bg-white"
+                          : "cursor-not-allowed bg-gray-200 pointer-events-none"
+                      } items-center justify-center border`}
+                      onClick={handleUndo}
+                      disabled={!canUndo}
+                    >
+                      <MyIcon iconName="nova-gongdan" size={14} color="gray" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip title="恢复">
+                    <button
+                      className={`p-1 flex ${
+                        canRedo
+                          ? "shadow-sm cursor-pointer bg-white"
+                          : "cursor-not-allowed bg-gray-200 pointer-events-none"
+                      } items-center justify-center border `}
+                      onClick={handleRedo}
+                      disabled={!canRedo}
+                    >
+                      <MyIcon iconName="nova-huifu" size={14} color="gray" />
+                    </button>
+                  </Tooltip>
                 </div>
                 {/* 设计和预览 */}
                 <div className="flex items-center justify-between">
@@ -602,7 +687,7 @@ const FormDesign = () => {
                     {formDesign === "pc" && (
                       <Droppable id="form-pc-design">
                         {/* PC端表单设计区域 */}
-                        {components.length ? (
+                        {components?.length ? (
                           <ProForm
                             submitter={{ render: () => <></> }}
                             grid
@@ -634,6 +719,13 @@ const FormDesign = () => {
                                         componentId: uuidv4(),
                                       },
                                     ]);
+                                    saveStateSnapshot("copy", [
+                                      ...components,
+                                      {
+                                        ...val,
+                                        componentId: uuidv4(),
+                                      },
+                                    ]);
                                   }}
                                   onDeleteComponent={(val: any) => {
                                     setComponents(
@@ -645,6 +737,12 @@ const FormDesign = () => {
                                       type: "SELECT_COMPONENT",
                                       data: null,
                                     });
+                                    saveStateSnapshot(
+                                      "delete",
+                                      components.filter(
+                                        (item: any) => item?.componentId !== val
+                                      )
+                                    );
                                   }}
                                   activeIndex={selectComponent?.componentId}
                                 >
@@ -678,7 +776,7 @@ const FormDesign = () => {
                     {formDesign === "phone" && (
                       <div className="bg-gray-100 h-full flex items-center justify-center">
                         {/* <!-- 手机外壳容器 --> */}
-                        <div className="phone-shell-shadow phone-border bg-gray-900 aspect-[9/16] w-[357px] relative overflow-hidden">
+                        <div className="phone-shell-shadow phone-border bg-gray-900 aspect-[9/16] w-[375px] relative overflow-hidden">
                           {/* <!-- 手机顶部凹槽（听筒区域） --> */}
                           <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[120px] h-[16px] bg-black rounded-b-[8px] z-10"></div>
 
@@ -733,9 +831,14 @@ const FormDesign = () => {
               component={selectComponent}
               allComponents={components}
               onChangeComponent={(val: any) => {
-                // setSelectComponent(val);
                 dispatch({ type: "SELECT_COMPONENT", data: val });
                 setComponents(
+                  components.map((item: any) =>
+                    item?.componentId === val?.componentId ? val : item
+                  )
+                );
+                saveStateSnapshot(
+                  "update",
                   components.map((item: any) =>
                     item?.componentId === val?.componentId ? val : item
                   )

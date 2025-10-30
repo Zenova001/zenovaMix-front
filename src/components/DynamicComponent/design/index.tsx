@@ -17,6 +17,7 @@ import {
   ProFormText,
   ProFormTextArea,
   ProFormTimePicker,
+  ProFormUploadDragger,
 } from "@ant-design/pro-components";
 import { Button, Form, Image, QRCode, Steps } from "antd";
 import {
@@ -34,6 +35,7 @@ import {
   Popup as MobilePopup,
   Rate as MobileRate,
   SearchBar as MobileSearchBar,
+  Slider as MobileSlider,
   Switch as MobileSwitch,
   TextArea as MobileTextArea,
 } from "antd-mobile";
@@ -216,12 +218,16 @@ const componentMapPC: Record<string, any> = {
     />
   ),
   custom_steps: (props: any) => (
-    <Steps
+    <Form.Item
+      name={props?.componentId}
       label={props.componentSetting?.isShowLabel && props.componentLabel}
-      {...(props?.setting ?? props?.componentSetting)}
-      value={props.value}
-      onChange={props.onChange}
-    />
+    >
+      <Steps
+        {...(props?.setting ?? props?.componentSetting)}
+        value={props.value}
+        onChange={props.onChange}
+      />
+    </Form.Item>
   ),
   custom_switch: (props: any) => (
     <ProFormSwitch
@@ -267,14 +273,17 @@ const componentMapPC: Record<string, any> = {
       />
     </Form.Item>
   ),
-  custom_image: Image,
   custom_detailedTable: (props: any) => (
     <Form.Item
       name={props?.componentId}
       label={props?.componentSetting?.isShowLabel && props.componentLabel}
       layout="vertical"
     >
-      <DetailedTable componentId={props?.componentId} />
+      <DetailedTable
+        componentId={props?.componentId}
+        component={props}
+        onDragChange={props.onChange}
+      />
     </Form.Item>
   ),
   custom_slider: (props: any) => (
@@ -288,22 +297,46 @@ const componentMapPC: Record<string, any> = {
       }}
     />
   ),
+  custom_upload: (props: any) => (
+    <ProFormUploadDragger
+      {...(props?.setting ?? props?.componentSetting)}
+      label={props.componentSetting?.isShowLabel && props.componentLabel}
+      fieldProps={{
+        ...(props?.setting ?? props?.componentSetting),
+        value: props.value,
+        onChange: props.onChange,
+      }}
+    />
+  ),
+  custom_image: Image,
 };
 // 移动端组件映射表
 const componentMapMobile: Record<string, any> = {
   custom_switch: (props: any) => (
-    <MobileSwitch
-      {...(props?.setting ?? props?.componentSetting)}
-      disabled={props.disabled}
-      checked={props.value}
-      onChange={props.onChange}
-    />
+    <MobileForm.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+    >
+      <MobileSwitch
+        {...(props?.setting ?? props?.componentSetting)}
+        disabled={props.disabled}
+        checked={props.value}
+        onChange={props.onChange}
+      />
+    </MobileForm.Item>
   ),
   custom_button: (props: any) => (
-    <MobileButton
-      {...(props?.setting ?? props?.componentSetting)}
-      disabled={props.disabled}
-    />
+    <MobileForm.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+    >
+      <MobileButton
+        {...(props?.setting ?? props?.componentSetting)}
+        disabled={props.disabled}
+      >
+        {props.componentSetting?.label}
+      </MobileButton>
+    </MobileForm.Item>
   ),
   custom_image: (props: any) => (
     <MobileImage
@@ -443,6 +476,27 @@ const componentMapMobile: Record<string, any> = {
             ))}
           </MobileList>
         </MobileCheckbox.Group>
+      </MobileForm.Item>
+    );
+  },
+  custom_radio: (props: any) => {
+    return (
+      <MobileForm.Item
+        name={props?.componentId}
+        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      >
+        <MobileCheckList
+          defaultValue={props?.componentSetting.defaultValue}
+          onChange={props.onChange}
+          value={props.value}
+          multiple={false}
+        >
+          {props.componentSetting?.options.map((item: any) => (
+            <MobileCheckList.Item key={item?.value} value={item?.value}>
+              {item?.label}
+            </MobileCheckList.Item>
+          ))}
+        </MobileCheckList>
       </MobileForm.Item>
     );
   },
@@ -739,12 +793,36 @@ const componentMapMobile: Record<string, any> = {
       </MobileForm.Item>
     );
   },
+  custom_barcode: (props: any) => (
+    <MobileForm.Item
+      name={props?.componentId}
+      label={props.componentSetting?.isShowLabel && props.componentLabel}
+    >
+      <BarcodeGenerator
+        {...(props?.setting ?? props?.componentSetting)}
+        value={props.value}
+        onChange={props.onChange}
+      />
+    </MobileForm.Item>
+  ),
   custom_detailedTable: (props: any) => (
     <MobileForm.Item
       name={props?.componentId}
       label={props?.componentSetting?.isShowLabel && props.componentLabel}
     >
       <DetailedTable />
+    </MobileForm.Item>
+  ),
+  custom_slider: (props: any) => (
+    <MobileForm.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+    >
+      <MobileSlider
+        {...props.componentSetting}
+        value={props.value}
+        onChange={props.onChange}
+      />
     </MobileForm.Item>
   ),
 };

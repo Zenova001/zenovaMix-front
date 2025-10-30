@@ -16,8 +16,10 @@ import RadioConfig from "./config/radio";
 import RateConfig from "./config/rate";
 import SelectConfig from "./config/select";
 import SliderConfig from "./config/slider";
+import StepsConfig from "./config/steps";
 import SwitchConfig from "./config/switch";
 import TextareaConfig from "./config/textarea";
+import UploadConfig from "./config/upload";
 const configComponents: any = {
   custom_input: InputConfig,
   custom_button: ButtonConfig,
@@ -39,6 +41,8 @@ const configComponents: any = {
   custom_barcode: BarcodeConfig,
   custom_detailedTable: DetailedTableConfig,
   custom_slider: SliderConfig,
+  custom_upload: UploadConfig,
+  custom_steps: StepsConfig,
 };
 const Right = (props: any) => {
   const ConfigComponent = configComponents[props?.type] || null;

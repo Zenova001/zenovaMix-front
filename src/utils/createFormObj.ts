@@ -13,7 +13,9 @@ import CustomQRCode from "@/plugins/form/CustomQRCode";
 import CustomRadio from "@/plugins/form/CustomRadio";
 import CustomRate from "@/plugins/form/CustomRate";
 import CustomSelect from "@/plugins/form/CustomSelect";
+import CustomSteps from "@/plugins/form/CustomSteps";
 import CustomSwitch from "@/plugins/form/CustomSwitch";
+import CustomUpload from "@/plugins/form/CustomUpload";
 import CustomDateTimePicker from "@/plugins/form/CutomDateTimePicker";
 import { v4 as uuidv4 } from "uuid";
 const createFormObj = (type: string) => {
@@ -985,6 +987,7 @@ const createFormObj = (type: string) => {
         isShowLabel: true,
         disabled: false,
         layout: "vertical",
+        columns: [],
       },
       creater: {
         hrupId: null,
@@ -1003,6 +1006,107 @@ const createFormObj = (type: string) => {
       viewAuthorityArray: [],
     };
     return new CustomDetailedTable(obj);
+  }
+  if (type === "custom_upload") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_upload",
+      componentName: "上传文件",
+      componentIcon: "nova-yunshangchuan",
+      componentLabel: "上传文件",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        action: "",
+        maxCount: 1,
+        multiple: false,
+        listType: "picture-card",
+        name: "file",
+        pastable: true,
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomUpload(obj);
+  }
+  if (type === "custom_steps") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_steps",
+      componentName: "步骤条",
+      componentIcon: "nova-dagang-buzhoutiao_buzhoutiao",
+      componentLabel: "步骤条",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        value: "",
+        items: [
+          {
+            title: "Finished",
+            description: "已完成",
+          },
+          {
+            title: "In Progress",
+            description: "进行中",
+          },
+          {
+            title: "Waiting",
+            description: "待处理",
+          },
+        ],
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomSteps(obj);
   }
   return;
 };

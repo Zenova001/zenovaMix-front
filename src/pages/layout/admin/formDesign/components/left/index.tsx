@@ -1,11 +1,22 @@
 import Draggable from "@/components/Draggable";
 import MyIcon from "@/components/MyIcon";
 import list from "@/plugins/form/source/list";
+
+import HANDLE_TYPE from "@/utils/dist/action";
 import { DragOverlay } from "@dnd-kit/core";
-import { Col, Collapse, Row, Tabs } from "antd";
-import { useId } from "react";
+import { Col, Collapse, List, Row, Tabs } from "antd";
+import { useId, useMemo } from "react";
 import "./index.less";
 const Left = (props: any) => {
+  const { historyManager, onSelectHistory, onRemoveHistory } = props;
+  const activeHistory = useMemo(
+    () => historyManager?.getCurrentIndex() - 1,
+    [historyManager?.getCurrentIndex()]
+  );
+  const historyList = useMemo(
+    () => historyManager?.getHistory().filter((item: any) => item?.type),
+    [historyManager?.getHistory()]
+  );
   const items = [
     {
       key: "1",
@@ -74,7 +85,55 @@ const Left = (props: any) => {
       ),
       icon: <MyIcon iconName="nova-yewuziduanku" size={16} />,
     },
+    {
+      key: "3",
+      label: null,
+      children: (
+        <div className="p-2">
+          <List
+            dataSource={historyList}
+            renderItem={(item: any, index: number) => (
+              <List.Item
+                className={`cursor-pointer `}
+                key={index}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectHistory(index + 1);
+                }}
+                actions={[
+                  <a
+                    key="list-loadmore-edit "
+                    className="text-red-500"
+                    onClick={(e) => {
+                      e.stopPropagation();
+
+                      onRemoveHistory(index + 1);
+                    }}
+                  >
+                    删除
+                  </a>,
+                ]}
+              >
+                <div>
+                  {activeHistory === index ? (
+                    <MyIcon iconName="nova-gouxuan" size={16} color="#165dff" />
+                  ) : (
+                    <MyIcon iconName="nova-unchecked" size={16} />
+                  )}
+                </div>
+                <div className="flex flex-col justify-between">
+                  <span>{HANDLE_TYPE[item?.type]}组件</span>
+                  <p className="text-xs text-gray-400">{item.time}</p>
+                </div>
+              </List.Item>
+            )}
+          />
+        </div>
+      ),
+      icon: <MyIcon iconName="nova-lishijilu" size={16} />,
+    },
   ];
+
   return (
     <div className="h-full">
       <Tabs
