@@ -10,18 +10,20 @@ import {
   Select,
   Switch,
 } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddEventModal from "../components/addEventModal";
 const InputConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
-  const [events, setEvents] = useState(
-    component.componentSetting?.events || []
-  );
+
+  const [events, setEvents] = useState(component?.componentEvents || []);
   // 判断事件类型
   const eventTypeMap: any = {
     fieldTriggerEvent: "字段触发事件",
     fieldValidateEvent: "字段校验事件",
   };
+  useEffect(() => {
+    setEvents(component?.componentEvents || []);
+  }, [component]);
   const [addEventVisible, setAddEventVisible] = useState(false);
   const items = [
     {
@@ -89,14 +91,11 @@ const InputConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="默认值">
               <Input
-                value={component.componentSetting?.value}
+                value={component.componentValue}
                 onChange={(e) =>
                   onChangeComponent({
                     ...component,
-                    componentSetting: {
-                      ...component.componentSetting,
-                      value: e.target.value,
-                    },
+                    componentValue: e.target.value,
                   })
                 }
               />
@@ -281,8 +280,11 @@ const InputConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
+          onChangeComponent({
+            ...component,
+            componentEvents: [...(component?.componentEvents || []), data],
+          });
           setAddEventVisible(false);
         }}
         allComponents={allComponents}

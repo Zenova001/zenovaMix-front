@@ -4,10 +4,11 @@ import { Button, Col, Row, Segmented } from "antd";
 interface TopProps {
   formDesign: string;
   onChangeFormDesign: (val: string) => void | undefined;
+  publicData: any[];
 }
 
 const Top = (props: TopProps) => {
-  const { formDesign, onChangeFormDesign } = props;
+  const { formDesign, onChangeFormDesign, publicData } = props;
   return (
     <div>
       <div className="text-center sticky top-0 z-10 p-2 bg-slate-700">
@@ -37,7 +38,12 @@ const Top = (props: TopProps) => {
           </Col>
           <Col span={8}>
             <div className="flex justify-end items-center gap-2">
-              <Button type="primary">
+              <Button
+                type="primary"
+                onClick={() => {
+                  console.log(publicData);
+                }}
+              >
                 <MyIcon iconName="nova-fabu" />
                 发布
               </Button>

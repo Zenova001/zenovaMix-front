@@ -152,6 +152,8 @@ export default defineConfig({
   headScripts: [
     // 解决首次加载时白屏的问题
     { src: join(PUBLIC_PATH, "scripts/loading.js"), async: true },
+    // 引入百度地图 SDK（替换你的 AK）
+    "//api.map.baidu.com/api?v=3.0&type=webgl&ak=UvR9fqpyGiXExP8DZtD1AnuNzcqbPEhr",
   ],
 
   //================ pro 插件配置 =================
@@ -190,4 +192,5 @@ export default defineConfig({
   requestRecord: {},
   exportStatic: {},
   tailwindcss: {},
+  plugins: ["./src/utils/customPlugin.ts"],
 });

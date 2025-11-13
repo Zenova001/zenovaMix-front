@@ -9,7 +9,7 @@ import {
   Select,
   Switch,
 } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddEventModal from "../components/addEventModal";
 
 const ButtonConfig = (props: any) => {
@@ -22,6 +22,9 @@ const ButtonConfig = (props: any) => {
     fieldTriggerEvent: "字段触发事件",
     fieldValidateEvent: "字段校验事件",
   };
+  useEffect(() => {
+    setEvents(component.componentEvents || []);
+  }, [component.componentEvents]);
   const [addEventVisible, setAddEventVisible] = useState(false);
   const items = [
     {
@@ -264,8 +267,11 @@ const ButtonConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
+          onChangeComponent({
+            ...component,
+            componentEvents: [...events, data],
+          });
           setAddEventVisible(false);
         }}
         allComponents={allComponents}

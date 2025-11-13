@@ -19,7 +19,7 @@ import {
   ProFormTimePicker,
   ProFormUploadDragger,
 } from "@ant-design/pro-components";
-import { Button, Form, Image, QRCode, Steps } from "antd";
+import { Button, Divider, Form, Image, QRCode, Steps } from "antd";
 import {
   CheckboxRef,
   Button as MobileButton,
@@ -36,6 +36,7 @@ import {
   Rate as MobileRate,
   SearchBar as MobileSearchBar,
   Slider as MobileSlider,
+  Steps as MobileSteps,
   Switch as MobileSwitch,
   TextArea as MobileTextArea,
 } from "antd-mobile";
@@ -43,12 +44,15 @@ import { Precision } from "antd-mobile/es/components/date-picker/date-picker-uti
 import dayjs from "dayjs";
 import { FC, PropsWithChildren, useCallback, useRef, useState } from "react";
 import MobileAddressBook from "../components/Mobile/AddressBook";
+import MobileBarCode from "../components/Mobile/BarCode";
+import MobileDetailedTable from "../components/Mobile/DetailedTable";
 import MobileQRCode from "../components/Mobile/QRCode";
 import AddressBook from "../components/PC/AddressBook";
 import BarcodeGenerator from "../components/PC/BarcodeGenerator";
 import DetailedTable from "../components/PC/DetailedTable";
+import Map from "../components/PC/Map";
+import TableHeader from "../components/PC/tableHeader";
 import "./index.less";
-
 // pc端组件映射表
 const componentMapPC: Record<string, any> = {
   custom_input: (props: any) => (
@@ -57,8 +61,8 @@ const componentMapPC: Record<string, any> = {
       tooltip={props.componentSetting?.tooltip}
       fieldProps={{
         ...(props?.setting ?? props?.componentSetting),
-        value: props.value,
         onChange: props.onChange,
+        defaultValue: props.componentValue,
       }}
     />
   ),
@@ -68,7 +72,6 @@ const componentMapPC: Record<string, any> = {
       label={props.componentSetting?.isShowLabel && props.componentLabel}
       fieldProps={{
         ...(props?.setting ?? props.componentSetting),
-        value: props.value,
         onChange: props.onChange,
       }}
     />
@@ -81,7 +84,6 @@ const componentMapPC: Record<string, any> = {
         fieldProps={{
           ...(props?.setting ?? props.componentSetting),
           disabledDate: disabledDateMap[props.componentSetting?.disabledDate],
-          value: props.value,
           onChange: props.onChange,
         }}
       />
@@ -92,7 +94,7 @@ const componentMapPC: Record<string, any> = {
         fieldProps={{
           ...(props?.setting ?? props.componentSetting),
           disabledDate: disabledDateMap[props.componentSetting?.disabledDate],
-          value: props.value,
+
           onChange: props.onChange,
         }}
       />
@@ -104,7 +106,7 @@ const componentMapPC: Record<string, any> = {
       label={props.componentSetting?.isShowLabel && props.componentLabel}
       fieldProps={{
         ...(props?.setting ?? props.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -116,7 +118,7 @@ const componentMapPC: Record<string, any> = {
       fieldProps={{
         ...(props?.setting ?? props.componentSetting),
         disabledDate: disabledDateMap[props.componentSetting?.disabledDate],
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -128,7 +130,6 @@ const componentMapPC: Record<string, any> = {
       fieldProps={{
         ...(props?.setting ?? props.componentSetting),
         onChange: props.onChange,
-        value: props.value,
       }}
     />
   ),
@@ -139,7 +140,6 @@ const componentMapPC: Record<string, any> = {
       fieldProps={{
         ...(props?.setting ?? props.componentSetting),
         onChange: props.onChange,
-        value: props.value,
       }}
     />
   ),
@@ -156,7 +156,7 @@ const componentMapPC: Record<string, any> = {
       label={props.componentSetting?.isShowLabel && props.componentLabel}
       fieldProps={{
         ...(props?.setting ?? props.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -166,7 +166,7 @@ const componentMapPC: Record<string, any> = {
       label={props.componentSetting?.isShowLabel && props.componentLabel}
       fieldProps={{
         ...(props?.setting ?? props?.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -177,7 +177,7 @@ const componentMapPC: Record<string, any> = {
       tooltip={props.componentSetting?.tooltip}
       fieldProps={{
         ...(props?.setting ?? props?.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -188,7 +188,7 @@ const componentMapPC: Record<string, any> = {
       tooltip={props.componentSetting?.tooltip}
       fieldProps={{
         ...(props?.setting ?? props?.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -202,7 +202,7 @@ const componentMapPC: Record<string, any> = {
       tooltip={props.componentSetting?.tooltip}
       fieldProps={{
         ...(props?.setting ?? props?.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -212,7 +212,7 @@ const componentMapPC: Record<string, any> = {
       label={props.componentSetting?.isShowLabel && props.componentLabel}
       fieldProps={{
         ...(props?.setting ?? props?.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -282,7 +282,7 @@ const componentMapPC: Record<string, any> = {
       <DetailedTable
         componentId={props?.componentId}
         component={props}
-        onDragChange={props.onChange}
+        onChange={props.onChange}
       />
     </Form.Item>
   ),
@@ -292,7 +292,7 @@ const componentMapPC: Record<string, any> = {
       label={props.componentSetting?.isShowLabel && props.componentLabel}
       fieldProps={{
         ...(props?.setting ?? props?.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
@@ -303,12 +303,40 @@ const componentMapPC: Record<string, any> = {
       label={props.componentSetting?.isShowLabel && props.componentLabel}
       fieldProps={{
         ...(props?.setting ?? props?.componentSetting),
-        value: props.value,
+
         onChange: props.onChange,
       }}
     />
   ),
   custom_image: Image,
+  custom_tableHeader: (props: any) => (
+    <Form.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      layout="vertical"
+    >
+      <TableHeader componentId={props?.componentId} component={props} />
+    </Form.Item>
+  ),
+  custom_map: (props: any) => (
+    <Form.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      layout="vertical"
+    >
+      <Map
+        {...(props?.setting ?? props?.componentSetting)}
+        componentId={props?.componentId}
+        component={props}
+        onDragChange={props.onChange}
+      />
+    </Form.Item>
+  ),
+  custom_divider: (props: any) => (
+    <Divider {...(props?.setting ?? props?.componentSetting)}>
+      {props.componentSetting?.text}
+    </Divider>
+  ),
 };
 // 移动端组件映射表
 const componentMapMobile: Record<string, any> = {
@@ -345,19 +373,22 @@ const componentMapMobile: Record<string, any> = {
       onChange={props.onChange}
     />
   ),
-  custom_input: (props: any) => (
-    <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
-    >
-      <MobileInput
-        {...(props?.setting ?? props?.componentSetting)}
-        value={props.value}
-        onChange={props.onChange}
-        disabled={props.disabled}
-      />
-    </MobileForm.Item>
-  ),
+  custom_input: (props: any) => {
+    console.log(props);
+
+    return (
+      <MobileForm.Item
+        name={props?.componentId}
+        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      >
+        <MobileInput
+          {...(props?.setting ?? props?.componentSetting)}
+          onChange={props.onChange}
+          disabled={props.disabled}
+        />
+      </MobileForm.Item>
+    );
+  },
   custom_inputPassword: (props: any) => {
     const [visible, setVisible] = useState(false);
     return (
@@ -798,7 +829,7 @@ const componentMapMobile: Record<string, any> = {
       name={props?.componentId}
       label={props.componentSetting?.isShowLabel && props.componentLabel}
     >
-      <BarcodeGenerator
+      <MobileBarCode
         {...(props?.setting ?? props?.componentSetting)}
         value={props.value}
         onChange={props.onChange}
@@ -810,7 +841,11 @@ const componentMapMobile: Record<string, any> = {
       name={props?.componentId}
       label={props?.componentSetting?.isShowLabel && props.componentLabel}
     >
-      <DetailedTable />
+      <MobileDetailedTable
+        componentId={props?.componentId}
+        component={props}
+        onDragChange={props.onChange}
+      />
     </MobileForm.Item>
   ),
   custom_slider: (props: any) => (
@@ -825,10 +860,22 @@ const componentMapMobile: Record<string, any> = {
       />
     </MobileForm.Item>
   ),
+  custom_steps: (props: any) => (
+    <MobileForm.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+    >
+      <MobileSteps {...props.componentSetting}>
+        {props?.componentSetting?.items?.map((item: any) => (
+          <MobileSteps.Step {...item} />
+        ))}
+      </MobileSteps>
+    </MobileForm.Item>
+  ),
 };
 const DynamicComponent = ({
   type,
-  props,
+  component,
   disabled,
   value,
   onChange,
@@ -844,8 +891,8 @@ const DynamicComponent = ({
       className={`${formDesign === "phone" ? "" : "p-2"} pointer-events-auto`}
     >
       <Component
-        {...props}
-        placeholder={props?.setting?.placeholder}
+        {...component}
+        placeholder={component?.componentSetting?.placeholder}
         disabled={disabled}
         value={value}
         onChange={onChange}

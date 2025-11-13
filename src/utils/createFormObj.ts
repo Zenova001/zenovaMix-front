@@ -4,17 +4,20 @@ import CustomCascader from "@/plugins/form/CustomCascader";
 import CustomDate from "@/plugins/form/CustomDatePicker";
 import CustomDateRangePicker from "@/plugins/form/CustomDateRangePicker";
 import CustomDetailedTable from "@/plugins/form/CustomDetailedTable";
+import CustomDivider from "@/plugins/form/CustomDivider";
 import CustomInput from "@/plugins/form/CustomInput";
 import CustomInputMoney from "@/plugins/form/CustomInputMoney";
 import CustomInputNumber from "@/plugins/form/CustomInputNumber";
 import CustomInputPassword from "@/plugins/form/CustomInputPassword";
 import CustomInputTextarea from "@/plugins/form/CustomInputTexare";
+import CustomMap from "@/plugins/form/CustomMap";
 import CustomQRCode from "@/plugins/form/CustomQRCode";
 import CustomRadio from "@/plugins/form/CustomRadio";
 import CustomRate from "@/plugins/form/CustomRate";
 import CustomSelect from "@/plugins/form/CustomSelect";
 import CustomSteps from "@/plugins/form/CustomSteps";
 import CustomSwitch from "@/plugins/form/CustomSwitch";
+import CustomTableHeader from "@/plugins/form/CustomTableHeader";
 import CustomUpload from "@/plugins/form/CustomUpload";
 import CustomDateTimePicker from "@/plugins/form/CutomDateTimePicker";
 import { v4 as uuidv4 } from "uuid";
@@ -59,13 +62,7 @@ const createFormObj = (type: string) => {
         hrupType: "",
         hrupImg: "",
       },
-      extendAttributes: {
-        type: "text", // 输入框类型：text（默认）、number、password等
-        minRows: 2, // 多行输入最小行数（默认2）
-        maxRows: 4, // 多行输入最大行数（默认4）
-        maxlength: 30, // 最大字符长度（默认30）
-        placeholder: "请输入……", // 提示文本（默认）
-      },
+      extendAttributes: {},
       editAuthorityArray: [],
       viewAuthorityArray: [],
     };
@@ -988,6 +985,37 @@ const createFormObj = (type: string) => {
         disabled: false,
         layout: "vertical",
         columns: [],
+        isShowOperation: false,
+        operationList: [],
+        operationConfig: {
+          componentId: uuidv4(),
+          componentLabel: "操作列",
+          componentType: "custom_operation",
+          componentSetting: {
+            isShowOperation: true,
+            operations: [
+              {
+                label: "新增",
+                type: "add",
+                event: "",
+                color: "primary",
+              },
+              {
+                label: "删除",
+                type: "remove",
+                event: "",
+                color: "danger",
+              },
+              {
+                label: "编辑",
+                type: "edit",
+                event: "",
+                color: "blue",
+              },
+            ],
+            size: "default",
+          },
+        },
       },
       creater: {
         hrupId: null,
@@ -1079,14 +1107,17 @@ const createFormObj = (type: string) => {
           {
             title: "Finished",
             description: "已完成",
+            status: "finish",
           },
           {
             title: "In Progress",
             description: "进行中",
+            status: "progress",
           },
           {
             title: "Waiting",
             description: "待处理",
+            status: "wait",
           },
         ],
       },
@@ -1108,6 +1139,139 @@ const createFormObj = (type: string) => {
     };
     return new CustomSteps(obj);
   }
+  if (type === "custom_tableHeader") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_tableHeader",
+      componentName: "表格头",
+      componentIcon: "nova-a-duobiaotou15x",
+      componentLabel: "表格头",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        columns: [],
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomTableHeader(obj);
+  }
+  if (type === "custom_map") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_map",
+      componentName: "地图",
+      componentIcon: "nova-ditu",
+      componentLabel: "地图",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        center: {
+          lat: 30.268552,
+          lng: 120.132222,
+        },
+        zoom: 15,
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomMap(obj);
+  }
+  if (type === "custom_divider") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_divider",
+      componentName: "分割线",
+      componentIcon: "nova-fengexian",
+      componentLabel: "分割线",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        text: "分割线",
+        orientation: "start",
+        variant: "dashed",
+        size: "small",
+        type: "horizontal",
+        plain: true,
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomDivider(obj);
+  }
+
   return;
 };
 

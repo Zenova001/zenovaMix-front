@@ -3,6 +3,7 @@ import { useDndMonitor, useDroppable } from "@dnd-kit/core";
 // import SortableItem from "../SortableItem";
 
 const Droppable = (props: any) => {
+  const { noAccepts } = props;
   const { isOver, setNodeRef, active, over } = useDroppable({
     id: props?.id,
   });
@@ -26,8 +27,8 @@ const Droppable = (props: any) => {
     <div
       ref={setNodeRef}
       className={`w-full h-full p-1 pointer-events-auto overflow-x-hidden overflow-y-auto border-2 transition-all duration-300 ${
-        isOver ? "border-blue-400" : ""
-      }`}
+        isOver && !noAccepts ? "border-blue-400" : ""
+      } ${noAccepts ? "border-red-400" : ""}`}
     >
       {props.children}
     </div>

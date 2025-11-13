@@ -1,5 +1,6 @@
 import Droppable from "@/components/Droppable";
 import DynamicComponent from "@/components/DynamicComponent/design";
+import MyIcon from "@/components/MyIcon";
 import SortableItem from "@/components/SortableItem";
 import { FormDesignContext } from "@/utils/context";
 import createFormObj from "@/utils/createFormObj";
@@ -16,10 +17,11 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
+import { Button, Divider, Space } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 const DetailedTable = (props: any) => {
-  const { component, onDragChange } = props;
+  const { component, onChange } = props;
   const [detailComponent, setDetailComponent]: any = useState<any>(component);
   const [sortEvent, setSortEvent]: any = useState(null);
   const [dragSort, setDragSort] = useState<boolean>(false);
@@ -27,6 +29,7 @@ const DetailedTable = (props: any) => {
   // 拖拽结束事件
   const handleDragEnd = (result: any) => {
     if (result.collisions[0].id !== props.componentId) return;
+    if (result.active.data.current.value === "custom_detailedTable") return;
     if (!dragSort) {
       const type = result.active.data.current.value;
       const item = createFormObj(type);
@@ -82,20 +85,33 @@ const DetailedTable = (props: any) => {
     })
   );
   useEffect(() => {
-    setDetailComponent({
-      ...detailComponent,
-      componentSetting: {
-        ...detailComponent.componentSetting,
-        columns: detailComponent.componentSetting?.columns.map((item: any) =>
-          item?.componentId === selectComponent?.componentId
-            ? selectComponent
-            : item
-        ),
-      },
-    });
+    if (selectComponent?.componentType !== "custom_operation") {
+      setDetailComponent({
+        ...detailComponent,
+        componentSetting: {
+          ...detailComponent.componentSetting,
+          columns: detailComponent.componentSetting?.columns.map((item: any) =>
+            item?.componentId === selectComponent?.componentId
+              ? selectComponent
+              : item
+          ),
+        },
+      });
+    } else {
+      setDetailComponent({
+        ...detailComponent,
+        componentSetting: {
+          ...detailComponent.componentSetting,
+          operationConfig: selectComponent,
+        },
+      });
+    }
   }, [selectComponent]);
+  useEffect(() => {
+    onChange(detailComponent);
+  }, [detailComponent]);
   return (
-    <div className="w-full flex items-center justify-center bg-white">
+    <div className="w-full flex flex-col items-center justify-center gap-2 bg-white">
       <Droppable id={props.componentId} onDragEnd={handleDragEnd}>
         <DndContext onDragEnd={dragSortEnd} sensors={sensors}>
           <SortableContext
@@ -157,12 +173,68 @@ const DetailedTable = (props: any) => {
                     </div>
                   </SortableItem>
                 ))}
+                {detailComponent.componentSetting?.isShowOperation && (
+                  <SortableItem
+                    id={
+                      detailComponent.componentSetting.operationConfig
+                        ?.componentId
+                    }
+                    key={
+                      detailComponent.componentSetting.operationConfig
+                        ?.componentId
+                    }
+                    span={8}
+                    component={detailComponent.componentSetting.operationConfig}
+                    toggleDragSort={setDragSort}
+                    getDraggComponent={setSortEvent}
+                    formDesign={"pc"}
+                    addField={false}
+                    copy={false}
+                    onDeleteComponent={(val: any) => {
+                      setDetailComponent({
+                        ...detailComponent,
+                        componentSetting: {
+                          ...detailComponent.componentSetting,
+                          isShowOperation: false,
+                        },
+                      });
+                    }}
+                  >
+                    <div>
+                      <div className="bg-gray-400 text-center p-2">
+                        {
+                          detailComponent.componentSetting.operationConfig
+                            ?.componentLabel
+                        }
+                      </div>
+                      <div className="w-full p-1 h-full">
+                        <Space wrap>
+                          {detailComponent.componentSetting?.operationConfig?.componentSetting?.operations.map(
+                            (item: any) => (
+                              <Button
+                                key={item?.label}
+                                color={item?.color}
+                                size={
+                                  detailComponent.componentSetting
+                                    ?.operationConfig?.componentSetting?.size
+                                }
+                              >
+                                {item?.label}
+                              </Button>
+                            )
+                          )}
+                        </Space>
+                      </div>
+                    </div>
+                  </SortableItem>
+                )}
               </div>
             ) : (
               <div className="flex justify-center items-center p-10 h-full w-full">
                 拖入组件元素
               </div>
             )}
+
             <DragOverlay className="cursor-grabbing">
               {sortEvent ? (
                 <div>
@@ -181,6 +253,26 @@ const DetailedTable = (props: any) => {
           </SortableContext>
         </DndContext>
       </Droppable>
+      {/* 底部操作键区域 */}
+      <Divider variant="dashed" style={{ borderColor: "#ddd" }} dashed>
+        <Button
+          type="link"
+          onClick={() => {
+            setDetailComponent({
+              ...detailComponent,
+              componentSetting: {
+                ...detailComponent.componentSetting,
+                isShowOperation: true,
+              },
+            });
+          }}
+        >
+          <div className="flex flex-col items-center justify-center">
+            <MyIcon iconName="nova-plus" size={20} />
+            新增操作列
+          </div>
+        </Button>
+      </Divider>
     </div>
   );
 };

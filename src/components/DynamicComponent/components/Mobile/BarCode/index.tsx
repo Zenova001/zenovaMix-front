@@ -35,7 +35,7 @@ const MobileQRCode = (props: any) => {
   return (
     <div>
       <div className="w-full h-full flex items-center " onClick={handleClick}>
-        <MyIcon iconName="nova-erweima" size={20} />
+        <MyIcon iconName="nova-tiaoxingma" size={20} />
       </div>
     </div>
   );

@@ -5,7 +5,13 @@ import { useContext, useEffect, useState } from "react";
 import MyIcon from "../MyIcon";
 import "./index.less";
 const SortableItem = (props: any) => {
-  const { formDesign, toggleDragSort, getDraggComponent, index } = props;
+  const {
+    formDesign,
+    toggleDragSort,
+    getDraggComponent,
+    copy = true,
+    addField = true,
+  } = props;
   const [hover, setHover] = useState(false);
   const dispatch: any = useContext(FormDesignDispatchContext);
   const selectComponent: any = useContext(FormDesignContext);
@@ -56,8 +62,7 @@ const SortableItem = (props: any) => {
         ref={setNodeRef}
         style={style}
         {...attributes}
-        {...listeners}
-        className={`w-full border relative ${
+        className={`w-full h-full border relative ${
           hover ? "border-blue-600 border-dashed" : "border-transparent"
         }`}
         onClick={(e) => {
@@ -68,20 +73,38 @@ const SortableItem = (props: any) => {
       >
         {props.children}
         {hover && (
-          <div className="bg-blue-500 top-0 right-0 p-1 z-10 cursor-grab flex absolute items-center justify-center">
+          <div
+            className="bg-blue-500 top-0 right-0 p-1 z-10 cursor-grab flex absolute items-center justify-center"
+            {...listeners}
+          >
             <MyIcon iconName="nova-move" color="white" />
           </div>
         )}
         {(hover || selectComponent?.componentId === props.id) && (
-          <div className="bottom-[-1px] right-0 p-1 flex gap-1 absolute items-center justify-center">
+          <div className="p-1 flex gap-1 items-center justify-end">
             {/* 追加到字段 */}
-            <Tooltip placement="bottom" title="追加到字段">
-              <div className="bg-white shadow-md rounded-full p-1 flex items-center justify-center">
-                <MyIcon iconName="nova-yidong-youyiru" color="#2db7f5" />
-              </div>
-            </Tooltip>
+            {addField && (
+              <Tooltip placement="bottom" title="追加到字段">
+                <div className="bg-white shadow-md rounded-full p-1 flex items-center justify-center">
+                  <MyIcon iconName="nova-yidong-youyiru" color="#2db7f5" />
+                </div>
+              </Tooltip>
+            )}
             {/* 复制 */}
-            <Tooltip placement="bottom" title="复制">
+            {copy && (
+              <Tooltip placement="bottom" title="复制">
+                <div
+                  className="bg-white shadow-md rounded-full p-1 flex items-center justify-center"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    props.onCopyComponent(props.component);
+                  }}
+                >
+                  <MyIcon iconName="nova-fuzhi" />
+                </div>
+              </Tooltip>
+            )}
+            {/* <Tooltip placement="bottom" title="复制">
               <div
                 className="bg-white shadow-md rounded-full p-1 flex items-center justify-center"
                 onClick={(e) => {
@@ -91,7 +114,7 @@ const SortableItem = (props: any) => {
               >
                 <MyIcon iconName="nova-fuzhi" />
               </div>
-            </Tooltip>
+            </Tooltip> */}
             {/* 点击删除 */}
             <Tooltip placement="bottom" title="删除">
               <div

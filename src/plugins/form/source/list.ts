@@ -102,7 +102,7 @@ const list = [
   },
   {
     label: "地图PDA",
-    value: "custom_mapPDA",
+    value: "custom_map",
     icon: "nova-ditu",
   },
   {
@@ -119,6 +119,16 @@ const list = [
     label: "开关",
     value: "custom_switch",
     icon: "nova-kaiguan",
+  },
+  {
+    label: "分割线",
+    value: "custom_divider",
+    icon: "nova-fengexian",
+  },
+  {
+    label: "标题",
+    value: "custom_title",
+    icon: "nova-biaotizhengwenqiehuan",
   },
 ];
 export default list;

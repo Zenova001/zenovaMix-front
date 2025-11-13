@@ -7,9 +7,12 @@ import DateConfig from "./config/datePicker";
 import DateRangePickerConfig from "./config/dateRangePicker";
 import DateTimeConfig from "./config/dateTime";
 import DetailedTableConfig from "./config/detailedTable";
+import DividerConfig from "./config/divider";
 import InputConfig from "./config/input";
+import MapConfig from "./config/map";
 import MoneyConfig from "./config/money";
 import NumberConfig from "./config/number";
+import OperationConfig from "./config/operation";
 import PasswordConfig from "./config/password";
 import QRCodeConfig from "./config/qrcode";
 import RadioConfig from "./config/radio";
@@ -18,6 +21,7 @@ import SelectConfig from "./config/select";
 import SliderConfig from "./config/slider";
 import StepsConfig from "./config/steps";
 import SwitchConfig from "./config/switch";
+import TableHeader from "./config/tableHeader";
 import TextareaConfig from "./config/textarea";
 import UploadConfig from "./config/upload";
 const configComponents: any = {
@@ -43,6 +47,10 @@ const configComponents: any = {
   custom_slider: SliderConfig,
   custom_upload: UploadConfig,
   custom_steps: StepsConfig,
+  custom_tableHeader: TableHeader,
+  custom_map: MapConfig,
+  custom_operation: OperationConfig,
+  custom_divider: DividerConfig,
 };
 const Right = (props: any) => {
   const ConfigComponent = configComponents[props?.type] || null;

@@ -119,7 +119,6 @@ const RadioConfig = (props: any) => {
                 }
               />
             </Form.Item>
-
             <Form.Item label="按钮类型">
               <Radio.Group
                 value={component.componentSetting?.optionType}

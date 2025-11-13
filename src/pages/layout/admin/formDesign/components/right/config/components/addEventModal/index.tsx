@@ -1,7 +1,9 @@
+import { validateList } from "@/const/validate";
 import {
   ProForm,
   ProFormRadio,
   ProFormSelect,
+  ProFormSwitch,
   ProFormText,
   ProFormTextArea,
 } from "@ant-design/pro-components";
@@ -13,15 +15,16 @@ const ComponetEvent = (props: any) => {
   const [eventForm] = Form.useForm();
   const [eventType, setEventType]: any = useState("");
   const eventFormRef = useRef<any>(null);
+  const [customValidateVisible, setCustomValidateVisible] = useState(false);
   const [submitData, setSubmitData] = useState({
     eventName: "",
     eventType: "",
-    fieldTriggerRule: {},
-    fieldCheckRule: {},
-    mainObejctEventRule: {},
-    slaveObejctEventRule: {},
+    eventDescription: "",
+    triggerRule: {},
+    verificationRule: {},
   });
   const [isCompare, setIsCompare] = useState(false);
+  const [triggerContent, setTriggerContent] = useState<string>("");
   const FieldTriggerEvent = () => {
     return (
       <>
@@ -177,6 +180,9 @@ const ComponetEvent = (props: any) => {
             ]}
             name="triggerContent"
             label="触发内容"
+            fieldProps={{
+              onChange: (e: any) => setTriggerContent(e.target.value),
+            }}
           />
         </ProForm.Group>
         <ProForm.Group>
@@ -192,65 +198,71 @@ const ComponetEvent = (props: any) => {
           />
         </ProForm.Group>
         <ProForm.Group>
-          <ProFormTextArea label="目标属性值" placeholder="请输入目标属性值" />
+          <ProFormTextArea
+            label="目标属性值"
+            placeholder="请输入目标属性值"
+            name="targetFieldsOrComponentsValue"
+          />
         </ProForm.Group>
         <ProForm.Group>
-          <ProFormSelect
-            colProps={{ md: 12, xl: 12 }}
-            options={[
-              {
-                value: "tag",
-                label: "标签",
-              },
-              {
-                value: "icon",
-                label: "图标",
-              },
-              {
-                value: "click",
-                label: "占位符",
-              },
-              {
-                value: "value",
-                label: "值",
-              },
-              {
-                value: "style",
-                label: "样式",
-              },
-              {
-                value: "span",
-                label: "占位栅格",
-              },
-              {
-                value: "offset",
-                label: "偏移栅格",
-              },
-              {
-                value: "size",
-                label: "尺寸",
-              },
-              {
-                value: "focus",
-                label: "对象长度限制",
-              },
-              {
-                value: "disabled",
-                label: "是否可编辑",
-              },
-              {
-                value: "minRows",
-                label: "最小行数",
-              },
-              {
-                value: "maxRows",
-                label: "最大行数",
-              },
-            ]}
-            label="目标操作属性"
-            name="targetFieldsOrComponentsAttribute"
-            placeholder="请选择目标操作属性"
-          />
+          {triggerContent === "attributeMapping" && (
+            <ProFormSelect
+              colProps={{ md: 12, xl: 12 }}
+              options={[
+                {
+                  value: "tag",
+                  label: "标签",
+                },
+                {
+                  value: "icon",
+                  label: "图标",
+                },
+                {
+                  value: "click",
+                  label: "占位符",
+                },
+                {
+                  value: "value",
+                  label: "值",
+                },
+                {
+                  value: "style",
+                  label: "样式",
+                },
+                {
+                  value: "span",
+                  label: "占位栅格",
+                },
+                {
+                  value: "offset",
+                  label: "偏移栅格",
+                },
+                {
+                  value: "size",
+                  label: "尺寸",
+                },
+                {
+                  value: "focus",
+                  label: "对象长度限制",
+                },
+                {
+                  value: "disabled",
+                  label: "是否可编辑",
+                },
+                {
+                  value: "minRows",
+                  label: "最小行数",
+                },
+                {
+                  value: "maxRows",
+                  label: "最大行数",
+                },
+              ]}
+              label="目标操作属性"
+              name="targetFieldsOrComponentsAttribute"
+              placeholder="请选择目标操作属性"
+            />
+          )}
           <ProFormRadio.Group
             colProps={{ md: 12, xl: 12 }}
             options={[
@@ -271,7 +283,62 @@ const ComponetEvent = (props: any) => {
     );
   };
   const FieldValidateEvent = () => {
-    return <div>字段校验</div>;
+    return (
+      <>
+        <ProForm.Group>
+          <ProFormSelect
+            colProps={{ md: 12, xl: 12 }}
+            options={validateList}
+            onChange={(value) => {
+              if (value === "custom") {
+                setCustomValidateVisible(true);
+              }
+            }}
+            name="pattern"
+            label="常用校验规则"
+          />
+          <ProFormSelect
+            colProps={{ md: 12, xl: 12 }}
+            mode="multiple"
+            options={[
+              {
+                value: "onChange",
+                label: "值改变",
+              },
+              {
+                value: "onBlur",
+                label: "失去焦点",
+              },
+            ]}
+            name="trigger"
+            label="触发方式"
+          />
+        </ProForm.Group>
+        {customValidateVisible && (
+          <ProForm.Group>
+            <ProFormTextArea
+              colProps={{ md: 24, xl: 24 }}
+              name="pattern"
+              label="自定义校验规则"
+            />
+          </ProForm.Group>
+        )}
+        <ProForm.Group>
+          <ProFormTextArea
+            colProps={{ md: 24, xl: 24 }}
+            name="message"
+            label="提示文本"
+          />
+        </ProForm.Group>
+        <ProForm.Group>
+          <ProFormSwitch
+            colProps={{ md: 12, xl: 12 }}
+            name="required"
+            label="是否必填"
+          />
+        </ProForm.Group>
+      </>
+    );
   };
   const EventTypeComponentMap: any = {
     fieldTriggerEvent: FieldTriggerEvent,
@@ -286,15 +353,13 @@ const ComponetEvent = (props: any) => {
       const payload = {
         eventName: values.eventName || "",
         eventType: values.eventType || "",
-        fieldTriggerRule: {},
-        fieldCheckRule: {},
-        mainObejctEventRule: {},
-        slaveObejctEventRule: {},
+        eventDescription: values.eventDescription || "",
+        triggerRule: {},
+        verificationRule: {},
       };
-
       // 根据事件类型填充对应规则
       if (eventType === "fieldTriggerEvent") {
-        payload.fieldTriggerRule = {
+        payload.triggerRule = {
           triggerEvent: values.triggerEvent,
           isCompare: values.isCompare,
           compareConditionType: values.compareConditionType,
@@ -307,8 +372,12 @@ const ComponetEvent = (props: any) => {
           isTip: values.isTip,
         };
       } else if (eventType === "fieldValidateEvent") {
-        payload.fieldCheckRule = {
+        payload.verificationRule = {
           // 这里可以添加字段校验相关的属性
+          pattern: values.pattern,
+          trigger: values.trigger,
+          message: values.message,
+          required: values.required,
         };
       }
       setSubmitData(payload);
@@ -322,6 +391,7 @@ const ComponetEvent = (props: any) => {
         centered={true}
         open={visible}
         destroyOnHidden={true}
+        maskClosable={false}
         onCancel={() => {
           onCancel();
           setEventType("");

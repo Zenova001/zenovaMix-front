@@ -10,7 +10,7 @@ export class HistoryManager<T> {
   constructor(maxDepth = 50) {
     this.maxStackDepth = maxDepth;
     this.handleStack = [];
-    this.saveState([]);
+    this.saveState({});
   }
 
   /**
@@ -36,8 +36,8 @@ export class HistoryManager<T> {
 
     this.index--; // 索引减一
     // 取出最后一个历史状态
-    const lastState = this.handleStack[this.index].data;
-    // console.log("撤销操作", lastState);
+    const lastState = this.handleStack[this.index]?.data ?? [];
+    console.log(lastState);
 
     return lastState;
   }
@@ -51,7 +51,7 @@ export class HistoryManager<T> {
     if (this.index >= this.handleStack.length - 1) return null;
     this.index++; // 索引加一
     // 取出最后一个恢复状态
-    const nextState = this.handleStack[this.index].data;
+    const nextState = this.handleStack[this.index]?.data ?? [];
 
     return nextState;
   }
