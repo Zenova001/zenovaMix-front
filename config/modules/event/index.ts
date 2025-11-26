@@ -1,10 +1,10 @@
 const event = {
-  path: "/event",
+  path: "/sys/event",
   name: "event",
   icon: "calculatorOutlined",
   routes: [
     {
-      path: "/event/manage",
+      path: "/sys/event/manage",
       name: "manage",
       component: "./layout/admin/event/manage",
     },

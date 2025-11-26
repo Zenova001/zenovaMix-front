@@ -1,0 +1,28 @@
+.select-box {
+  height: 420px;
+  overflow-y: auto;
+  li {
+    padding: 5px 0;
+    i {
+      float: right;
+      padding-right: 10px;
+      padding-left: 24px;
+      color: #3195f8;
+      font-size: 12px;
+      background: url(~@/assets/images/next_level_active.png) no-repeat 10px
+        center;
+      border-left: 1px solid rgb(238, 238, 238);
+      cursor: pointer;
+    }
+    a.active + i {
+      color: rgb(197, 197, 197);
+      background-image: url(~@/assets/images/next_level.png);
+      pointer-events: none;
+    }
+    img {
+      width: 14px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+  }
+}

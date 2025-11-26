@@ -4,16 +4,19 @@ import {
   Collapse,
   Form,
   Input,
+  InputNumber,
   List,
   Radio,
   Segmented,
   Select,
   Switch,
+  Table,
 } from "antd";
 import { useState } from "react";
 import AddEventModal from "../components/addEventModal";
 const RadioConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const [dataType, setDataType] = useState("config");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -101,62 +104,40 @@ const RadioConfig = (props: any) => {
                 }
               />
             </Form.Item>
-            <Form.Item label="宽度撑满">
+            <Form.Item label="多选模式">
               <Radio.Group
-                value={component.componentSetting?.block}
+                value={component.componentSetting?.mode}
+                style={{ width: "100%" }}
                 options={[
-                  { label: "是", value: true },
-                  { label: "否", value: false },
+                  { label: "多选", value: "multiple" },
+                  { label: "标签", value: "tag" },
                 ]}
                 onChange={(e) =>
                   onChangeComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      block: e.target.value,
+                      maxCount: e.target.value,
                     },
                   })
                 }
               />
             </Form.Item>
-            <Form.Item label="按钮类型">
-              <Radio.Group
-                value={component.componentSetting?.optionType}
-                options={[
-                  { label: "默认", value: "default" },
-                  { label: "按钮", value: "button" },
-                ]}
-                onChange={(e) =>
+            <Form.Item label="可选中数">
+              <InputNumber
+                value={component.componentSetting?.maxCount}
+                style={{ width: "100%" }}
+                onChange={(value) =>
                   onChangeComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      optionType: e.target.value,
+                      maxCount: value,
                     },
                   })
                 }
               />
             </Form.Item>
-            {component.componentSetting?.optionType === "button" && (
-              <Form.Item label="按钮样式">
-                <Radio.Group
-                  value={component.componentSetting?.buttonStyle}
-                  options={[
-                    { label: "描边", value: "outline" },
-                    { label: "填色", value: "solid" },
-                  ]}
-                  onChange={(e) =>
-                    onChangeComponent({
-                      ...component,
-                      componentSetting: {
-                        ...component.componentSetting,
-                        buttonStyle: e.target.value,
-                      },
-                    })
-                  }
-                />
-              </Form.Item>
-            )}
             <Form.Item label="尺寸">
               <Select
                 value={component.componentSetting?.size}
@@ -176,24 +157,6 @@ const RadioConfig = (props: any) => {
                 }
               />
             </Form.Item>
-            <Form.Item label="选项配置">
-              <Radio.Group
-                value={component.componentSetting?.block}
-                options={[
-                  { label: "是", value: true },
-                  { label: "否", value: false },
-                ]}
-                onChange={(e) =>
-                  onChangeComponent({
-                    ...component,
-                    componentSetting: {
-                      ...component.componentSetting,
-                      block: e.target.value,
-                    },
-                  })
-                }
-              />
-            </Form.Item>
             <Form.Item label="提示语">
               <Input
                 value={component.componentSetting?.placeholder}
@@ -208,6 +171,163 @@ const RadioConfig = (props: any) => {
                 }
               />
             </Form.Item>
+            <Form.Item label="数据类型">
+              <Select
+                value={dataType}
+                options={[
+                  { label: "配置数据", value: "config" },
+                  { label: "数据集数据", value: "dataset" },
+                  { label: "接口数据", value: "api" },
+                ]}
+                onChange={(value) => {
+                  setDataType(value);
+                }}
+              />
+            </Form.Item>
+            {dataType === "config" && (
+              <>
+                <Table
+                  title={() => "配置选项"}
+                  bordered
+                  pagination={false}
+                  scroll={{ x: 300 }}
+                  columns={[
+                    {
+                      title: "显示值",
+                      dataIndex: "label",
+                      minWidth: 120,
+                      render: (text, record, index) => (
+                        <Input
+                          value={text}
+                          onChange={(e) =>
+                            onChangeComponent({
+                              ...component,
+                              componentSetting: {
+                                ...component.componentSetting,
+                                options:
+                                  component.componentSetting?.options.map(
+                                    (item: any, i: any) =>
+                                      i === index
+                                        ? {
+                                            ...item,
+                                            label: e.target.value,
+                                          }
+                                        : item
+                                  ),
+                              },
+                            })
+                          }
+                        />
+                      ),
+                    },
+                    {
+                      title: "键",
+                      dataIndex: "value",
+                      minWidth: 120,
+                      render: (text, record, index) => {
+                        console.log(record);
+                        return (
+                          <Input
+                            value={text}
+                            onChange={(e) =>
+                              onChangeComponent({
+                                ...component,
+                                componentSetting: {
+                                  ...component.componentSetting,
+                                  options:
+                                    component.componentSetting?.options.map(
+                                      (item: any, i: any) =>
+                                        i === index
+                                          ? {
+                                              ...item,
+                                              value: e.target.value,
+                                            }
+                                          : item
+                                    ),
+                                },
+                              })
+                            }
+                          />
+                        );
+                      },
+                    },
+                    {
+                      title: "操作",
+                      dataIndex: "operation",
+                      fixed: "right",
+                      minWidth: 100,
+                      render: (text, record, index) => {
+                        return (
+                          <Button
+                            danger
+                            size="small"
+                            type="link"
+                            onClick={() => {
+                              onChangeComponent({
+                                ...component,
+                                componentSetting: {
+                                  ...component.componentSetting,
+                                  options:
+                                    component.componentSetting?.options.filter(
+                                      (item: any, i: any) => i !== index
+                                    ),
+                                },
+                              });
+                            }}
+                          >
+                            删除
+                          </Button>
+                        );
+                      },
+                    },
+                  ]}
+                  dataSource={component.componentSetting?.options}
+                />
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    onChangeComponent({
+                      ...component,
+                      componentSetting: {
+                        ...component.componentSetting,
+                        options: [
+                          ...component.componentSetting?.options,
+                          {
+                            label: "",
+                            value: "",
+                          },
+                        ],
+                      },
+                    });
+                  }}
+                  style={{ marginTop: "5px" }}
+                  block
+                >
+                  添加选项
+                </Button>
+              </>
+            )}
+            {dataType === "dataset" && (
+              <Form.Item label="数据集">
+                {/* <Select
+                  options={component.componentSetting?.datasets.map(
+                    (item: any) => ({
+                      label: item.name,
+                      value: item.id,
+                    })
+                  )}
+                  onChange={(value) =>
+                    onChangeComponent({
+                      ...component,
+                      componentSetting: {
+                        ...component.componentSetting,
+                        datasetId: value,
+                      },
+                    })
+                  }
+                /> */}
+              </Form.Item>
+            )}
             <Form.Item label="隐藏标签">
               <Switch
                 value={component.componentSetting?.isShowLabel}
@@ -230,7 +350,7 @@ const RadioConfig = (props: any) => {
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowComponent: checked,
                     },
                   })
                 }

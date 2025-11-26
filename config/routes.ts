@@ -20,8 +20,8 @@ export default [
     component: "./404",
   },
   {
-    path: "/",
-    redirect: "/welcome",
+    path: "/sys",
+    redirect: "/sys/welcome",
   },
   {
     name: "login",
@@ -30,22 +30,16 @@ export default [
     component: "./login",
   },
   {
-    path: "/welcome",
+    path: "/sys/welcome",
     name: "welcome",
     icon: "smile",
     component: "./Welcome",
   },
   {
-    path: "/formdesign",
+    path: "/sys/formdesign",
     name: "formDesign",
     layout: false,
     component: "./layout/admin/formDesign",
-  },
-  {
-    path: "/formdesign/mobile",
-    name: "formDesignMobile",
-    layout: false,
-    component: "./layout/admin/formDesign/mobile",
   },
   {
     path: "/home/:uiType",
@@ -82,6 +76,12 @@ export default [
         component: "./layout/front/$home/Modal",
       },
     ],
+  },
+  {
+    path: "/sys/application/detail",
+    name: "detail",
+    layout: false,
+    component: "./layout/admin/application/detail",
   },
   {
     name: "list.table-list",

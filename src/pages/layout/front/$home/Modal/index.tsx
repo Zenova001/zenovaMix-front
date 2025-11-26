@@ -6,7 +6,7 @@ import { decryptUserInfo } from "@/utils/decrypt";
 import type { ActionType } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
 import { history, useLocation, useModel, useParams } from "@umijs/max";
-import { Button, Col, ConfigProvider, Layout, Modal, Row, Tree } from "antd";
+import { Button, Col, Layout, Modal, Row, Tree } from "antd";
 import {
   ActionSheet,
   Card,
@@ -105,20 +105,20 @@ const Dialog = ({ open, close, ...props }: any) => {
                 className="flex items-center gap-1 cursor-pointer"
                 onClick={() => history.push(`/home/${params.uiType}`)}
               >
-                <MyIcon iconName="nova-fanhui" color="#fff" />
-                <span className="text-white text-xs">返回</span>
+                <MyIcon iconName="nova-fanhui" />
+                <span className="text-xs">返回</span>
               </div>
               <div
                 className="flex items-center gap-1 cursor-pointer"
                 onClick={() => history.push(`/home/${params.uiType}`)}
               >
-                <MyIcon iconName="nova-shouye" color="#fff" />
-                <span className="text-white text-xs">桌面</span>
+                <MyIcon iconName="nova-shouye" />
+                <span className=" text-xs">桌面</span>
               </div>
             </div>
           </Col>
           <Col span={8}>
-            <p className="text-center text-white text-xs">
+            <p className="text-center text-xs">
               {appInfo?.appModuleName || ""}
             </p>
           </Col>
@@ -129,26 +129,21 @@ const Dialog = ({ open, close, ...props }: any) => {
                 className="md:flex items-center gap-1 cursor-pointer hidden"
                 onClick={() => history.push(`/home/${params.uiType}`)}
               >
-                <MyIcon iconName="nova-zuixiaohua1" color="#fff" size={14} />
+                <MyIcon iconName="nova-zuixiaohua1" size={14} />
               </div>
               <div
                 className="md:flex items-center gap-1 cursor-pointer hidden"
                 onClick={() => setFullScreen(!fullScreen)}
               >
                 {fullScreen ? (
-                  <MyIcon iconName="nova-zuidahua" color="#fff" size={14} />
+                  <MyIcon iconName="nova-zuidahua" size={14} />
                 ) : (
-                  <MyIcon
-                    iconName="nova-chuangkouzuidahua"
-                    color="#fff"
-                    size={14}
-                  />
+                  <MyIcon iconName="nova-chuangkouzuidahua" size={14} />
                 )}
               </div>
               <div className="flex items-center gap-1 cursor-pointer">
                 <MyIcon
                   iconName="nova-guanbi"
-                  color="#fff"
                   size={14}
                   onClick={() => history.push(`/home/${params.uiType}`)}
                 />
@@ -812,127 +807,125 @@ const Dialog = ({ open, close, ...props }: any) => {
             <Loading Loading={loading} />
           </div>
         ) : (
-          <ConfigProvider>
-            <div className="h-full">
-              <Layout style={{ height: "100%", minHeight: "auto" }}>
-                <Sider
-                  width="18%"
-                  style={{
-                    backgroundColor: "transparent",
-                    padding: "4px",
-                    borderRight: "1px solid rgba(253, 253, 253, 0.12)",
-                  }}
-                >
-                  {selectedForm?.id && (
-                    <DirectoryTree
-                      icon={null}
-                      defaultSelectedKeys={[selectedForm?.id]}
-                      fieldNames={{
-                        title: "formName",
-                        key: "id",
-                        children: "children",
-                      }}
-                      titleRender={(node: any) => {
-                        if (node.isGroup) {
-                          return (
-                            <div className="flex items-center gap-2">
-                              <MyIcon iconName="nova-Group" />
-                              {node.formName}
-                            </div>
-                          );
-                        }
+          <div className="h-full">
+            <Layout style={{ height: "100%", minHeight: "auto" }}>
+              <Sider
+                width="18%"
+                style={{
+                  backgroundColor: "transparent",
+                  padding: "4px",
+                  borderRight: "1px solid rgba(253, 253, 253, 0.12)",
+                }}
+              >
+                {selectedForm?.id && (
+                  <DirectoryTree
+                    icon={null}
+                    defaultSelectedKeys={[selectedForm?.id]}
+                    fieldNames={{
+                      title: "formName",
+                      key: "id",
+                      children: "children",
+                    }}
+                    titleRender={(node: any) => {
+                      if (node.isGroup) {
                         return (
-                          <div
-                            className="flex items-center gap-2"
-                            onClick={() => onTreeNodeClick(node)}
-                          >
-                            <MyIcon iconName="nova-gform" />
+                          <div className="flex items-center gap-2">
+                            <MyIcon iconName="nova-Group" />
                             {node.formName}
                           </div>
                         );
+                      }
+                      return (
+                        <div
+                          className="flex items-center gap-2"
+                          onClick={() => onTreeNodeClick(node)}
+                        >
+                          <MyIcon iconName="nova-gform" />
+                          {node.formName}
+                        </div>
+                      );
+                    }}
+                    draggable
+                    defaultExpandAll
+                    treeData={treeData}
+                  />
+                )}
+              </Sider>
+              <Layout>
+                <Content style={{ padding: "4px" }}>
+                  {selectedForm && (
+                    <ProTable<GithubIssueItem>
+                      tableClassName="app-data-table"
+                      columns={handleColumns(
+                        selectedForm?.customFormFieldList || []
+                      )}
+                      actionRef={actionRef}
+                      cardBordered
+                      request={async (params: any, sort, filter) => {
+                        // 处理默认过滤条件：如果 filter 为空，则使用初始值
+                        const finalFilter = [
+                          {
+                            condition: "=",
+                            field: "1",
+                            logicalConnectionWord: "AND",
+                            value: "1",
+                          },
+                        ];
+                        const msg: any = await getFormDataList({
+                          page: params.current,
+                          size: params.pageSize,
+                          tableName: selectedForm?.formFieldDataTable,
+                          filterConditionList: finalFilter,
+                        });
+                        return {
+                          data: msg.list,
+                          success: true,
+                          total: msg.total,
+                        };
                       }}
-                      draggable
-                      defaultExpandAll
-                      treeData={treeData}
+                      scroll={{ x: 200 * 5 }}
+                      editable={{
+                        type: "multiple",
+                      }}
+                      pagination={{
+                        showSizeChanger: true,
+                      }}
+                      columnsState={{
+                        persistenceKey: "pro-table-singe-demos",
+                        persistenceType: "localStorage",
+                      }}
+                      rowKey="id"
+                      search={{
+                        labelWidth: "auto",
+                      }}
+                      options={{
+                        fullScreen: true,
+                      }}
+                      form={{
+                        // 由于配置了 transform，提交的参数与定义的不同这里需要转化一下
+                        syncToUrl: (values, type) => {
+                          if (type === "get") {
+                            return {
+                              ...values,
+                              created_at: [values.startTime, values.endTime],
+                            };
+                          }
+                          return values;
+                        },
+                      }}
+                      dateFormatter="string"
+                      headerTitle={selectedForm?.formName || "高级表格"}
+                      toolBarRender={() => [
+                        <Button key="button" type="primary">
+                          新建
+                        </Button>,
+                      ]}
                     />
                   )}
-                </Sider>
-                <Layout>
-                  <Content style={{ padding: "4px" }}>
-                    {selectedForm && (
-                      <ProTable<GithubIssueItem>
-                        tableClassName="app-data-table"
-                        columns={handleColumns(
-                          selectedForm?.customFormFieldList || []
-                        )}
-                        actionRef={actionRef}
-                        cardBordered
-                        request={async (params: any, sort, filter) => {
-                          // 处理默认过滤条件：如果 filter 为空，则使用初始值
-                          const finalFilter = [
-                            {
-                              condition: "=",
-                              field: "1",
-                              logicalConnectionWord: "AND",
-                              value: "1",
-                            },
-                          ];
-                          const msg: any = await getFormDataList({
-                            page: params.current,
-                            size: params.pageSize,
-                            tableName: selectedForm?.formFieldDataTable,
-                            filterConditionList: finalFilter,
-                          });
-                          return {
-                            data: msg.list,
-                            success: true,
-                            total: msg.total,
-                          };
-                        }}
-                        scroll={{ x: 200 * 5 }}
-                        editable={{
-                          type: "multiple",
-                        }}
-                        pagination={{
-                          showSizeChanger: true,
-                        }}
-                        columnsState={{
-                          persistenceKey: "pro-table-singe-demos",
-                          persistenceType: "localStorage",
-                        }}
-                        rowKey="id"
-                        search={{
-                          labelWidth: "auto",
-                        }}
-                        options={{
-                          fullScreen: true,
-                        }}
-                        form={{
-                          // 由于配置了 transform，提交的参数与定义的不同这里需要转化一下
-                          syncToUrl: (values, type) => {
-                            if (type === "get") {
-                              return {
-                                ...values,
-                                created_at: [values.startTime, values.endTime],
-                              };
-                            }
-                            return values;
-                          },
-                        }}
-                        dateFormatter="string"
-                        headerTitle={selectedForm?.formName || "高级表格"}
-                        toolBarRender={() => [
-                          <Button key="button" type="primary">
-                            新建
-                          </Button>,
-                        ]}
-                      />
-                    )}
-                  </Content>
-                </Layout>
+                </Content>
               </Layout>
-            </div>
-          </ConfigProvider>
+            </Layout>
+          </div>
         )}
       </div>
     );

@@ -27,10 +27,10 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { Col, Layout, Tooltip } from "antd";
+import { Col, Layout, message, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { produce } from "immer";
-import { useEffect, useReducer, useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import FormEmpty from "./components/formEmpty";
 import Left from "./components/left";
@@ -49,7 +49,6 @@ const FormDesign = () => {
   const [activeComponent, setActiveComponent] = useState(null);
   const [components, setComponents]: any = useState([]); // 组件列表
   const [mobileComponents, setMobileComponents]: any = useState([]); // 移动端组件列表
-  const [isNotification, setIsNotification] = useState<boolean>(false);
   const [sortEvent, setSortEvent]: any = useState(null);
   const [synchronize, setSynchronize] = useState<boolean>(false);
 
@@ -94,7 +93,7 @@ const FormDesign = () => {
   }, [components, mobileComponents, formDesign]);
 
   // 撤销操作
-  const handleUndo = () => {
+  const handleUndo = useCallback(() => {
     const currentHistory = formDesign === "pc" ? pcHistory : mobileHistory;
     const prevState: any = currentHistory.undo();
     if (prevState && !synchronize) {
@@ -108,10 +107,10 @@ const FormDesign = () => {
       setMobileComponents([...prevState]);
     }
     dispatch({ type: "redo", data: null });
-  };
+  }, [formDesign, synchronize, dispatch]);
 
   // 恢复操作
-  const handleRedo = () => {
+  const handleRedo = useCallback(() => {
     const currentHistory = formDesign === "pc" ? pcHistory : mobileHistory;
     const nextState = currentHistory.redo();
     if (nextState) {
@@ -122,56 +121,36 @@ const FormDesign = () => {
       }
     }
     dispatch({ type: "redo", data: null });
-  };
+  }, [formDesign, dispatch]);
   // 保存状态快照
-  const saveStateSnapshot = (type: string, data: any[]) => {
-    if (formDesign === "pc") {
-      pcHistory.saveState({
-        type,
-        data,
-        time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
-      });
-    } else {
-      mobileHistory.saveState({
-        type,
-        data,
-        time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
-      });
-    }
-  };
-
-  // 拖拽排序开始
-  // const dragSortStart = (result: any) => {
-  //   const item = result.active.data.current;
-  //   setSortEvent(item);
-  // };
-
-  // // 拖拽排序结束
-  // const dragSortEnd = (result: any) => {
-  //   if (!result.active.id || !result.over?.id) {
-  //     return;
-  //   }
-  //   const { active, over } = result;
-  //   const activeIndex = components.findIndex(
-  //     (item: any) => item?.componentId === active?.id
-  //   );
-  //   const overIndex = components.findIndex(
-  //     (item: any) => item?.componentId === over?.id
-  //   );
-  //   setComponents((components: any) => {
-  //     return arrayMove(components, activeIndex, overIndex);
-  //   });
-  // };
+  const saveStateSnapshot = useCallback(
+    (type: string, data: any[]) => {
+      if (formDesign === "pc") {
+        pcHistory.saveState({
+          type,
+          data,
+          time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+        });
+      } else {
+        mobileHistory.saveState({
+          type,
+          data,
+          time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+        });
+      }
+    },
+    [formDesign]
+  );
 
   // 左侧拖拽开始
-  const handleStartDrag = (event: any) => {
+  const handleStartDrag = useCallback((event: any) => {
     setActiveComponent(event.active.data);
-  };
-  const handleDragOver = (result: any) => {
+  }, []);
+  const handleDragOver = useCallback((result: any) => {
     if (result.active.data.current.value === "custom_tableHeader") {
       setIsDrop(true);
     }
-  };
+  }, []);
   // 左侧拖拽结束
   const handleEndDrag = (result: any) => {
     if (result.active.data.current.value === "custom_tableHeader")
@@ -293,6 +272,7 @@ const FormDesign = () => {
       });
     }
   }, [components, mobileComponents]);
+
   return (
     <>
       <Layout className="flex flex-col h-screen overflow-hidden">
@@ -339,6 +319,22 @@ const FormDesign = () => {
                     setComponents(template);
                   }
                 }}
+                onAddField={(values: any) => {
+                  setFieldList([...fieldList, values]);
+                }}
+                onUpdateField={(values: any) => {
+                  setFieldList(
+                    fieldList.map((item: any) =>
+                      item.id === values.id ? values : item
+                    )
+                  );
+                }}
+                onDeleteField={(values: any) => {
+                  setFieldList(
+                    fieldList.filter((item: any) => item.id !== values.id)
+                  );
+                }}
+                fieldList={fieldList}
               />
             </Sider>
             {/* 表单设计区域 */}
@@ -493,12 +489,63 @@ const FormDesign = () => {
                                         )
                                       );
                                     }}
+                                    onAddField={(val: any) => {
+                                      if (
+                                        fieldList.find(
+                                          (item: any) =>
+                                            item?.componentId ===
+                                            val?.componentId
+                                        )
+                                      ) {
+                                        message.error("该组件已添加字段");
+                                        return;
+                                      }
+                                      setFieldList([
+                                        ...fieldList,
+                                        {
+                                          id: uuidv4(),
+                                          fieldShowName: val.componentLabel,
+                                          fieldName: `fd_${uuidv4().replace(
+                                            /-/g,
+                                            ""
+                                          )}`,
+                                          fieldType: "varchar",
+                                          componentId: val?.componentId,
+                                          value: "",
+                                          fieldMaxLength: 255,
+                                        },
+                                      ]);
+                                      message.success("添加字段成功");
+                                    }}
                                     activeIndex={selectComponent?.componentId}
                                   >
                                     <DynamicComponent
                                       type={item?.componentType ?? ""}
                                       component={item}
                                       value={item?.componentValue}
+                                      onChange={(val: any) => {
+                                        setComponents(
+                                          components.map((item: any) =>
+                                            item?.componentId ===
+                                            val?.componentId
+                                              ? val
+                                              : item
+                                          )
+                                        );
+                                        saveStateSnapshot(
+                                          "change",
+                                          components.map((item: any) =>
+                                            item?.componentId ===
+                                            val?.componentId
+                                              ? {
+                                                  ...item,
+                                                  componentValue:
+                                                    val?.componentValue,
+                                                }
+                                              : item
+                                          )
+                                        );
+                                      }}
                                     />
                                   </SortableItem>
                                 ))}
@@ -585,6 +632,7 @@ const FormDesign = () => {
                               type={item?.componentType ?? ""}
                               props={item}
                               value={item?.componentValue}
+                              component={item}
                               onChange={(val: any) => {
                                 setComponents(
                                   components.map((item: any) =>

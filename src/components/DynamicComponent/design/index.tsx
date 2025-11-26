@@ -50,8 +50,10 @@ import MobileQRCode from "../components/Mobile/QRCode";
 import AddressBook from "../components/PC/AddressBook";
 import BarcodeGenerator from "../components/PC/BarcodeGenerator";
 import DetailedTable from "../components/PC/DetailedTable";
+import Editor from "../components/PC/Editor";
 import Map from "../components/PC/Map";
 import TableHeader from "../components/PC/tableHeader";
+import TemplateImport from "../components/PC/TemplateImport";
 import "./index.less";
 // pc端组件映射表
 const componentMapPC: Record<string, any> = {
@@ -281,7 +283,7 @@ const componentMapPC: Record<string, any> = {
     >
       <DetailedTable
         componentId={props?.componentId}
-        component={props}
+        componentInfo={props.componentInfo}
         onChange={props.onChange}
       />
     </Form.Item>
@@ -336,6 +338,29 @@ const componentMapPC: Record<string, any> = {
     <Divider {...(props?.setting ?? props?.componentSetting)}>
       {props.componentSetting?.text}
     </Divider>
+  ),
+  custom_editor: (props: any) => (
+    <Form.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      layout="vertical"
+    >
+      <Editor />
+    </Form.Item>
+  ),
+  custom_templateImport: (props: any) => (
+    <Form.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      layout="vertical"
+    >
+      <TemplateImport
+        {...(props?.setting ?? props?.componentSetting)}
+        componentId={props?.componentId}
+        componentInfo={props.componentInfo}
+        onChange={props.onChange}
+      />
+    </Form.Item>
   ),
 };
 // 移动端组件映射表
@@ -872,6 +897,14 @@ const componentMapMobile: Record<string, any> = {
       </MobileSteps>
     </MobileForm.Item>
   ),
+  custom_editor: (props: any) => (
+    <MobileForm.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+    >
+      <Editor />
+    </MobileForm.Item>
+  ),
 };
 const DynamicComponent = ({
   type,
@@ -891,6 +924,7 @@ const DynamicComponent = ({
       className={`${formDesign === "phone" ? "" : "p-2"} pointer-events-auto`}
     >
       <Component
+        componentInfo={component}
         {...component}
         placeholder={component?.componentSetting?.placeholder}
         disabled={disabled}

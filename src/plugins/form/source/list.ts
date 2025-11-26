@@ -1,4 +1,4 @@
-const list = [
+const BasicComponentsList = [
   {
     label: "单选按钮",
     value: "custom_radio",
@@ -126,9 +126,22 @@ const list = [
     icon: "nova-fengexian",
   },
   {
-    label: "标题",
-    value: "custom_title",
-    icon: "nova-biaotizhengwenqiehuan",
+    label: "富文本",
+    value: "custom_editor",
+    icon: "nova-fuwenbenbianjiqi_ziti",
+  },
+  // {
+  //   label: "标题",
+  //   value: "custom_title",
+  //   icon: "nova-biaotizhengwenqiehuan",
+  // },
+];
+
+const ExtendedComponentsList = [
+  {
+    label: "模板导入",
+    value: "custom_templateImport",
+    icon: "nova-HTMLmoban",
   },
 ];
-export default list;
+export { BasicComponentsList, ExtendedComponentsList };

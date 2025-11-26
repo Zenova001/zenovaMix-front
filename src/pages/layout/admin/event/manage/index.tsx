@@ -44,7 +44,6 @@ const EventManage = () => {
     },
   ];
   const [open, setOpen] = useState(false);
-
   return (
     <>
       <PageContainer>

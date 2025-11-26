@@ -1,11 +1,14 @@
 import { homeApi } from "@/api/methods/other";
-import { Outlet, useParams } from "@umijs/max";
+import { Outlet, useModel, useParams } from "@umijs/max";
+import { ConfigProvider, theme } from "antd";
 import { useEffect, useState } from "react";
 import Footer from "../components/footer";
 import Header from "../components/header";
+import FrontSetting from "../components/setting";
 
-const home = (props: any) => {
+const Home = (props: any) => {
   const params = useParams();
+  const { initialState } = useModel("@@initialState");
   const [wallpaperList, setWallpaperList] = useState([]);
   const [currentWallpaper, setCurrentWallpaper]: any = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -34,7 +37,7 @@ const home = (props: any) => {
 
   return (
     <div
-      className={`h-screen flex flex-col md:bg-cover`}
+      className={`h-screen flex flex-col md:bg-cover transition-all duration-500 animate__animated animate__fadeIn`}
       style={{
         backgroundImage: `url(https://cn.bing.com${currentWallpaper.url})`,
         // backgroundImage:
@@ -42,12 +45,22 @@ const home = (props: any) => {
         backgroundRepeat: "no-repeat",
       }}
     >
-      <Header />
-      <div className="flex-1">
-        <Outlet />
-      </div>
-      <Footer />
+      <ConfigProvider
+        theme={{
+          algorithm:
+            initialState?.settings?.navTheme === "realDark"
+              ? theme.darkAlgorithm
+              : theme.defaultAlgorithm,
+        }}
+      >
+        <Header />
+        <div className="flex-1">
+          <Outlet />
+        </div>
+        <Footer />
+        <FrontSetting />
+      </ConfigProvider>
     </div>
   );
 };
-export default home;
+export default Home;

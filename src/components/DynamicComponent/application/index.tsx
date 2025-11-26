@@ -55,6 +55,7 @@ import BarcodeGenerator from "../components/PC/BarcodeGenerator";
 import DetailedTable from "../components/PC/DetailedTable";
 import Map from "../components/PC/Map";
 import TableHeader from "../components/PC/tableHeader";
+import MyEditorApplication from "./components/TemplateImport";
 import "./index.less";
 // 校验规则
 const getVerificationRule = (array: Array<any>): any => {
@@ -73,7 +74,6 @@ const getTriggerRule = (array: Array<any>): any => {
   const rules = array
     ?.filter((item: any) => JSON.stringify(item?.triggerRule) !== "{}")
     .map((rule) => rule?.triggerRule.triggerEvent);
-
   return rules;
 };
 
@@ -460,6 +460,18 @@ const componentMapPC: Record<string, any> = {
     <Divider {...(props?.setting ?? props?.componentSetting)}>
       {props.componentSetting?.text}
     </Divider>
+  ),
+  custom_templateImport: (props: any) => (
+    <Form.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      layout="vertical"
+    >
+      <MyEditorApplication
+        componentValue={props.componentValue}
+        onChange={props.onChange}
+      />
+    </Form.Item>
   ),
 };
 // 移动端组件映射表
@@ -994,7 +1006,13 @@ const componentMapMobile: Record<string, any> = {
     </MobileForm.Item>
   ),
 };
-const DynamicComponent = ({ type, props, disabled, formDesign }: any) => {
+const DynamicComponent = ({
+  type,
+  props,
+  disabled,
+  formDesign,
+  component,
+}: any) => {
   const Component =
     formDesign === "phone"
       ? withMittFormComponent(componentMapMobile[type])
@@ -1012,6 +1030,7 @@ const DynamicComponent = ({ type, props, disabled, formDesign }: any) => {
         )}
       >
         <Component
+          componentInfo={component}
           {...props}
           disabled={disabled}
           eventKey={props?.componentId}

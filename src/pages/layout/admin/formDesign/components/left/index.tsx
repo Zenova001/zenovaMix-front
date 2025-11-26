@@ -1,199 +1,458 @@
 import Draggable from "@/components/Draggable";
 import MyIcon from "@/components/MyIcon";
 import ModuleMap from "@/const/module";
-import list from "@/plugins/form/source/list";
+import {
+  BasicComponentsList,
+  ExtendedComponentsList,
+} from "@/plugins/form/source/list";
 import HANDLE_TYPE from "@/utils/dist/action";
+import {
+  ModalForm,
+  ProForm,
+  ProFormDigit,
+  ProFormSelect,
+  ProFormText,
+} from "@ant-design/pro-components";
 import { DragOverlay } from "@dnd-kit/core";
-import { Card, Col, Collapse, List, Modal, Row, Tabs } from "antd";
-import { createContext, useId, useMemo } from "react";
+import {
+  Button,
+  Card,
+  Col,
+  Collapse,
+  List,
+  message,
+  Modal,
+  Row,
+  Tabs,
+} from "antd";
+import { createContext, memo, useId, useMemo, useState } from "react"; // 新增 memo
 import "./index.less";
+
 const { Meta } = Card;
 const ReachableContext = createContext<string | null>(null);
 const UnreachableContext = createContext<string | null>(null);
 
+// 1. 抽离通用列表项组件（用 React.memo 缓存，仅 item 变化时重绘）
+const ComponentItem = memo(({ item }: { item: any }) => {
+  const draggableId = useId(); // 独立组件内生成 ID，避免父组件渲染重复生成
+  return (
+    <Draggable id={draggableId} data={item} transform={null}>
+      <div className="grab-box flex cursor-grab flex-col items-center p-1 gap-1 justify-center transition-all hover:shadow-md hover:text-[#165dff] min-h-16">
+        <MyIcon iconName={item.icon} size={20} color="#165dff" />
+        <h1 className="text-sm">{item.label}</h1>
+      </div>
+    </Draggable>
+  );
+});
+
+// 2. 抽离 DragOverlay 内容组件（缓存，仅 dragComponent 变化时重绘）
+const DragOverlayContent = memo(({ dragComponent }: { dragComponent: any }) => {
+  return (
+    <div className="flex flex-col items-center cursor-grabbing p-1 gap-1 justify-center transition-all border rounded-md hover:border-[#165dff] min-h-16">
+      <MyIcon
+        iconName={dragComponent.current?.icon ?? ""}
+        size={20}
+        color="#165dff"
+      />
+      <h1 className="text-sm">{dragComponent.current?.label ?? ""}</h1>
+    </div>
+  );
+});
+
 const Left = (props: any) => {
   const [modal, contextHolder] = Modal.useModal();
-  const { historyManager, onSelectHistory, onRemoveHistory } = props;
+  const {
+    historyManager,
+    onSelectHistory,
+    onRemoveHistory,
+    fieldList,
+    onAddField,
+    onUpdateField,
+    onDeleteField,
+    dragComponent, // 解构 dragComponent，避免重复 props.dragComponent
+    componentId,
+    onSelectTemplate,
+  } = props;
+  const [selectedField, setSelectedField] = useState<any>(null);
+  const [fieldDetailModal, setFieldDetailModal] = useState<boolean>(false);
+  // 3. 优化 history 相关缓存：依赖具体值而非整个 historyManager
+  const currentHistoryIndex = historyManager?.getCurrentIndex() || 0;
   const activeHistory = useMemo(
-    () => historyManager?.getCurrentIndex() - 1,
-    [historyManager?.getCurrentIndex()]
+    () => currentHistoryIndex - 1,
+    [currentHistoryIndex] // 依赖具体索引值，而非 historyManager 引用
   );
-  const historyList = useMemo(
-    () => historyManager?.getHistory().filter((item: any) => item?.type),
-    [historyManager?.getHistory()]
+
+  const historyList = useMemo(() => {
+    const history = historyManager?.getHistory() || [];
+    return history.filter((item: any) => item?.type);
+  }, [historyManager?.getHistory()]); // 仅 history 数组变化时重新过滤
+
+  // 4. 缓存静态 templateList（无需每次渲染重新创建）
+  const templateList = useMemo(
+    () => [
+      {
+        label: "发票模板",
+        value: "invoice",
+        image: require("@/assets/mode/invoice.png"),
+      },
+      {
+        label: "出差申请单",
+        value: "travel",
+        image: require("@/assets/mode/travel.png"),
+      },
+      {
+        label: "差旅报销单",
+        value: "workTrip",
+        image: require("@/assets/mode/workTrip.png"),
+      },
+    ],
+    [] // 静态数据，依赖为空
   );
-  const templateList = [
-    {
-      label: "发票模板",
-      value: "invoice",
-      icon: "nova-fapiao1",
-      image: require("@/assets/mode/invoice.png"),
-    },
-  ];
-  const items = [
-    {
-      key: "1",
-      label: "基础组件",
-      children: (
-        <div className="h-full w-full overflow-hidden">
-          <Row>
-            {list.map((item: any, index: number) => (
-              <Col span={12} key={index}>
-                <Draggable id={useId()} data={item} transform={null}>
-                  <div className="grab-box flex cursor-grab flex-col items-center p-1 gap-1 justify-center transition-all hover:shadow-md hover:text-[#165dff] min-h-16">
-                    <MyIcon iconName={item.icon} size={20} color="#165dff" />
-                    <h1 className="text-sm">{item.label}</h1>
+
+  // 5. 缓存 DragOverlay 内容（仅 dragComponent 变化时更新）
+  const memoizedDragOverlayContent = useMemo(
+    () => <DragOverlayContent dragComponent={dragComponent} />,
+    [dragComponent]
+  );
+
+  // 6. 缓存基础组件列表渲染结果
+  const BasicComponentsContent = useMemo(
+    () => (
+      <div className="h-full w-full overflow-hidden">
+        <Row>
+          {BasicComponentsList.map((item: any, index: number) => (
+            // 用 item 唯一标识作为 key（优先 item.key，无则用 label+icon 组合，避免 index）
+            <Col span={12} key={index}>
+              <ComponentItem item={item} />
+            </Col>
+          ))}
+          <DragOverlay dropAnimation={null}>
+            {memoizedDragOverlayContent}
+          </DragOverlay>
+        </Row>
+      </div>
+    ),
+    [BasicComponentsList, memoizedDragOverlayContent]
+  ); // 仅列表或拖拽内容变化时重绘
+
+  // 7. 缓存扩展组件列表渲染结果
+  const ExtendedComponentsContent = useMemo(
+    () => (
+      <div className="h-full w-full overflow-hidden">
+        <Row>
+          {ExtendedComponentsList.map((item: any) => (
+            <Col span={12} key={item.key || `${item.label}-${item.icon}`}>
+              <ComponentItem item={item} />
+            </Col>
+          ))}
+          <DragOverlay dropAnimation={null}>
+            {memoizedDragOverlayContent}
+          </DragOverlay>
+        </Row>
+      </div>
+    ),
+    [ExtendedComponentsList, memoizedDragOverlayContent]
+  ); // 同上
+
+  // 8. 缓存 Collapse 的 items 数组（仅依赖变化时重新创建）
+  const items = useMemo(
+    () => [
+      {
+        key: "1",
+        label: "基础组件",
+        children: BasicComponentsContent,
+      },
+      {
+        key: "2",
+        label: "扩展组件",
+        children: ExtendedComponentsContent,
+      },
+      {
+        key: "3",
+        label: "其他组件",
+        children: null,
+      },
+    ],
+    [BasicComponentsContent, ExtendedComponentsContent] // 仅子内容变化时更新
+  );
+
+  // 9. 缓存 Tabs 的 children 数组（避免父组件无关状态更新导致重绘）
+  const tabsChildren = useMemo(
+    () => [
+      {
+        key: "1",
+        label: null,
+        children: <Collapse items={items} defaultActiveKey={["1"]} />,
+        icon: <MyIcon iconName="nova-zujian" size={14} />,
+      },
+      {
+        key: "2",
+        label: null,
+        children: (
+          <div className="h-full w-full">
+            <List
+              dataSource={fieldList}
+              renderItem={(item: any) => (
+                <List.Item
+                  className="cursor-pointer hover:shadow-md w-full shadow-sm transition-all"
+                  style={{ padding: "8px 12px" }}
+                  onClick={() => {
+                    setSelectedField(item);
+                    setFieldDetailModal(true);
+                  }}
+                  key={item.fieldName || item.id} // 用字段唯一标识作为 key
+                >
+                  <div className="w-full flex items-center justify-between">
+                    {item.fieldShowName}
+                    <MyIcon
+                      iconName="nova-shanchu"
+                      size={12}
+                      className="cursor-pointer"
+                      color="red"
+                      onClick={(e: MouseEvent) => {
+                        e.stopPropagation();
+                        Modal.confirm({
+                          title: "确认删除吗？",
+                          content: "删除后将无法恢复",
+                          okText: "确认",
+                          okType: "danger",
+                          onOk: async () => {
+                            await onDeleteField(item);
+                            message.success("删除字段成功");
+                          },
+                        });
+                      }}
+                    />
                   </div>
-                </Draggable>
-              </Col>
-            ))}
-            <DragOverlay dropAnimation={null}>
-              {props.dragComponent ? (
-                <div className="flex flex-col items-center cursor-grabbing p-1 gap-1 justify-center transition-all border rounded-md hover:border-[#165dff] min-h-16">
-                  <MyIcon
-                    iconName={props.dragComponent.current?.icon ?? ""}
-                    size={20}
-                    color="#165dff"
-                  />
-                  <h1 className="text-sm">
-                    {props.dragComponent.current?.label ?? ""}
-                  </h1>
-                </div>
-              ) : null}
-            </DragOverlay>
-          </Row>
-        </div>
-      ),
-    },
-    {
-      key: "2",
-      label: "扩展组件",
-      children: null,
-    },
-    {
-      key: "3",
-      label: "其他组件",
-      children: null,
-    },
-  ];
+                </List.Item>
+              )}
+            />
+            <div className="px-2 mt-2">
+              <Button
+                block
+                type="primary"
+                onClick={() => setFieldDetailModal(true)}
+              >
+                添加字段
+              </Button>
+            </div>
+            {/* 添加字段 */}
+            <ModalForm
+              title={selectedField ? "编辑字段" : "添加字段"}
+              open={fieldDetailModal}
+              onOpenChange={(open) => {
+                if (!open) {
+                  setSelectedField(null);
+                  setFieldDetailModal(false);
+                }
+              }}
+              modalProps={{
+                destroyOnHidden: true,
+              }}
+              onFinish={async (values: any) => {
+                if (selectedField) {
+                  if (
+                    fieldList.find(
+                      (f: any) =>
+                        f.fieldName === values.fieldName &&
+                        f.fieldName !== selectedField.fieldName
+                    )
+                  ) {
+                    message.error("字段名已存在");
+                    return;
+                  }
+                  // 编辑字段
+                  await onUpdateField({
+                    ...selectedField,
+                    ...values,
+                  });
+                  message.success("编辑字段成功");
+                } else {
+                  if (
+                    fieldList.find((f: any) => f.fieldName === values.fieldName)
+                  ) {
+                    message.error("字段名已存在");
+                    return;
+                  }
+                  // 添加字段
+                  await onAddField({
+                    ...values,
+                    componentId,
+                  });
+                  message.success("添加字段成功");
+                }
+                setFieldDetailModal(false);
+              }}
+            >
+              <ProForm.Group>
+                <ProFormText
+                  width="md"
+                  name="fieldShowName"
+                  label="字段显示名称"
+                  placeholder="请输入字段显示名称"
+                  fieldProps={{ defaultValue: selectedField?.fieldShowName }}
+                  rules={[{ required: true, message: "请输入字段显示名称" }]}
+                />
+
+                <ProFormText
+                  width="md"
+                  name="fieldName"
+                  label="字段名"
+                  placeholder="请输入字段名"
+                  fieldProps={{ defaultValue: selectedField?.fieldName }}
+                  rules={[{ required: true, message: "请输入字段名" }]}
+                />
+              </ProForm.Group>
+              <ProForm.Group>
+                <ProFormSelect
+                  width="md"
+                  name="fieldType"
+                  label="字段类型"
+                  placeholder="请选择字段类型"
+                  fieldProps={{ defaultValue: selectedField?.fieldType }}
+                  options={[
+                    { label: "文本", value: "varchar" },
+                    { label: "JSON", value: "jsonb" },
+                  ]}
+                  rules={[{ required: true, message: "请选择字段类型" }]}
+                />
+                <ProFormDigit
+                  label="字段最大长度"
+                  name="fieldMaxLength"
+                  width="md"
+                  min={255}
+                  fieldProps={{
+                    precision: 0,
+                    defaultValue: selectedField?.fieldMaxLength ?? 255,
+                  }}
+                  rules={[{ required: true, message: "请输入字段最大长度" }]}
+                />
+              </ProForm.Group>
+            </ModalForm>
+          </div>
+        ),
+        icon: <MyIcon iconName="nova-yewuziduanku" size={16} />,
+      },
+      {
+        key: "3",
+        label: null,
+        children: (
+          <div className="p-2">
+            <List
+              dataSource={historyList}
+              renderItem={(item: any, index: number) => (
+                <List.Item
+                  className={`cursor-pointer `}
+                  key={`history-${index}-${item.type}`} // 用索引+类型作为稳定 key
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectHistory(index + 1);
+                  }}
+                  actions={[
+                    <a
+                      key="list-loadmore-edit "
+                      className="text-red-500"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemoveHistory(index + 1);
+                      }}
+                    >
+                      删除
+                    </a>,
+                  ]}
+                >
+                  <div>
+                    {activeHistory === index ? (
+                      <MyIcon
+                        iconName="nova-gouxuan"
+                        size={16}
+                        color="#165dff"
+                      />
+                    ) : (
+                      <MyIcon iconName="nova-unchecked" size={16} />
+                    )}
+                  </div>
+                  <div className="flex flex-col justify-between">
+                    <span>{HANDLE_TYPE[item?.type] || "操作"}组件</span>
+                    <p className="text-xs text-gray-400">{item.time}</p>
+                  </div>
+                </List.Item>
+              )}
+            />
+          </div>
+        ),
+        icon: <MyIcon iconName="nova-lishijilu" size={16} />,
+      },
+      {
+        key: "4",
+        label: null,
+        children: (
+          <ReachableContext.Provider value="Light">
+            <div className="h-full w-full p-2 overflow-hidden">
+              <Row gutter={[16, 16]}>
+                {templateList.map((item: any) => (
+                  <Col span={24} key={item.value}>
+                    <Card
+                      hoverable
+                      cover={
+                        <img
+                          draggable={false}
+                          alt={item.label}
+                          src={item.image}
+                        />
+                      }
+                      onClick={() => handleTemplateClick(item)}
+                    >
+                      <Meta title={item.label} className="text-center" />
+                    </Card>
+                  </Col>
+                ))}
+              </Row>
+            </div>
+            {contextHolder}
+            <UnreachableContext.Provider value="Bamboo" />
+          </ReachableContext.Provider>
+        ),
+        icon: <MyIcon iconName="nova-yingpingmoban" size={18} />,
+      },
+    ],
+    [
+      items,
+      fieldList,
+      onAddField,
+      onUpdateField,
+      onDeleteField,
+      componentId,
+      selectedField,
+      historyList,
+      activeHistory,
+      onSelectHistory,
+      onRemoveHistory,
+      templateList,
+      contextHolder,
+    ] // 仅依赖变化时重新创建 Tabs 内容
+  );
+
   const handleTemplateClick = async (template: any) => {
     const confirmed = await modal.confirm({
       title: `确认使用${template.label}吗？`,
       content: "通过下方按钮确认使用",
     });
     if (confirmed) {
-      props.onSelectTemplate(ModuleMap[template.value]);
+      onSelectTemplate(ModuleMap[template.value]);
     }
   };
-  const children = [
-    {
-      key: "1",
-      label: null,
-      children: <Collapse items={items} defaultActiveKey={["1"]} />,
-      icon: <MyIcon iconName="nova-zujian" size={14} />,
-    },
-    {
-      key: "2",
-      label: null,
-      children: (
-        <div>
-          <div className="flex items-center justify-between">
-            <span>字段列表</span>
-          </div>
-        </div>
-      ),
-      icon: <MyIcon iconName="nova-yewuziduanku" size={16} />,
-    },
-    {
-      key: "3",
-      label: null,
-      children: (
-        <div className="p-2">
-          <List
-            dataSource={historyList}
-            renderItem={(item: any, index: number) => (
-              <List.Item
-                className={`cursor-pointer `}
-                key={index}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectHistory(index + 1);
-                }}
-                actions={[
-                  <a
-                    key="list-loadmore-edit "
-                    className="text-red-500"
-                    onClick={(e) => {
-                      e.stopPropagation();
-
-                      onRemoveHistory(index + 1);
-                    }}
-                  >
-                    删除
-                  </a>,
-                ]}
-              >
-                <div>
-                  {activeHistory === index ? (
-                    <MyIcon iconName="nova-gouxuan" size={16} color="#165dff" />
-                  ) : (
-                    <MyIcon iconName="nova-unchecked" size={16} />
-                  )}
-                </div>
-                <div className="flex flex-col justify-between">
-                  <span>{HANDLE_TYPE[item?.type]}组件</span>
-                  <p className="text-xs text-gray-400">{item.time}</p>
-                </div>
-              </List.Item>
-            )}
-          />
-        </div>
-      ),
-      icon: <MyIcon iconName="nova-lishijilu" size={16} />,
-    },
-    {
-      key: "4",
-      label: null,
-      children: (
-        <ReachableContext.Provider value="Light">
-          <div className="h-full w-full p-2 overflow-hidden">
-            <Row>
-              {templateList.map((item: any, index: number) => (
-                <Col span={24} key={index}>
-                  <Card
-                    hoverable
-                    cover={
-                      <img
-                        draggable={false}
-                        alt={item.label}
-                        src={item.image}
-                      />
-                    }
-                    onClick={() => handleTemplateClick(item)}
-                  >
-                    <Meta title={item.label} className="text-center" />
-                  </Card>
-                </Col>
-              ))}
-            </Row>
-          </div>
-          {contextHolder}
-          <UnreachableContext.Provider value="Bamboo" />
-        </ReachableContext.Provider>
-      ),
-      icon: <MyIcon iconName="nova-yingpingmoban" size={18} />,
-    },
-  ];
 
   return (
     <div className="h-full">
       <Tabs
         tabPosition="left"
         defaultActiveKey="1"
-        items={children}
+        items={tabsChildren}
         className="overflow-hidden h-full left-tab-box"
       />
     </div>
   );
 };
+
 export default Left;

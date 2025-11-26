@@ -1,15 +1,20 @@
 import { AvatarDropdown, AvatarName, Footer, SelectLang } from "@/components";
+import { QuestionCircleOutlined } from "@ant-design/icons";
 import type { Settings as LayoutSettings } from "@ant-design/pro-components";
 import { SettingDrawer } from "@ant-design/pro-components";
 import "@ant-design/v5-patch-for-react-19";
 import type { RequestConfig, RunTimeLayoutConfig } from "@umijs/max";
 import { history } from "@umijs/max";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, FloatButton } from "antd";
+import 'animate.css';
 import { unstableSetRender } from "antd-mobile";
-import { useEffect } from "react";
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import defaultSettings from "../config/defaultSettings";
+import Chat from "./components/Chat";
+import MyIcon from "./components/MyIcon";
 import { errorConfig } from "./requestErrorConfig";
+import { decryptPermissionInfo, decryptUserInfo } from "./utils/decrypt";
 import localStorage from "./utils/localStorage";
 const isDev = process.env.NODE_ENV === "development";
 const loginPath = "/user/login";
@@ -27,38 +32,15 @@ unstableSetRender((node: any, container: any) => {
  * */
 export async function getInitialState(): Promise<{
   settings?: Partial<LayoutSettings>;
-  currentUser?: API.CurrentUser;
+  currentUser?: any;
   loading?: boolean;
   token?: string | null;
+  userRBAC?: any;
   isMobile?: boolean; // 新增设备类型判断
+  FrontSetting?: boolean;
+  FrontSettings?: any;
   fetchUserInfo?: () => Promise<API.CurrentUser | undefined>;
 }> {
-  // const fetchUserInfo = async () => {
-  //   try {
-  //     const msg = await queryCurrentUser({
-  //       skipErrorHandler: true,
-  //     });
-  //     return msg.data;
-  //   } catch (_error) {
-  //     history.push(loginPath);
-  //   }
-  //   return undefined;
-  // };
-  // // 如果不是登录页面，执行
-  // const { location } = history;
-  // if (
-  //   ![loginPath, "/user/register", "/user/register-result"].includes(
-  //     location.pathname
-  //   )
-  // ) {
-  //   const currentUser = await fetchUserInfo();
-
-  //   return {
-  //     fetchUserInfo,
-  //     currentUser,
-  //     settings: defaultSettings as Partial<LayoutSettings>,
-  //   };
-  // }
   // 判断是否为移动设备
   let isMobile =
     /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
@@ -68,11 +50,19 @@ export async function getInitialState(): Promise<{
   if (typeof window !== "undefined" && window.innerWidth < 768) {
     isMobile = true;
   }
-
+  const userInfo = decryptUserInfo();
+  const userRBAC = decryptPermissionInfo();
   return {
     token: localStorage.getValue("token"),
     settings: defaultSettings as Partial<LayoutSettings>,
     isMobile,
+    currentUser: userInfo,
+    userRBAC,
+    FrontSetting: false,
+    FrontSettings: {
+      bgImg: [],
+      lang: "zh-CN",
+    },
   };
 }
 
@@ -81,28 +71,15 @@ export const layout: RunTimeLayoutConfig = ({
   initialState,
   setInitialState,
 }) => {
-  useEffect(() => {
-    const checkIsMobile = () => {
-      const mobile = window.innerWidth < 768;
-      if (initialState?.isMobile !== mobile) {
-        setInitialState({
-          ...initialState,
-          isMobile: mobile,
-        });
-      }
-    };
+  const [copilotOpen, setCopilotOpen] = useState<boolean>(false);
 
-    checkIsMobile();
-    window.addEventListener("resize", checkIsMobile);
-    return () => window.removeEventListener("resize", checkIsMobile);
-  }, [initialState, setInitialState]);
   return {
     actionsRender: () => [<SelectLang key="SelectLang" />],
     avatarProps: {
-      src: initialState?.currentUser?.avatar,
+      src: initialState?.currentUser?.avatarImgUrl || "",
       title: <AvatarName />,
       render: (_, avatarChildren) => {
-        return <AvatarDropdown>{avatarChildren}</AvatarDropdown>;
+        return <AvatarDropdown menu>{avatarChildren}</AvatarDropdown>;
       },
     },
     waterMarkProps: {
@@ -143,6 +120,18 @@ export const layout: RunTimeLayoutConfig = ({
     childrenRender: (children) => {
       return (
         <>
+          {!copilotOpen && (
+            <FloatButton.Group
+              trigger="hover"
+              icon={<QuestionCircleOutlined />}
+            >
+              <FloatButton
+                onClick={() => setCopilotOpen(!copilotOpen)}
+                icon={<MyIcon iconName="nova-zenovakejigongsiaizhushoulogo" />}
+              />
+              <FloatButton.BackTop visibilityHeight={0} />
+            </FloatButton.Group>
+          )}
           <ConfigProvider>{children}</ConfigProvider>
           <SettingDrawer
             disableUrlParams
@@ -155,9 +144,11 @@ export const layout: RunTimeLayoutConfig = ({
               }));
             }}
           />
+          <Chat copilotOpen={copilotOpen} setCopilotOpen={setCopilotOpen} />
         </>
       );
     },
+
     ...initialState?.settings,
   };
 };

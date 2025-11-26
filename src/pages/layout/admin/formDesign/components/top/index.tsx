@@ -1,6 +1,6 @@
 import MyIcon from "@/components/MyIcon";
+import { useNavigate } from "@umijs/max";
 import { Button, Col, Row, Segmented } from "antd";
-
 interface TopProps {
   formDesign: string;
   onChangeFormDesign: (val: string) => void | undefined;
@@ -9,6 +9,7 @@ interface TopProps {
 
 const Top = (props: TopProps) => {
   const { formDesign, onChangeFormDesign, publicData } = props;
+  const navigator = useNavigate();
   return (
     <div>
       <div className="text-center sticky top-0 z-10 p-2 bg-slate-700">
@@ -39,6 +40,14 @@ const Top = (props: TopProps) => {
           <Col span={8}>
             <div className="flex justify-end items-center gap-2">
               <Button
+                onClick={() => {
+                  console.log(publicData);
+                }}
+              >
+                <MyIcon iconName="nova-caogaoxiang" />
+                草稿
+              </Button>
+              <Button
                 type="primary"
                 onClick={() => {
                   console.log(publicData);
@@ -47,7 +56,13 @@ const Top = (props: TopProps) => {
                 <MyIcon iconName="nova-fabu" />
                 发布
               </Button>
-              <Button type="primary" danger>
+              <Button
+                type="primary"
+                danger
+                onClick={() => {
+                  navigator("/sys");
+                }}
+              >
                 <MyIcon iconName="nova-tuichu1" />
                 退出
               </Button>

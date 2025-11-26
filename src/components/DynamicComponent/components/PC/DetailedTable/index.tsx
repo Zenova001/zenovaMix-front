@@ -21,8 +21,9 @@ import { Button, Divider, Space } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 const DetailedTable = (props: any) => {
-  const { component, onChange } = props;
-  const [detailComponent, setDetailComponent]: any = useState<any>(component);
+  const { componentInfo, onChange } = props;
+  const [detailComponent, setDetailComponent]: any =
+    useState<any>(componentInfo);
   const [sortEvent, setSortEvent]: any = useState(null);
   const [dragSort, setDragSort] = useState<boolean>(false);
   const selectComponent: any = useContext(FormDesignContext);

@@ -8,6 +8,7 @@ import DateRangePickerConfig from "./config/dateRangePicker";
 import DateTimeConfig from "./config/dateTime";
 import DetailedTableConfig from "./config/detailedTable";
 import DividerConfig from "./config/divider";
+import EditorConfig from "./config/editor";
 import InputConfig from "./config/input";
 import MapConfig from "./config/map";
 import MoneyConfig from "./config/money";
@@ -22,6 +23,7 @@ import SliderConfig from "./config/slider";
 import StepsConfig from "./config/steps";
 import SwitchConfig from "./config/switch";
 import TableHeader from "./config/tableHeader";
+import TemplateImportConfig from "./config/templateImport";
 import TextareaConfig from "./config/textarea";
 import UploadConfig from "./config/upload";
 const configComponents: any = {
@@ -51,11 +53,13 @@ const configComponents: any = {
   custom_map: MapConfig,
   custom_operation: OperationConfig,
   custom_divider: DividerConfig,
+  custom_editor: EditorConfig,
+  custom_templateImport: TemplateImportConfig,
 };
 const Right = (props: any) => {
   const ConfigComponent = configComponents[props?.type] || null;
   return (
-    <div className="w-full h-full overflow-auto">
+    <div className="w-full h-full overflow-y-auto overflow-x-hidden">
       {props?.type ? (
         <ConfigComponent
           component={props?.component}

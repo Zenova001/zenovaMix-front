@@ -81,11 +81,17 @@ const SortableItem = (props: any) => {
           </div>
         )}
         {(hover || selectComponent?.componentId === props.id) && (
-          <div className="p-1 flex gap-1 items-center justify-end">
+          <div className="p-1 flex gap-1 items-center justify-end absolute bottom-0 right-0">
             {/* 追加到字段 */}
             {addField && (
               <Tooltip placement="bottom" title="追加到字段">
-                <div className="bg-white shadow-md rounded-full p-1 flex items-center justify-center">
+                <div
+                  className="bg-white shadow-md rounded-full p-1 flex items-center justify-center"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    props.onAddField(props.component);
+                  }}
+                >
                   <MyIcon iconName="nova-yidong-youyiru" color="#2db7f5" />
                 </div>
               </Tooltip>
@@ -104,17 +110,6 @@ const SortableItem = (props: any) => {
                 </div>
               </Tooltip>
             )}
-            {/* <Tooltip placement="bottom" title="复制">
-              <div
-                className="bg-white shadow-md rounded-full p-1 flex items-center justify-center"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  props.onCopyComponent(props.component);
-                }}
-              >
-                <MyIcon iconName="nova-fuzhi" />
-              </div>
-            </Tooltip> */}
             {/* 点击删除 */}
             <Tooltip placement="bottom" title="删除">
               <div

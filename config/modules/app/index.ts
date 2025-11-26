@@ -1,12 +1,17 @@
 const event = {
-  path: "/application",
+  path: "/sys/application",
   name: "application",
   icon: "appstoreAddOutlined",
   routes: [
     {
-      path: "/application/manage",
+      path: "/sys/application/manage",
       name: "manage",
       component: "./layout/admin/application/manage",
+    },
+    {
+      path: "/sys/application/list",
+      name: "list",
+      component: "./layout/admin/application/list",
     },
   ],
 };

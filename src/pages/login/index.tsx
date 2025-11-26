@@ -22,8 +22,9 @@ import {
   SelectLang,
   useIntl,
   useModel,
+  useNavigate,
 } from "@umijs/max";
-import { Alert, App, Tabs } from "antd";
+import { Alert, Tabs, message } from "antd";
 import { createStyles } from "antd-style";
 import React, { useState } from "react";
 import { flushSync } from "react-dom";
@@ -115,8 +116,8 @@ const Login: React.FC = () => {
   const [type, setType] = useState<string>("account");
   const { initialState, setInitialState } = useModel("@@initialState");
   const { styles } = useStyles();
-  const { message } = App.useApp();
   const intl = useIntl();
+  const navigator = useNavigate();
 
   const fetchUserInfo = (token: string) => {
     if (token) {

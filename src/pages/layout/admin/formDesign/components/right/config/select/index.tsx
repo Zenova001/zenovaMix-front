@@ -10,11 +10,13 @@ import {
   Segmented,
   Select,
   Switch,
+  Table,
 } from "antd";
 import { useState } from "react";
 import AddEventModal from "../components/addEventModal";
 const SelectConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const [dataType, setDataType] = useState("config");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -169,6 +171,163 @@ const SelectConfig = (props: any) => {
                 }
               />
             </Form.Item>
+            <Form.Item label="数据类型">
+              <Select
+                value={dataType}
+                options={[
+                  { label: "配置数据", value: "config" },
+                  { label: "数据集数据", value: "dataset" },
+                  { label: "接口数据", value: "api" },
+                ]}
+                onChange={(value) => {
+                  setDataType(value);
+                }}
+              />
+            </Form.Item>
+            {dataType === "config" && (
+              <>
+                <Table
+                  title={() => "配置选项"}
+                  bordered
+                  pagination={false}
+                  scroll={{ x: 300 }}
+                  columns={[
+                    {
+                      title: "显示值",
+                      dataIndex: "label",
+                      minWidth: 120,
+                      render: (text, record, index) => (
+                        <Input
+                          value={text}
+                          onChange={(e) =>
+                            onChangeComponent({
+                              ...component,
+                              componentSetting: {
+                                ...component.componentSetting,
+                                options:
+                                  component.componentSetting?.options.map(
+                                    (item: any, i: any) =>
+                                      i === index
+                                        ? {
+                                            ...item,
+                                            label: e.target.value,
+                                          }
+                                        : item
+                                  ),
+                              },
+                            })
+                          }
+                        />
+                      ),
+                    },
+                    {
+                      title: "键",
+                      dataIndex: "value",
+                      minWidth: 120,
+                      render: (text, record, index) => {
+                        console.log(record);
+                        return (
+                          <Input
+                            value={text}
+                            onChange={(e) =>
+                              onChangeComponent({
+                                ...component,
+                                componentSetting: {
+                                  ...component.componentSetting,
+                                  options:
+                                    component.componentSetting?.options.map(
+                                      (item: any, i: any) =>
+                                        i === index
+                                          ? {
+                                              ...item,
+                                              value: e.target.value,
+                                            }
+                                          : item
+                                    ),
+                                },
+                              })
+                            }
+                          />
+                        );
+                      },
+                    },
+                    {
+                      title: "操作",
+                      dataIndex: "operation",
+                      fixed: "right",
+                      minWidth: 100,
+                      render: (text, record, index) => {
+                        return (
+                          <Button
+                            danger
+                            size="small"
+                            type="link"
+                            onClick={() => {
+                              onChangeComponent({
+                                ...component,
+                                componentSetting: {
+                                  ...component.componentSetting,
+                                  options:
+                                    component.componentSetting?.options.filter(
+                                      (item: any, i: any) => i !== index
+                                    ),
+                                },
+                              });
+                            }}
+                          >
+                            删除
+                          </Button>
+                        );
+                      },
+                    },
+                  ]}
+                  dataSource={component.componentSetting?.options}
+                />
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    onChangeComponent({
+                      ...component,
+                      componentSetting: {
+                        ...component.componentSetting,
+                        options: [
+                          ...component.componentSetting?.options,
+                          {
+                            label: "",
+                            value: "",
+                          },
+                        ],
+                      },
+                    });
+                  }}
+                  style={{ marginTop: "5px" }}
+                  block
+                >
+                  添加选项
+                </Button>
+              </>
+            )}
+            {dataType === "dataset" && (
+              <Form.Item label="数据集">
+                {/* <Select
+                  options={component.componentSetting?.datasets.map(
+                    (item: any) => ({
+                      label: item.name,
+                      value: item.id,
+                    })
+                  )}
+                  onChange={(value) =>
+                    onChangeComponent({
+                      ...component,
+                      componentSetting: {
+                        ...component.componentSetting,
+                        datasetId: value,
+                      },
+                    })
+                  }
+                /> */}
+              </Form.Item>
+            )}
             <Form.Item label="隐藏标签">
               <Switch
                 value={component.componentSetting?.isShowLabel}
@@ -191,7 +350,7 @@ const SelectConfig = (props: any) => {
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowComponent: checked,
                     },
                   })
                 }

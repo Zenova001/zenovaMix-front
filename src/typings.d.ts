@@ -22,6 +22,6 @@ declare global {
 }
 interface Window {
   BMap: typeof BMap;
-  BMapGL: typeof BMap; // GL版类型与基础版类似，可复用
+  BMapGL: typeof BMapGL; // GL版类型与基础版类似，可复用
 }
 declare const REACT_APP_ENV: "test" | "dev" | "pre" | false;

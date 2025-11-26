@@ -1,19 +1,15 @@
 const object = {
-  path: "/object",
+  path: "/sys/object",
   name: "object",
   icon: "crown",
   routes: [
     {
-      path: "/object",
-      redirect: "/object/form",
-    },
-    {
-      path: "/object/form",
+      path: "/sys/object/form",
       name: "form",
       component: "./layout/admin/object/form",
     },
     {
-      path: "/object/application",
+      path: "/sys/object/application",
       name: "application",
       component: "./layout/admin/object/application",
     },

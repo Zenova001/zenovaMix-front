@@ -5,6 +5,7 @@ import CustomDate from "@/plugins/form/CustomDatePicker";
 import CustomDateRangePicker from "@/plugins/form/CustomDateRangePicker";
 import CustomDetailedTable from "@/plugins/form/CustomDetailedTable";
 import CustomDivider from "@/plugins/form/CustomDivider";
+import CustomEditor from "@/plugins/form/CustomEditor";
 import CustomInput from "@/plugins/form/CustomInput";
 import CustomInputMoney from "@/plugins/form/CustomInputMoney";
 import CustomInputNumber from "@/plugins/form/CustomInputNumber";
@@ -18,6 +19,7 @@ import CustomSelect from "@/plugins/form/CustomSelect";
 import CustomSteps from "@/plugins/form/CustomSteps";
 import CustomSwitch from "@/plugins/form/CustomSwitch";
 import CustomTableHeader from "@/plugins/form/CustomTableHeader";
+import CustomTemplateImport from "@/plugins/form/CustomTemplateImport";
 import CustomUpload from "@/plugins/form/CustomUpload";
 import CustomDateTimePicker from "@/plugins/form/CutomDateTimePicker";
 import { v4 as uuidv4 } from "uuid";
@@ -1271,7 +1273,86 @@ const createFormObj = (type: string) => {
     };
     return new CustomDivider(obj);
   }
-
+  if (type === "custom_editor") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_editor",
+      componentName: "富文本",
+      componentIcon: "nova-fuwenbenbianjiqi_ziti",
+      componentLabel: "富文本",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomEditor(obj);
+  }
+  if (type === "custom_templateImport") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_templateImport",
+      componentName: "模板导入",
+      componentIcon: "nova-HTMLmoban",
+      componentLabel: "模板导入",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomTemplateImport(obj);
+  }
   return;
 };
 
