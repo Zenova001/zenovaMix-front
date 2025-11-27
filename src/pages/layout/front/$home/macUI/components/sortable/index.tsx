@@ -10,7 +10,7 @@ const SortableItem = (props: {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: props.id });
   const { children, className } = props;
-  const style = {
+  const styleProps = {
     transform: CSS.Transform.toString(transform),
     transition,
   };
@@ -18,7 +18,7 @@ const SortableItem = (props: {
   return (
     <div
       ref={setNodeRef}
-      style={style}
+      style={styleProps}
       {...attributes}
       {...listeners}
       className={`${className}`}

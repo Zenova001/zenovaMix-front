@@ -1,31 +1,27 @@
-import { GithubOutlined } from '@ant-design/icons';
-import { DefaultFooter } from '@ant-design/pro-components';
-import React from 'react';
+import { DefaultFooter } from "@ant-design/pro-components";
+import React from "react";
 
 const Footer: React.FC = () => {
   return (
     <DefaultFooter
-      style={{
-        background: 'none',
-      }}
-      copyright="Powered by Ant Desgin"
+      copyright="咨询热线：4006-222-312"
       links={[
         {
-          key: 'Ant Design Pro',
-          title: 'Ant Design Pro',
-          href: 'https://pro.ant.design',
+          key: "Copyright © 2023-2024",
+          title: "Copyright © 2023-2024",
+          href: "",
           blankTarget: true,
         },
         {
-          key: 'github',
-          title: <GithubOutlined />,
-          href: 'https://github.com/ant-design/ant-design-pro',
+          key: "星致云 版权所有",
+          title: "星致云 版权所有",
+          href: "",
           blankTarget: true,
         },
         {
-          key: 'Ant Design',
-          title: 'Ant Design',
-          href: 'https://ant.design',
+          key: "粤ICP备09200185号",
+          title: "粤ICP备09200185号",
+          href: "",
           blankTarget: true,
         },
       ]}

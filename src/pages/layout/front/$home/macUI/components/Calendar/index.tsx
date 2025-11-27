@@ -6,7 +6,7 @@ const calendar = () => {
     <div className="calendar-box">
       <Calendar
         fullscreen={false}
-        className="bg-[#000] bg-opacity-30"
+        className="bg-[#000] bg-opacity-30 "
         headerRender={({ value, type, onChange, onTypeChange }) => {
           const year = value.year();
           const month = value.month();

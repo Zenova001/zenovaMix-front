@@ -5,11 +5,16 @@ import Calendar from "@/pages/layout/front/$home/macUI/components/Calendar";
 import { decryptPermissionInfo } from "@/utils/decrypt";
 import {
   DndContext,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { arrayMove, SortableContext } from "@dnd-kit/sortable";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+} from "@dnd-kit/sortable";
 import { history, useModel } from "@umijs/max";
 import { Modal } from "antd";
 import { useEffect, useState } from "react";
@@ -22,9 +27,9 @@ import {
   A11y,
   Controller,
   EffectCards,
+  Mousewheel,
   Navigation,
   Pagination,
-  Scrollbar,
 } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import SortableItem from "./components/sortable";
@@ -58,7 +63,11 @@ const MacUI = () => {
         },
       ],
     });
-    setAppList(res?.list || []);
+    setAppList(
+      [{ categoryId: "time" }]
+        .concat(res?.list || [])
+        .concat([{ categoryId: "calendar" }]) || []
+    );
   };
   useEffect(() => {
     getAppList();
@@ -75,19 +84,33 @@ const MacUI = () => {
       setAppList(arrayMove(appList, oldIndex, newIndex));
     }
   };
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        delay: 200,
+        tolerance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
   return (
     <div className="h-full overflow-visible relative home-mac">
       <Swiper
         effect="fade"
-        allowTouchMove={false}
+        speed={100}
         modules={[
           Navigation,
           Pagination,
-          Scrollbar,
           A11y,
           Controller,
           EffectCards,
+          Mousewheel,
         ]}
+        mousewheel={{
+          releaseOnEdges: true,
+        }}
         controller={{ control: controlledSwiper }}
         spaceBetween={50}
         pagination={{ clickable: true }}
@@ -95,76 +118,78 @@ const MacUI = () => {
         style={{ height: "100%" }}
       >
         <SwiperSlide>
-          <DndContext
-            onDragEnd={handleDragEnd}
-            sensors={useSensors(
-              useSensor(PointerSensor, {
-                activationConstraint: {
-                  delay: 100,
-                  tolerance: 10,
-                },
-              })
-            )}
-          >
+          <DndContext onDragEnd={handleDragEnd} sensors={sensors}>
             <SortableContext
-              items={appList
-                .map((item: any) => item.categoryId)
-                .concat(["time", "calendar"])}
+              items={appList.map((item: any) => item.categoryId)}
             >
               <div
-                className="grid p-2 h-full grid-flow-row-dense container mx-auto max-w-[80%] gap-x-8 gap-10 cursor-default"
+                className="grid p-2 h-full grid-flow-row-dense container mx-auto max-w-[80%] gap-x-8 gap-10  cursor-default"
                 style={{
-                  gridTemplateColumns: " repeat(auto-fill, 60px)",
-                  gridTemplateRows: " repeat(auto-fill, 60px)",
+                  gridTemplateColumns: "repeat(auto-fill, 60px)",
+                  gridTemplateRows: "repeat(auto-fill, 60px)",
+                  gridAutoFlow: "dense",
                 }}
               >
-                <SortableItem
-                  id={"time"}
-                  key={"time"}
-                  className="col-span-2 row-span-2 z-10"
-                >
-                  <div className="col-span-2 row-span-1">
-                    <Time type="page" />
-                  </div>
-                </SortableItem>
                 {appList.map((item: any) => (
                   <SortableItem
                     id={item.categoryId}
                     key={item.categoryId}
-                    className="col-span-2 row-span-2 z-10"
+                    className={`col-span-2 row-span-2 swiper-no-swiping sort-item ${
+                      item.categoryId === "calendar"
+                        ? "col-span-4 row-span-4"
+                        : ""
+                    }`}
                   >
-                    <div>
-                      <div
-                        className="h-full p-1 w-full gap-2 bg-[#0000006c] border border-white border-opacity-20 bg-opacity-50 rounded-md grid grid-flow-row-dense"
-                        style={{
-                          gridTemplateColumns: "repeat(5, 1fr)",
-                          gridTemplateRows: " repeat(5, 1fr)",
-                        }}
-                        onClick={() => {
-                          setCurrentCategory(item);
-                          setVisible(true);
-                        }}
-                      >
-                        {item.applicationModuleList.map((app: any) => (
-                          <div
-                            className="flex items-center justify-center"
-                            key={app.appModuleId}
-                          >
-                            <MyIcon
-                              iconName="nova-crmxitong"
-                              size={18}
-                              key={app.appModuleId}
-                            />
-                          </div>
-                        ))}
+                    {item.categoryId === "time" && (
+                      <div className="col-span-2">
+                        <Time type="page" />
                       </div>
-                      <p className="text-center text-xs font-bold">
-                        {item.categoryName}
-                      </p>
-                    </div>
+                    )}
+                    {item.categoryId === "calendar" && (
+                      <div>
+                        <div className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer">
+                          <Calendar />
+                        </div>
+                        <p className="mt-1 text-center text-xs font-bold">
+                          日历
+                        </p>
+                      </div>
+                    )}
+                    {item.categoryId !== "time" &&
+                      item.categoryId !== "calendar" && (
+                        <div className="h-full relative">
+                          <div
+                            className="p-1 h-full w-full gap-2 bg-[#0000006c] border border-white border-opacity-35 bg-opacity-50 rounded-md grid grid-flow-row-dense"
+                            style={{
+                              gridTemplateColumns: "repeat(5, 1fr)",
+                              gridTemplateRows: " repeat(5, 1fr)",
+                            }}
+                            onClick={() => {
+                              setCurrentCategory(item);
+                              setVisible(true);
+                            }}
+                          >
+                            {item.applicationModuleList.map((app: any) => (
+                              <div
+                                className="flex items-center justify-center"
+                                key={app.appModuleId}
+                              >
+                                <MyIcon
+                                  iconName="nova-crmxitong"
+                                  size={18}
+                                  key={app?.appModuleId || ""}
+                                />
+                              </div>
+                            ))}
+                          </div>
+                          <p className="text-center text-xs font-bold absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[100%]">
+                            {item?.categoryName || ""}
+                          </p>
+                        </div>
+                      )}
                   </SortableItem>
                 ))}
-                <SortableItem
+                {/* <SortableItem
                   id={"calendar"}
                   key={"calendar"}
                   className="col-span-4 row-span-2 z-10"
@@ -175,7 +200,7 @@ const MacUI = () => {
                     </div>
                     <p className="mt-1 text-center text-xs font-bold">日历</p>
                   </div>
-                </SortableItem>
+                </SortableItem> */}
               </div>
             </SortableContext>
           </DndContext>
@@ -197,6 +222,7 @@ const MacUI = () => {
         }
         open={visible}
         footer={null}
+        centered
         onCancel={() => setVisible(false)}
       >
         <div
@@ -223,10 +249,10 @@ const MacUI = () => {
       </Modal>
       {/* 设置浮层按钮 */}
       <div
-        className="bg-[#000000] cursor-pointer rounded-2xl p-2 fixed right-1 top-1/2 -translate-y-1/2 shadow-md z-10"
+        className="cursor-pointer fixed right-1 top-1/2 rounded-2xl overflow-hidden -translate-y-1/2 shadow-md z-10"
         onClick={() => setSysSettingVisible(true)}
       >
-        <MyIcon iconName="nova-xuanfuchuang" size={30} color="#fff" />
+        <img src={require("@/assets/img/touchball.png")} width={50} />
       </div>
       {/* 系统设置弹窗 */}
       <Modal

@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-
+import "./index.less";
 const time = (props: any) => {
   const today = dayjs();
   const [time, setTime] = useState(today.format(" HH:mm:ss"));
@@ -44,9 +44,9 @@ const time = (props: any) => {
         </h1>
       ) : (
         <div>
-          <h1 className="text-white text-3xl font-bold">{time}</h1>
-          <div className="text-white text-sm">
-            <span className="mr-2 text-xs">{day}</span>
+          <h1 className="text-white text-3xl font-bold text-shadow">{time}</h1>
+          <div className="text-white text-sm text-shadow">
+            <span className="mr-2 text-xs ">{day}</span>
             <span className="text-xs">{weekDay}</span>
           </div>
         </div>

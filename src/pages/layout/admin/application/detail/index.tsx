@@ -1,11 +1,11 @@
 import { applicationApi } from "@/api/methods/application";
 import DynamicComponent from "@/components/DynamicComponent/design";
 import MyIcon from "@/components/MyIcon";
+import { getParentKey } from "@/utils/filter";
 import { ProTable } from "@ant-design/pro-components";
 import { useLocation, useParams } from "@umijs/max";
-import { Button, Layout, Tree } from "antd";
+import { Button, Input, Layout, Tree, TreeDataNode } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
-
 const { DirectoryTree } = Tree;
 const { Content, Sider, Header } = Layout;
 type GithubIssueItem = {
@@ -32,6 +32,8 @@ const ApplicationDetailPage = () => {
   // 获取应用详情
   const [appInfo, setAppInfo]: any = useState<GithubIssueItem>();
   const actionRef: any = useRef<any>(null);
+  // 设置展开IDs
+  const [expandedKeys, setExpandedKeys]: any = useState<React.Key[]>([]);
   // 目录树
   const [treeData, setTreeData]: any = useState<GithubIssueItem[]>([]);
   const [sideBarKey, setSideBarKey] = useState<string | null>(null);
@@ -57,7 +59,6 @@ const ApplicationDetailPage = () => {
         children: restNode.children ? restNode.children.map(transformNode) : [],
       };
     };
-
     // 对原始数据数组的每个节点执行转换
     return rawData.map(transformNode);
   };
@@ -123,10 +124,39 @@ const ApplicationDetailPage = () => {
     setTotal(res?.total || 0);
     return res;
   };
-
+  const dataList: { key: React.Key; title: string }[] = [];
+  const generateList = (data: TreeDataNode[]) => {
+    for (let i = 0; i < data.length; i++) {
+      const node = data[i];
+      const { key, title } = node;
+      dataList.push({ key, title: title as string });
+      if (node.children) {
+        generateList(node.children);
+      }
+    }
+  };
+  generateList(treeData);
+  // 过滤树形数据
+  const handleSearch = (value: string) => {
+    const newExpandedKeys = dataList
+      .map((item: any) => {
+        if (item.title.includes(value)) {
+          return getParentKey(item.key, treeData);
+        }
+        return null;
+      })
+      .filter(
+        (item, i, self): item is React.Key =>
+          !!(item && self.indexOf(item) === i)
+      );
+    setExpandedKeys(newExpandedKeys);
+  };
   useEffect(() => {
     getAppInfo();
   }, [appId]);
+  const onExpand = (newExpandedKeys: React.Key[]) => {
+    setExpandedKeys(newExpandedKeys);
+  };
   return (
     <>
       <div className="flex flex-col h-full overflow-hidden">
@@ -159,40 +189,52 @@ const ApplicationDetailPage = () => {
               borderRight: "1px solid rgba(253, 253, 253, 0.12)",
             }}
           >
-            {selectedForm?.id && (
-              <DirectoryTree
-                icon={null}
-                defaultSelectedKeys={[selectedForm?.id]}
-                fieldNames={{
-                  title: "formName",
-                  key: "id",
-                  children: "children",
-                }}
-                titleRender={(node: any) => {
-                  if (node.isGroup) {
+            {/* 搜索框 */}
+            <div className="bg-white p-1 h-full">
+              <div className="mb-2">
+                <Input.Search
+                  name="search"
+                  placeholder="请输入表单/分组名称"
+                  enterButton
+                  onSearch={handleSearch}
+                />
+              </div>
+              {selectedForm?.id && (
+                <DirectoryTree
+                  icon={null}
+                  defaultSelectedKeys={[selectedForm?.id]}
+                  expandedKeys={expandedKeys}
+                  fieldNames={{
+                    title: "formName",
+                    key: "id",
+                    children: "children",
+                  }}
+                  onExpand={onExpand}
+                  titleRender={(node: any) => {
+                    if (node.isGroup) {
+                      return (
+                        <div className="flex items-center gap-2">
+                          <MyIcon iconName="nova-Group" />
+                          {node.formName}
+                        </div>
+                      );
+                    }
                     return (
-                      <div className="flex items-center gap-2">
-                        <MyIcon iconName="nova-Group" />
+                      <div
+                        className="flex items-center gap-2"
+                        onClick={() => onTreeNodeClick(node)}
+                      >
+                        <MyIcon iconName="nova-gform" />
                         {node.formName}
                       </div>
                     );
-                  }
-                  return (
-                    <div
-                      className="flex items-center gap-2"
-                      onClick={() => onTreeNodeClick(node)}
-                    >
-                      <MyIcon iconName="nova-gform" />
-                      {node.formName}
-                    </div>
-                  );
-                }}
-                className="h-full"
-                draggable
-                defaultExpandAll
-                treeData={treeData}
-              />
-            )}
+                  }}
+                  className="h-full"
+                  draggable
+                  treeData={treeData}
+                />
+              )}
+            </div>
           </Sider>
           <Layout
             style={{ flex: "1 1 auto", minHeight: "auto", overflow: "hidden" }}

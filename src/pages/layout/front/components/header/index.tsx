@@ -1,7 +1,6 @@
 import { loginApi } from "@/api/methods/login";
 import MyIcon from "@/components/MyIcon";
 import Time from "@/components/Time";
-import { decryptUserInfo } from "@/utils/decrypt";
 import localStorage from "@/utils/localStorage";
 import { history, useModel } from "@umijs/max";
 import { Avatar, Dropdown, Modal, message } from "antd";
@@ -10,7 +9,7 @@ import { Modal as MobileModal } from "antd-mobile";
 const header = () => {
   const { initialState, setInitialState } = useModel("@@initialState");
   const isMobile = initialState?.isMobile || false;
-  const userInfo = decryptUserInfo();
+  const currentUser = initialState?.currentUser || {};
   const themeItems = [
     {
       key: "light",
@@ -158,12 +157,12 @@ const header = () => {
         <Dropdown menu={{ items: avatarItems }}>
           <div className="bg-[rgb(39,39,39)] bg-opacity-80 py-1 px-2">
             <span className="text-white mr-1 text-xs">
-              {userInfo?.userName ?? ""}
+              {currentUser?.userName ?? ""}
             </span>
             <Avatar
               style={{ color: "#f56a00", backgroundColor: "#fde3cf" }}
               size={20}
-              src={userInfo?.avatarImgUrl ?? ""}
+              src={currentUser?.avatarImgUrl ?? ""}
             />
           </div>
         </Dropdown>
