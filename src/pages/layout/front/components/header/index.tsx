@@ -47,7 +47,7 @@ const header = () => {
       key: "2",
       label: <span>进入后台</span>,
       onClick: () => {
-        history.push("/sys/welcome");
+        history.push("/sys/agent");
       },
     },
     {
@@ -123,9 +123,9 @@ const header = () => {
     },
   ];
   return (
-    <div className="px-2 flex justify-between items-center bg-black bg-opacity-30">
+    <div className="px-2 flex justify-between items-center bg-black bg-opacity-30 z-[1001]">
       <h1 className="text-sm text-white font-bold">星致科技</h1>
-      <div className="flex gap-2 items-center mr-4">
+      <div className="flex gap-2 items-center justify-end">
         {/* 语言 */}
         <Dropdown menu={{ items: langItems }} placement="bottom" arrow>
           <div className="w-6 h-6 flex items-center justify-center cursor-pointer">
@@ -150,11 +150,11 @@ const header = () => {
           </div>
         </Dropdown>
         {/* 日期 */}
-        <div>
+        <div className="md:block hidden">
           <Time type="header" />
         </div>
         {/* 用户头像 */}
-        <Dropdown menu={{ items: avatarItems }}>
+        <Dropdown menu={{ items: avatarItems }} trigger={["hover", "click"]}>
           <div className="bg-[rgb(39,39,39)] bg-opacity-80 py-1 px-2">
             <span className="text-white mr-1 text-xs">
               {currentUser?.userName ?? ""}

@@ -95,8 +95,9 @@ const ApplicationListPage: React.FC = () => {
                   key={appItem?.appModuleId}
                   className=" cursor-pointer app-card"
                   onClick={() => {
+                    const { protocol, hostname, port } = window.location;
                     window.open(
-                      window.location.origin +
+                      `${protocol}//${hostname}:${port}` +
                         "/sys/application/detail?appId=" +
                         appItem?.appModuleId
                     );

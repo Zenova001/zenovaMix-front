@@ -1,18 +1,15 @@
 import { loginApi } from "@/api/methods/login";
 import { Footer } from "@/components";
-import { getFakeCaptcha } from "@/services/ant-design-pro/login";
 import localStorage from "@/utils/localStorage";
 import {
-  AlipayCircleOutlined,
+  DingdingOutlined,
+  LeftOutlined,
   LockOutlined,
   MobileOutlined,
-  TaobaoCircleOutlined,
   UserOutlined,
-  WeiboCircleOutlined,
 } from "@ant-design/icons";
 import {
   LoginForm,
-  ProFormCaptcha,
   ProFormCheckbox,
   ProFormText,
 } from "@ant-design/pro-components";
@@ -20,15 +17,16 @@ import {
   FormattedMessage,
   Helmet,
   SelectLang,
+  history,
   useIntl,
   useModel,
-  useNavigate,
 } from "@umijs/max";
-import { Alert, Tabs, message } from "antd";
+import { Alert, Button, Tabs, message } from "antd";
 import { createStyles } from "antd-style";
 import React, { useState } from "react";
 import { flushSync } from "react-dom";
 import Settings from "../../../config/defaultSettings";
+import DingDing from "./orther/DingDing";
 const useStyles = createStyles(({ token }) => {
   return {
     action: {
@@ -64,23 +62,21 @@ const useStyles = createStyles(({ token }) => {
     },
   };
 });
-
-const ActionIcons = () => {
+const ortherLoginMap: any = {
+  dingding: DingDing,
+};
+const ActionIcons = ({
+  setOtherLoginType,
+}: {
+  setOtherLoginType: (type: string) => void;
+}) => {
   const { styles } = useStyles();
-
   return (
     <>
-      <AlipayCircleOutlined
-        key="AlipayCircleOutlined"
+      <DingdingOutlined
+        key="DingdingOutlined"
         className={styles.action}
-      />
-      <TaobaoCircleOutlined
-        key="TaobaoCircleOutlined"
-        className={styles.action}
-      />
-      <WeiboCircleOutlined
-        key="WeiboCircleOutlined"
-        className={styles.action}
+        onClick={() => setOtherLoginType("dingding")}
       />
     </>
   );
@@ -112,13 +108,12 @@ const LoginMessage: React.FC<{
 };
 
 const Login: React.FC = () => {
-  const [userLoginState, setUserLoginState] = useState<API.LoginResult>({});
+  const [userLoginState, setUserLoginState] = useState<any>({});
   const [type, setType] = useState<string>("account");
   const { initialState, setInitialState } = useModel("@@initialState");
   const { styles } = useStyles();
   const intl = useIntl();
-  const navigator = useNavigate();
-
+  const [otherLoginType, setOtherLoginType] = useState<string>("");
   const fetchUserInfo = (token: string) => {
     if (token) {
       flushSync(() => {
@@ -130,7 +125,7 @@ const Login: React.FC = () => {
     }
   };
 
-  const handleSubmit = async (values: API.LoginParams) => {
+  const handleSubmit = async (values: any) => {
     try {
       // 登录
       const res: any = await loginApi.login({ ...values });
@@ -145,7 +140,8 @@ const Login: React.FC = () => {
         fetchUserInfo(res.sessionId);
         message.success(defaultLoginSuccessMessage);
         const urlParams = new URL(window.location.href).searchParams;
-        window.location.href = urlParams.get("redirect") || "/home/macui";
+        // window.location.href = urlParams.get("redirect") || "/home/macui";
+        history.push(urlParams.get("redirect") || "/home/macui");
         return;
       }
       // 如果失败去设置用户错误信息
@@ -159,7 +155,7 @@ const Login: React.FC = () => {
     }
   };
   const { status, type: loginType } = userLoginState;
-
+  const Component = otherLoginType ? ortherLoginMap[otherLoginType] : null;
   return (
     <div className={styles.container}>
       <Helmet>
@@ -184,7 +180,7 @@ const Login: React.FC = () => {
             maxWidth: "75vw",
           }}
           logo={<img alt="logo" src="/logo.svg" />}
-          title="Ant Design"
+          title="Zenova"
           subTitle={intl.formatMessage({
             id: "pages.layouts.userLayout.title",
           })}
@@ -197,35 +193,37 @@ const Login: React.FC = () => {
               id="pages.login.loginWith"
               defaultMessage="其他登录方式"
             />,
-            <ActionIcons key="icons" />,
+            <ActionIcons key="icons" setOtherLoginType={setOtherLoginType} />,
           ]}
           onFinish={async (values) => {
-            await handleSubmit(values as API.LoginParams);
+            await handleSubmit(values as any);
           }}
         >
-          <Tabs
-            activeKey={type}
-            onChange={setType}
-            centered
-            items={[
-              {
-                key: "account",
-                label: intl.formatMessage({
-                  id: "pages.login.accountLogin.tab",
-                  defaultMessage: "账户密码登录",
-                }),
-              },
-              {
-                key: "mobile",
-                label: intl.formatMessage({
-                  id: "pages.login.phoneLogin.tab",
-                  defaultMessage: "手机号登录",
-                }),
-              },
-            ]}
-          />
+          {!otherLoginType && (
+            <Tabs
+              activeKey={type}
+              onChange={setType}
+              centered
+              items={[
+                {
+                  key: "account",
+                  label: intl.formatMessage({
+                    id: "pages.login.accountLogin.tab",
+                    defaultMessage: "账户密码登录",
+                  }),
+                },
+                {
+                  key: "mobile",
+                  label: intl.formatMessage({
+                    id: "pages.login.phoneLogin.tab",
+                    defaultMessage: "手机号登录",
+                  }),
+                },
+              ]}
+            />
+          )}
 
-          {status === "error" && loginType === "account" && (
+          {!otherLoginType && status === "error" && loginType === "account" && (
             <LoginMessage
               content={intl.formatMessage({
                 id: "pages.login.accountLogin.errorMessage",
@@ -233,7 +231,7 @@ const Login: React.FC = () => {
               })}
             />
           )}
-          {type === "account" && (
+          {!otherLoginType && type === "account" && (
             <>
               <ProFormText
                 name="loginName"
@@ -283,11 +281,10 @@ const Login: React.FC = () => {
               />
             </>
           )}
-
-          {status === "error" && loginType === "mobile" && (
+          {!otherLoginType && status === "error" && loginType === "mobile" && (
             <LoginMessage content="验证码错误" />
           )}
-          {type === "mobile" && (
+          {!otherLoginType && type === "mobile" && (
             <>
               <ProFormText
                 fieldProps={{
@@ -320,52 +317,22 @@ const Login: React.FC = () => {
                   },
                 ]}
               />
-              <ProFormCaptcha
-                fieldProps={{
-                  size: "large",
-                  prefix: <LockOutlined />,
-                }}
-                captchaProps={{
-                  size: "large",
-                }}
-                placeholder={intl.formatMessage({
-                  id: "pages.login.captcha.placeholder",
-                  defaultMessage: "请输入验证码",
-                })}
-                captchaTextRender={(timing, count) => {
-                  if (timing) {
-                    return `${count} ${intl.formatMessage({
-                      id: "pages.getCaptchaSecondText",
-                      defaultMessage: "获取验证码",
-                    })}`;
-                  }
-                  return intl.formatMessage({
-                    id: "pages.login.phoneLogin.getVerificationCode",
-                    defaultMessage: "获取验证码",
-                  });
-                }}
-                name="captcha"
-                rules={[
-                  {
-                    required: true,
-                    message: (
-                      <FormattedMessage
-                        id="pages.login.captcha.required"
-                        defaultMessage="请输入验证码！"
-                      />
-                    ),
-                  },
-                ]}
-                onGetCaptcha={async (phone) => {
-                  const result = await getFakeCaptcha({
-                    phone,
-                  });
-                  if (!result) {
-                    return;
-                  }
-                  message.success("获取验证码成功！验证码为：1234");
-                }}
-              />
+            </>
+          )}
+          {otherLoginType && (
+            <>
+              <Component />
+              <Button
+                variant="link"
+                color="default"
+                size="small"
+                className="text-center mt-2"
+                block
+                onClick={() => setOtherLoginType("")}
+              >
+                <LeftOutlined />
+                账号密码登录
+              </Button>
             </>
           )}
           <div

@@ -1,11 +1,31 @@
 import { applicationApi } from "@/api/methods/application";
-import DynamicComponent from "@/components/DynamicComponent/design";
 import MyIcon from "@/components/MyIcon";
 import { getParentKey } from "@/utils/filter";
-import { ProTable } from "@ant-design/pro-components";
-import { useLocation, useParams } from "@umijs/max";
-import { Button, Input, Layout, Tree, TreeDataNode } from "antd";
+import setTitle from "@/utils/title";
+import {
+  DeleteOutlined,
+  DownloadOutlined,
+  EditOutlined,
+  EllipsisOutlined,
+  FileAddOutlined,
+} from "@ant-design/icons";
+import { PageContainer } from "@ant-design/pro-components";
+import { useLocation, useModel } from "@umijs/max";
+import {
+  Button,
+  Dropdown,
+  Empty,
+  Input,
+  Layout,
+  Tree,
+  TreeDataNode,
+} from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
+import DataTable from "./compoents/data";
+import Mechanism from "./compoents/mechanism";
+import Permission from "./compoents/permission";
+import Relationship from "./compoents/relationship";
+import "./index.less";
 const { DirectoryTree } = Tree;
 const { Content, Sider, Header } = Layout;
 type GithubIssueItem = {
@@ -26,8 +46,8 @@ type GithubIssueItem = {
 const ApplicationDetailPage = () => {
   // 选中的表单数据
   const [selectedForm, setSelectedForm]: any = useState<GithubIssueItem[]>();
+  const { initialState } = useModel("@@initialState");
   const { search } = useLocation();
-  const params = useParams();
   const appId = new URLSearchParams(search).get("appId");
   // 获取应用详情
   const [appInfo, setAppInfo]: any = useState<GithubIssueItem>();
@@ -37,9 +57,6 @@ const ApplicationDetailPage = () => {
   // 目录树
   const [treeData, setTreeData]: any = useState<GithubIssueItem[]>([]);
   const [sideBarKey, setSideBarKey] = useState<string | null>(null);
-  const [hoveredDataId, setHoveredDataId] = useState<string | null>(null);
-  const [clickedDataId, setClickedDataId] = useState<string | null>(null);
-  const [total, setTotal]: any = useState<number>(0);
   // 目录树点击事件
   const onTreeNodeClick = useCallback((node: any) => {
     setSelectedForm(node);
@@ -76,56 +93,9 @@ const ApplicationDetailPage = () => {
       setSelectedForm(res.data?.objectGroupInfo[0]);
     }
   };
-  // 处理表格列
-  const handleColumns = (formFields: any) => {
-    return (
-      formFields?.map((item: any) => ({
-        title: item.fieldShowName,
-        dataIndex: item.fieldName,
-        key: item.id,
-        disable: item.isDisabled,
-        width: 200,
-        minWidth: 200,
-        render: (_: any, record: any) => (
-          <div
-            className="w-full h-full justify-between items-center flex"
-            onMouseEnter={() => setHoveredDataId(item.id + record.id)}
-            onMouseLeave={() => setHoveredDataId(null)}
-          >
-            {item.id + record.id === clickedDataId ? (
-              <DynamicComponent
-                type={item.componentType}
-                {...JSON.parse(item.componentInfo)}
-                value={record[item.fieldName]}
-                label={false}
-                onBlur={() => setClickedDataId(null)}
-              />
-            ) : (
-              record[item.fieldName]
-            )}
-            {item.id + record.id === hoveredDataId && (
-              <div
-                className="cursor-pointer"
-                onClick={() => {
-                  setClickedDataId(item.id + record.id);
-                }}
-              >
-                <MyIcon iconName="nova-bianji" color="#fff" />
-              </div>
-            )}
-          </div>
-        ),
-      })) || []
-    );
-  };
-  const getFormDataList = async (sendData: any) => {
-    // 点击目录树节点，获取表单数据
-    const res: any = await applicationApi.getFormData(sendData);
-    setTotal(res?.total || 0);
-    return res;
-  };
+
   const dataList: { key: React.Key; title: string }[] = [];
-  const generateList = (data: TreeDataNode[]) => {
+  const generateList = useCallback((data: TreeDataNode[]) => {
     for (let i = 0; i < data.length; i++) {
       const node = data[i];
       const { key, title } = node;
@@ -134,10 +104,10 @@ const ApplicationDetailPage = () => {
         generateList(node.children);
       }
     }
-  };
+  }, []);
   generateList(treeData);
   // 过滤树形数据
-  const handleSearch = (value: string) => {
+  const handleSearch = useCallback((value: string) => {
     const newExpandedKeys = dataList
       .map((item: any) => {
         if (item.title.includes(value)) {
@@ -150,21 +120,28 @@ const ApplicationDetailPage = () => {
           !!(item && self.indexOf(item) === i)
       );
     setExpandedKeys(newExpandedKeys);
-  };
+  }, []);
   useEffect(() => {
     getAppInfo();
   }, [appId]);
-  const onExpand = (newExpandedKeys: React.Key[]) => {
+  useEffect(() => {
+    setTitle(
+      `${initialState?.currentUser?.userName || ""} - ${
+        appInfo?.appModuleName || "应用详情"
+      }`
+    );
+  }, [initialState?.currentUser]);
+  const onExpand = useCallback((newExpandedKeys: React.Key[]) => {
     setExpandedKeys(newExpandedKeys);
-  };
+  }, []);
   return (
     <>
-      <div className="flex flex-col h-full overflow-hidden">
+      <div className="flex flex-col h-full app-detail-container">
         <Header
           style={{
             backgroundColor: "transparent",
           }}
-          className="pl-4 py-2 flex items-center justify-between"
+          className="px-4 py-2 grid grid-cols-6 items-center"
         >
           <h1 className="text-xl flex items-center gap-2">
             <img
@@ -176,6 +153,18 @@ const ApplicationDetailPage = () => {
             />
             {appInfo?.appModuleName}
           </h1>
+          <div className="col-span-5">
+            <Button
+              type="text"
+              color="blue"
+              onClick={() =>
+                window.open("/sys/formdesign?appModuleId=" + appId, "_blank")
+              }
+            >
+              <FileAddOutlined />
+              新增对象
+            </Button>
+          </div>
         </Header>
         <Layout
           style={{ flex: "1 1 auto", minHeight: "auto", overflow: "hidden" }}
@@ -190,7 +179,7 @@ const ApplicationDetailPage = () => {
             }}
           >
             {/* 搜索框 */}
-            <div className="bg-white p-1 h-full">
+            <div className="bg-white p-1 h-full rounded-md border border-opacity-10">
               <div className="mb-2">
                 <Input.Search
                   name="search"
@@ -199,9 +188,10 @@ const ApplicationDetailPage = () => {
                   onSearch={handleSearch}
                 />
               </div>
-              {selectedForm?.id && (
+              {treeData.length ? (
                 <DirectoryTree
                   icon={null}
+                  showLine
                   defaultSelectedKeys={[selectedForm?.id]}
                   expandedKeys={expandedKeys}
                   fieldNames={{
@@ -215,103 +205,114 @@ const ApplicationDetailPage = () => {
                       return (
                         <div className="flex items-center gap-2">
                           <MyIcon iconName="nova-Group" />
-                          {node.formName}
+                          {node?.formName}
                         </div>
                       );
                     }
                     return (
                       <div
-                        className="flex items-center gap-2"
+                        className="flex items-center justify-between"
                         onClick={() => onTreeNodeClick(node)}
                       >
-                        <MyIcon iconName="nova-gform" />
-                        {node.formName}
+                        <div className="flex items-center gap-2">
+                          <MyIcon iconName="nova-gform" />
+                          {node?.formName}
+                        </div>
+                        <Dropdown
+                          menu={{
+                            items: [
+                              {
+                                label: (
+                                  <div className="flex items-center gap-2">
+                                    <EditOutlined />
+                                    对象设计
+                                  </div>
+                                ),
+                                key: "edit",
+                              },
+                              {
+                                label: (
+                                  <div className="flex items-center gap-2 ">
+                                    <DeleteOutlined />
+                                    删除数据
+                                  </div>
+                                ),
+                                key: "delete-data",
+                              },
+                              {
+                                label: (
+                                  <div className="flex items-center gap-2 ">
+                                    <DownloadOutlined />
+                                    导出
+                                  </div>
+                                ),
+                                key: "export",
+                              },
+                              {
+                                label: (
+                                  <div className="flex items-center gap-2 text-red-500">
+                                    <DeleteOutlined />
+                                    删除对象
+                                  </div>
+                                ),
+                                key: "delete",
+                              },
+                            ],
+                          }}
+                          placement="bottom"
+                          arrow={true}
+                          trigger={["click"]}
+                        >
+                          <EllipsisOutlined />
+                        </Dropdown>
                       </div>
                     );
                   }}
-                  className="h-full"
                   draggable
                   treeData={treeData}
                 />
+              ) : (
+                <Empty />
               )}
             </div>
           </Sider>
           <Layout
             style={{ flex: "1 1 auto", minHeight: "auto", overflow: "hidden" }}
           >
-            <Content
-              style={{ padding: "4px", overflow: "auto" }}
-              className="h-full"
-            >
-              {selectedForm && (
-                <ProTable<GithubIssueItem>
-                  tableClassName="app-data-table"
-                  columns={handleColumns(
-                    selectedForm?.customFormFieldList || []
-                  )}
-                  actionRef={actionRef}
-                  cardBordered
-                  request={async (params: any, sort, filter) => {
-                    // 处理默认过滤条件：如果 filter 为空，则使用初始值
-                    const finalFilter = [
-                      {
-                        condition: "=",
-                        field: "1",
-                        logicalConnectionWord: "AND",
-                        value: "1",
-                      },
-                    ];
-                    const msg: any = await getFormDataList({
-                      page: params?.current,
-                      size: params?.pageSize,
-                      tableName: selectedForm?.formFieldDataTable,
-                      filterConditionList: finalFilter,
-                    });
-                    return {
-                      data: msg.list,
-                      success: true,
-                      total: msg.total,
-                    };
-                  }}
-                  scroll={{ x: 200 * 5 }}
-                  editable={{
-                    type: "multiple",
-                  }}
-                  pagination={{
-                    showSizeChanger: true,
-                  }}
-                  columnsState={{
-                    persistenceKey: "pro-table-singe-demos",
-                    persistenceType: "localStorage",
-                  }}
-                  rowKey="id"
-                  search={{
-                    labelWidth: "auto",
-                  }}
-                  options={{
-                    fullScreen: true,
-                  }}
-                  form={{
-                    // 由于配置了 transform，提交的参数与定义的不同这里需要转化一下
-                    syncToUrl: (values, type) => {
-                      if (type === "get") {
-                        return {
-                          ...values,
-                          created_at: [values.startTime, values.endTime],
-                        };
-                      }
-                      return values;
-                    },
-                  }}
-                  dateFormatter="string"
-                  headerTitle={selectedForm?.formName || "高级表格"}
-                  toolBarRender={() => [
-                    <Button key="button" type="primary">
-                      新建
-                    </Button>,
-                  ]}
-                />
-              )}
+            <Content className="h-full">
+              <PageContainer
+                tabList={[
+                  {
+                    tab: "表单数据",
+                    key: "data",
+                    children: <DataTable selectedForm={selectedForm} />,
+                  },
+                  {
+                    tab: "机制",
+                    key: "mechanism",
+                    children: <Mechanism />,
+                  },
+                  {
+                    tab: "业务关系",
+                    key: "relationship",
+                    children: (
+                      <Relationship
+                        currentApp={appInfo}
+                        selectedForm={selectedForm}
+                      />
+                    ),
+                  },
+                  {
+                    tab: "权限",
+                    key: "permission",
+                    children: <Permission />,
+                  },
+                ]}
+                footer={[]}
+                fixedHeader
+                tabProps={{ type: "card" }}
+                key={selectedForm?.id}
+              />
             </Content>
           </Layout>
         </Layout>

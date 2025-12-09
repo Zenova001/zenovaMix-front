@@ -13,6 +13,7 @@ export const alovaInstance = createAlova({
   baseURL: "/api",
   requestAdapter: GlobalFetch(),
   statesHook: ReactHook,
+  timeout: 6000,
   beforeRequest(request) {
     request.config.headers = {
       ...request.config.headers,

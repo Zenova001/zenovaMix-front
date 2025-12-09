@@ -5,19 +5,28 @@ import { SettingDrawer } from "@ant-design/pro-components";
 import "@ant-design/v5-patch-for-react-19";
 import type { RequestConfig, RunTimeLayoutConfig } from "@umijs/max";
 import { history } from "@umijs/max";
+import "animate.css";
 import { ConfigProvider, FloatButton } from "antd";
-import 'animate.css';
 import { unstableSetRender } from "antd-mobile";
+import "antd-mobile/es/global/global.css";
 import { useState } from "react";
+import { autoFixContext } from "react-activation";
 import { createRoot } from "react-dom/client";
+import jsxDevRuntime from "react/jsx-dev-runtime";
+import jsxRuntime from "react/jsx-runtime";
 import defaultSettings from "../config/defaultSettings";
 import Chat from "./components/Chat";
 import MyIcon from "./components/MyIcon";
 import { errorConfig } from "./requestErrorConfig";
 import { decryptPermissionInfo, decryptUserInfo } from "./utils/decrypt";
 import localStorage from "./utils/localStorage";
+autoFixContext(
+  [jsxRuntime, "jsx", "jsxs", "jsxDev"],
+  [jsxDevRuntime, "jsx", "jsxs", "jsxDev"]
+);
+
 const isDev = process.env.NODE_ENV === "development";
-const loginPath = "/user/login";
+const loginPath = "/login";
 unstableSetRender((node: any, container: any) => {
   container._reactRoot ||= createRoot(container);
   const root = container._reactRoot;
@@ -39,7 +48,8 @@ export async function getInitialState(): Promise<{
   isMobile?: boolean; // 新增设备类型判断
   FrontSetting?: boolean;
   FrontSettings?: any;
-  fetchUserInfo?: () => Promise<API.CurrentUser | undefined>;
+  AI?: boolean;
+  fetchUserInfo?: () => Promise<any | undefined>;
 }> {
   // 判断是否为移动设备
   let isMobile =
@@ -59,6 +69,7 @@ export async function getInitialState(): Promise<{
     currentUser: userInfo,
     userRBAC,
     FrontSetting: false,
+    AI: false,
     FrontSettings: {
       bgImg: [],
       lang: "zh-CN",
@@ -159,6 +170,5 @@ export const layout: RunTimeLayoutConfig = ({
  * @doc https://umijs.org/docs/max/request#配置
  */
 export const request: RequestConfig = {
-  baseURL: "http://localhost:8000",
   ...errorConfig,
 };

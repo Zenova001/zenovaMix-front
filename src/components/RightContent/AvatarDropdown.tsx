@@ -1,4 +1,3 @@
-import { outLogin } from "@/services/ant-design-pro/api";
 import {
   HomeOutlined,
   LogoutOutlined,
@@ -10,7 +9,6 @@ import type { MenuProps } from "antd";
 import { Modal, Spin } from "antd";
 import { createStyles } from "antd-style";
 import React from "react";
-import { flushSync } from "react-dom";
 import HeaderDropdown from "../HeaderDropdown";
 
 export type GlobalHeaderRightProps = {
@@ -55,7 +53,6 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
       centered: true,
       content: "确定是退出登录",
       onOk: async () => {
-        await outLogin();
         const { search, pathname } = window.location;
         const urlParams = new URL(window.location.href).searchParams;
         const searchParams = new URLSearchParams({
@@ -81,9 +78,6 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
   const onMenuClick: MenuProps["onClick"] = (event) => {
     const { key } = event;
     if (key === "logout") {
-      flushSync(() => {
-        setInitialState((s) => ({ ...s, currentUser: undefined }));
-      });
       loginOut();
       return;
     }
@@ -112,7 +106,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
 
   const { currentUser } = initialState;
 
-  if (!currentUser || !currentUser.userName) {
+  if (!currentUser || !currentUser?.userName) {
     return loading;
   }
 

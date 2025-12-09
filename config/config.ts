@@ -4,6 +4,7 @@ import { defineConfig } from "@umijs/max";
 import { join } from "node:path";
 import defaultSettings from "./defaultSettings";
 import routes from "./routes";
+
 const { REACT_APP_ENV = "dev" } = process.env;
 
 /**
@@ -38,23 +39,26 @@ export default defineConfig({
    */
   // umi routes: https://umijs.org/docs/routing
   routes,
+
   /**
    * @name 主题的配置
    * @description 虽然叫主题，但是其实只是 less 的变量设置
    * @doc antd的主题设置 https://ant.design/docs/react/customize-theme-cn
    * @doc umi 的 theme 配置 https://umijs.org/docs/api/config#theme
    */
-  theme: {
-    "@primary-color": "#1DA57A",
-    textShadow: {
-      "text-shadow": "0 0 8px rgba(0, 0, 0, 0.8)",
-    },
-  },
+
   extraPostCSSPlugins: [
-    require("tailwindcss")({
-      config: "./tailwind.config.js",
-    }),
+    require("tailwindcss")(),
     require("autoprefixer"),
+    require("postcss-px-to-viewport-8-plugin")({
+      viewportWidth: 360,
+      fontSizes: [12, 14, 16, 20, 24, 32, 42, 48, 64],
+      unitPrecision: 3,
+      viewportUnit: "vw",
+      selectorBlackList: [],
+      minPixelValue: 1,
+      mediaQuery: false,
+    }),
   ],
   /**
    * @name moment 的国际化配置
@@ -70,6 +74,7 @@ export default defineConfig({
    * @doc 代理介绍 https://umijs.org/docs/guides/proxy
    * @doc 代理配置 https://umijs.org/docs/api/config#proxy
    */
+
   proxy: {
     "/api": {
       target: "http://192.168.10.112:8888",
@@ -164,6 +169,7 @@ export default defineConfig({
     { src: join(PUBLIC_PATH, "scripts/loading.js"), async: true },
     // 引入百度地图 SDK（替换你的 AK）
     "//api.map.baidu.com/api?v=3.0&type=webgl&ak=UvR9fqpyGiXExP8DZtD1AnuNzcqbPEhr",
+    "https://g.alicdn.com/dingding/h5-dingtalk-login/0.21.0/ddlogin.js",
   ],
 
   //================ pro 插件配置 =================
@@ -189,9 +195,6 @@ export default defineConfig({
     },
   ],
 
-  mock: {
-    include: ["mock/**/*", "src/pages/**/_mock.ts"],
-  },
   /**
    * @name 是否开启 mako
    * @description 使用 mako 极速研发
@@ -202,5 +205,5 @@ export default defineConfig({
   requestRecord: {},
   exportStatic: {},
   tailwindcss: {},
-  plugins: ["./src/utils/customPlugin.ts"],
+  plugins: ["./src/utils/customPlugin.ts", "umi-plugin-keep-alive"],
 });

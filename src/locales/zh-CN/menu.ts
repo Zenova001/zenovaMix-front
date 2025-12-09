@@ -14,6 +14,7 @@ export default {
   "menu.process": "流程中心",
   "menu.process.processTemplate": "流程模板",
   "menu.application.list": "应用列表",
+  "menu.application.detail": "应用详情",
   "menu.dashboard.monitor": "监控页",
   "menu.dashboard.workplace": "工作台",
   "menu.exception.403": "403",

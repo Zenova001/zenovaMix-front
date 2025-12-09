@@ -4,7 +4,7 @@ import {
   ProFormUploadDragger,
 } from "@ant-design/pro-components";
 import { useModel } from "@umijs/max";
-import MacModal from "../../$home/macUI/components/Modal";
+import MacModal from "../../home/macUI/components/Modal";
 
 const FrontSetting = () => {
   const { initialState, setInitialState } = useModel("@@initialState");
@@ -19,6 +19,7 @@ const FrontSetting = () => {
         footer: null,
         centered: true,
         maskClosable: false,
+        destroyOnHidden: true,
         onCancel: () =>
           setInitialState({ ...initialState, FrontSetting: false }),
       }}

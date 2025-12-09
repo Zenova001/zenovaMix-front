@@ -1012,6 +1012,7 @@ const DynamicComponent = ({
   disabled,
   formDesign,
   component,
+  event,
 }: any) => {
   const Component =
     formDesign === "phone"
@@ -1032,6 +1033,7 @@ const DynamicComponent = ({
         <Component
           componentInfo={component}
           {...props}
+          {...event}
           disabled={disabled}
           eventKey={props?.componentId}
         />

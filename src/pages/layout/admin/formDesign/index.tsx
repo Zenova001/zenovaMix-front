@@ -12,6 +12,7 @@ import {
 import createFormObj from "@/utils/createFormObj";
 import { HistoryManager } from "@/utils/form/historyManager";
 import { ShortcutManager } from "@/utils/form/shortcutManager";
+import setTitle from "@/utils/title";
 import { ProForm } from "@ant-design/pro-components";
 import {
   DndContext,
@@ -43,7 +44,6 @@ const { Sider, Content } = Layout;
 const pcHistory = new HistoryManager<any[]>(50);
 const mobileHistory = new HistoryManager<any[]>(50);
 const shortcutManager = new ShortcutManager();
-
 const FormDesign = () => {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeComponent, setActiveComponent] = useState(null);
@@ -86,6 +86,9 @@ const FormDesign = () => {
     };
   }, [formDesign]);
 
+  useEffect(() => {
+    setTitle("表单设计");
+  }, []);
   useEffect(() => {
     const currentHistory = formDesign === "pc" ? pcHistory : mobileHistory;
     setCanUndo(currentHistory.canUndo());
