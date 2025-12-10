@@ -1,9 +1,16 @@
-import { Outlet } from "@umijs/max";
+import { Navigate, Outlet, useLocation, useModel } from "@umijs/max";
 
 const Mobile = () => {
+  const { initialState } = useModel("@@initialState");
+  const { search } = useLocation();
+  const appId = new URLSearchParams(search).get("appId");
   return (
     <>
-      <Outlet />
+      {initialState?.isMobile ? (
+        <Outlet />
+      ) : (
+        <Navigate to={`/home/macui/app?appId=${appId}`} replace={true} />
+      )}
     </>
   );
 };

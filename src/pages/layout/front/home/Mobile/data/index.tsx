@@ -1,6 +1,7 @@
 import { applicationApi } from "@/api/methods/application";
 import MyIcon from "@/components/MyIcon";
 import { history, useLocation, useParams } from "@umijs/max";
+import { Spin } from "antd";
 import {
   ActionSheet,
   Card,
@@ -26,8 +27,8 @@ const MobileData = () => {
   const [mobileFormDataList, setMobileFormDataList] = useState<any>([]);
   const [loading, setLoading] = useState(false);
   const [actionVisible, setActionVisible] = useState<boolean>(false);
-  const [formLayout, setFormLayout] = useState<any>([]);
   const [selectedData, setSelectedData] = useState<any>({});
+  const [allFieldDatabaseInfo, setAllFieldDatabaseInfo] = useState<any>([]);
   // 移动端分页
   const [mobilePage, setMobilePage]: any = useState(1);
   // 获取表单数据
@@ -41,8 +42,9 @@ const MobileData = () => {
     const res: any = await applicationApi.getFormLayout({
       relatedFormId: formId,
     });
-
-    setFormLayout(res?.data[0] ?? []);
+    setAllFieldDatabaseInfo(
+      JSON.parse(res?.data[0]?.layoutInfo)?.allFieldDatabaseInfo || []
+    );
   };
   useEffect(() => {
     getFormDataList({
@@ -78,11 +80,10 @@ const MobileData = () => {
             }
           >
             <div className="p-2">
-              {JSON.parse(formLayout.layoutInfo || "[]").allFieldDatabaseInfo
-                ?.length ? (
+              {allFieldDatabaseInfo?.length ? (
                 <div>
-                  {JSON.parse(formLayout.layoutInfo || "[]")
-                    .allFieldDatabaseInfo?.filter(
+                  {allFieldDatabaseInfo
+                    ?.filter(
                       (item: any) =>
                         item.componentType === "custom_select" ||
                         item.componentType === "custom_radio"
@@ -200,9 +201,7 @@ const MobileData = () => {
             }}
           >
             <Grid columns={2} gap={8}>
-              {JSON.parse(
-                formLayout?.layoutInfo || "[]"
-              )?.allFieldDatabaseInfo?.map((item: any) => (
+              {allFieldDatabaseInfo?.map((item: any) => (
                 <Grid.Item span={1} key={item?.coreFieldName}>
                   <div>
                     <span className="text-stone-800">
@@ -272,6 +271,13 @@ const MobileData = () => {
           新增
         </MobileButton>
       </div>
+      {/* 加载中 */}
+      <MobileModal
+        visible={loading}
+        title={<Spin size="large" />}
+        content="加载中..."
+        destroyOnClose
+      />
     </div>
   );
 };

@@ -2,9 +2,9 @@
 
 import { defineConfig } from "@umijs/max";
 import { join } from "node:path";
+
 import defaultSettings from "./defaultSettings";
 import routes from "./routes";
-
 const { REACT_APP_ENV = "dev" } = process.env;
 
 /**
@@ -170,6 +170,7 @@ export default defineConfig({
     // 引入百度地图 SDK（替换你的 AK）
     "//api.map.baidu.com/api?v=3.0&type=webgl&ak=UvR9fqpyGiXExP8DZtD1AnuNzcqbPEhr",
     "https://g.alicdn.com/dingding/h5-dingtalk-login/0.21.0/ddlogin.js",
+    "https://unpkg.com/vconsole@latest/dist/vconsole.min.js",
   ],
 
   //================ pro 插件配置 =================
@@ -205,5 +206,9 @@ export default defineConfig({
   requestRecord: {},
   exportStatic: {},
   tailwindcss: {},
-  plugins: ["./src/utils/customPlugin.ts", "umi-plugin-keep-alive"],
+  plugins: [
+    "./src/utils/customPlugin.ts",
+    "umi-plugin-keep-alive",
+    "./generateVersionFilePlugin.ts",
+  ],
 });

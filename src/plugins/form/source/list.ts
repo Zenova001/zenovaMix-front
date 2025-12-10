@@ -143,5 +143,10 @@ const ExtendedComponentsList = [
     value: "custom_templateImport",
     icon: "nova-HTMLmoban",
   },
+  {
+    label: "对象选择",
+    value: "custom_objectSelect",
+    icon: "nova-duixiangxuanze",
+  },
 ];
 export { BasicComponentsList, ExtendedComponentsList };

@@ -52,6 +52,7 @@ import BarcodeGenerator from "../components/PC/BarcodeGenerator";
 import DetailedTable from "../components/PC/DetailedTable";
 import Editor from "../components/PC/Editor";
 import Map from "../components/PC/Map";
+import ObjectSelect from "../components/PC/ObjectSelect";
 import TableHeader from "../components/PC/tableHeader";
 import TemplateImport from "../components/PC/TemplateImport";
 import "./index.less";
@@ -359,6 +360,19 @@ const componentMapPC: Record<string, any> = {
         componentId={props?.componentId}
         componentInfo={props.componentInfo}
         onChange={props.onChange}
+      />
+    </Form.Item>
+  ),
+  custom_objectSelect: (props: any) => (
+    <Form.Item
+      name={props?.componentId}
+      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      layout="vertical"
+    >
+      <ObjectSelect
+        dataSource={props?.componentValue}
+        title={props.componentLabel}
+        {...(props?.setting ?? props?.componentSetting)}
       />
     </Form.Item>
   ),

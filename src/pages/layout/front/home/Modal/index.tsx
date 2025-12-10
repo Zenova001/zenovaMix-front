@@ -11,7 +11,13 @@ import {
 } from "@ant-design/icons";
 import type { ActionType } from "@ant-design/pro-components";
 import { ProTable } from "@ant-design/pro-components";
-import { history, useLocation, useModel, useParams } from "@umijs/max";
+import {
+  history,
+  Navigate,
+  useLocation,
+  useModel,
+  useParams,
+} from "@umijs/max";
 import { Button, Col, Drawer, Layout, Modal, Row, Space, Tree } from "antd";
 import { Form as MobileForm, Toast as MobileToast } from "antd-mobile";
 import { useEffect, useRef, useState } from "react";
@@ -356,219 +362,231 @@ const Dialog = ({ open, close, ...props }: any) => {
       });
     };
     return (
-      <div className="h-full w-full overflow-y-auto overflow-x-hidden">
-        <div className="h-full">
-          <Layout style={{ height: "100%", minHeight: "auto" }}>
-            <Sider
-              width="18%"
-              style={{
-                backgroundColor: "transparent",
-                padding: "4px",
-                borderRight: "1px solid rgba(253, 253, 253, 0.12)",
-              }}
-            >
-              {selectedForm?.id && (
-                <DirectoryTree
-                  showLine
-                  icon={null}
-                  defaultSelectedKeys={[selectedForm?.id]}
-                  fieldNames={{
-                    title: "formName",
-                    key: "id",
-                    children: "children",
+      <>
+        {isMobile ? (
+          <Navigate
+            to={`/home/macui/mobile/form?appId=${appId}`}
+            replace={true}
+          />
+        ) : (
+          <div className="h-full w-full overflow-y-auto overflow-x-hidden">
+            <div className="h-full">
+              <Layout style={{ height: "100%", minHeight: "auto" }}>
+                <Sider
+                  width="18%"
+                  style={{
+                    backgroundColor: "transparent",
+                    padding: "4px",
+                    borderRight: "1px solid rgba(253, 253, 253, 0.12)",
                   }}
-                  titleRender={(node: any) => {
-                    if (node.isGroup) {
-                      return (
-                        <div className="flex items-center gap-2">
-                          <MyIcon iconName="nova-Group" />
-                          {node.formName}
-                        </div>
-                      );
-                    }
-                    return (
-                      <div
-                        className="flex items-center gap-2"
-                        onClick={() => onTreeNodeClick(node)}
-                      >
-                        <MyIcon iconName="nova-gform" />
-                        {node.formName}
-                      </div>
-                    );
-                  }}
-                  draggable
-                  defaultExpandAll
-                  treeData={treeData}
-                />
-              )}
-            </Sider>
-            <Layout>
-              <Content style={{ padding: "4px" }}>
-                {selectedForm && (
-                  <ProTable<GithubIssueItem>
-                    tableClassName="app-data-table"
-                    columns={handleColumns(
-                      selectedForm?.customFormFieldList || []
-                    )}
-                    actionRef={actionRef}
-                    cardBordered
-                    request={async (params: any, sort, filter) => {
-                      // 处理默认过滤条件：如果 filter 为空，则使用初始值
-                      const finalFilter = [
-                        {
-                          condition: "=",
-                          field: "1",
-                          logicalConnectionWord: "AND",
-                          value: "1",
-                        },
-                      ];
-                      const msg: any = await getFormDataList({
-                        page: params.current,
-                        size: params.pageSize,
-                        tableName: selectedForm?.formFieldDataTable,
-                        filterConditionList: finalFilter,
-                      });
-                      return {
-                        data: msg.list,
-                        success: true,
-                        total: msg.total,
-                      };
-                    }}
-                    scroll={{ x: 200 * 5, y: `calc(100vh - 400px)` }}
-                    editable={{
-                      type: "multiple",
-                    }}
-                    pagination={{
-                      showSizeChanger: true,
-                    }}
-                    columnsState={{
-                      persistenceKey: "pro-table-singe-demos",
-                      persistenceType: "localStorage",
-                    }}
-                    rowKey="id"
-                    search={{
-                      labelWidth: "auto",
-                    }}
-                    options={{
-                      fullScreen: true,
-                    }}
-                    form={{
-                      // 由于配置了 transform，提交的参数与定义的不同这里需要转化一下
-                      syncToUrl: (values, type) => {
-                        if (type === "get") {
-                          return {
-                            ...values,
-                            created_at: [values.startTime, values.endTime],
-                          };
+                >
+                  {selectedForm?.id && (
+                    <DirectoryTree
+                      showLine
+                      icon={null}
+                      defaultSelectedKeys={[selectedForm?.id]}
+                      fieldNames={{
+                        title: "formName",
+                        key: "id",
+                        children: "children",
+                      }}
+                      titleRender={(node: any) => {
+                        if (node.isGroup) {
+                          return (
+                            <div className="flex items-center gap-2">
+                              <MyIcon iconName="nova-Group" />
+                              {node.formName}
+                            </div>
+                          );
                         }
-                        return values;
-                      },
-                    }}
-                    dateFormatter="string"
-                    headerTitle={selectedForm?.formName || "高级表格"}
-                    toolBarRender={() => [
-                      <Button
-                        key="button"
-                        type="primary"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDetailItem({});
-                          setActionType("add");
+                        return (
+                          <div
+                            className="flex items-center gap-2"
+                            onClick={() => onTreeNodeClick(node)}
+                          >
+                            <MyIcon iconName="nova-gform" />
+                            {node.formName}
+                          </div>
+                        );
+                      }}
+                      draggable
+                      defaultExpandAll
+                      treeData={treeData}
+                    />
+                  )}
+                </Sider>
+                <Layout>
+                  <Content style={{ padding: "4px" }}>
+                    {selectedForm && (
+                      <ProTable<GithubIssueItem>
+                        tableClassName="app-data-table"
+                        columns={handleColumns(
+                          selectedForm?.customFormFieldList || []
+                        )}
+                        actionRef={actionRef}
+                        cardBordered
+                        request={async (params: any, sort, filter) => {
+                          // 处理默认过滤条件：如果 filter 为空，则使用初始值
+                          const finalFilter = [
+                            {
+                              condition: "=",
+                              field: "1",
+                              logicalConnectionWord: "AND",
+                              value: "1",
+                            },
+                          ];
+                          const msg: any = await getFormDataList({
+                            page: params.current,
+                            size: params.pageSize,
+                            tableName: selectedForm?.formFieldDataTable,
+                            filterConditionList: finalFilter,
+                          });
+                          return {
+                            data: msg.list,
+                            success: true,
+                            total: msg.total,
+                          };
                         }}
-                      >
-                        新建
-                      </Button>,
-                    ]}
-                    onRow={(record) => ({
-                      onClick: () => {
-                        setDetailItem(record);
-                        setActionType("detail");
-                      },
-                    })}
-                  />
-                )}
-                <Drawer
-                  title={
-                    <div className="flex justify-between items-center">
-                      <h3>
-                        {detailItem?.data_name ?? `${selectedForm?.title}新增`}
-                      </h3>
-                      <Space>
-                        {(actionType === "add" || actionType === "edit") && (
+                        scroll={{ x: 200 * 5, y: `calc(100vh - 400px)` }}
+                        editable={{
+                          type: "multiple",
+                        }}
+                        pagination={{
+                          showSizeChanger: true,
+                        }}
+                        columnsState={{
+                          persistenceKey: "pro-table-singe-demos",
+                          persistenceType: "localStorage",
+                        }}
+                        rowKey="id"
+                        search={{
+                          labelWidth: "auto",
+                        }}
+                        options={{
+                          fullScreen: true,
+                        }}
+                        form={{
+                          // 由于配置了 transform，提交的参数与定义的不同这里需要转化一下
+                          syncToUrl: (values, type) => {
+                            if (type === "get") {
+                              return {
+                                ...values,
+                                created_at: [values.startTime, values.endTime],
+                              };
+                            }
+                            return values;
+                          },
+                        }}
+                        dateFormatter="string"
+                        headerTitle={selectedForm?.formName || "高级表格"}
+                        toolBarRender={() => [
                           <Button
+                            key="button"
                             type="primary"
-                            size="small"
-                            onClick={() => {
-                              console.log(selectedForm);
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDetailItem({});
+                              setActionType("add");
                             }}
                           >
-                            <SaveOutlined />
-                            保存
-                          </Button>
-                        )}
-                        {(actionType === "detail" || actionType === "edit") && (
-                          <>
-                            <Button danger size="small" variant="filled">
-                              <DeleteOutlined />
-                              删除
-                            </Button>
-                          </>
-                        )}
-                        {actionType !== "add" && (
-                          <>
-                            {actionType === "edit" ? (
-                              <Button
-                                size="small"
-                                color="cyan"
-                                onClick={() => {
-                                  console.log(selectedForm);
-                                  setActionType("detail");
-                                }}
-                              >
-                                <DoubleLeftOutlined />
-                                取消编辑
-                              </Button>
-                            ) : (
+                            新建
+                          </Button>,
+                        ]}
+                        onRow={(record) => ({
+                          onClick: () => {
+                            setDetailItem(record);
+                            setActionType("detail");
+                          },
+                        })}
+                      />
+                    )}
+                    <Drawer
+                      title={
+                        <div className="flex justify-between items-center">
+                          <h3>
+                            {detailItem?.data_name ??
+                              `${selectedForm?.title}新增`}
+                          </h3>
+                          <Space>
+                            {(actionType === "add" ||
+                              actionType === "edit") && (
                               <Button
                                 type="primary"
                                 size="small"
                                 onClick={() => {
                                   console.log(selectedForm);
-                                  setActionType("edit");
                                 }}
                               >
-                                <EditOutlined />
-                                编辑
+                                <SaveOutlined />
+                                保存
                               </Button>
                             )}
-                          </>
-                        )}
+                            {(actionType === "detail" ||
+                              actionType === "edit") && (
+                              <>
+                                <Button danger size="small" variant="filled">
+                                  <DeleteOutlined />
+                                  删除
+                                </Button>
+                              </>
+                            )}
+                            {actionType !== "add" && (
+                              <>
+                                {actionType === "edit" ? (
+                                  <Button
+                                    size="small"
+                                    color="cyan"
+                                    onClick={() => {
+                                      console.log(selectedForm);
+                                      setActionType("detail");
+                                    }}
+                                  >
+                                    <DoubleLeftOutlined />
+                                    取消编辑
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    type="primary"
+                                    size="small"
+                                    onClick={() => {
+                                      console.log(selectedForm);
+                                      setActionType("edit");
+                                    }}
+                                  >
+                                    <EditOutlined />
+                                    编辑
+                                  </Button>
+                                )}
+                              </>
+                            )}
 
-                        <Button
-                          size="small"
-                          onClick={() => setDetailItem(null)}
-                        >
-                          <CloseOutlined />
-                          关闭
-                        </Button>
-                      </Space>
-                    </div>
-                  }
-                  onClose={() => setDetailItem(null)}
-                  getContainer={false}
-                  maskClosable={false}
-                  closable={false}
-                  open={detailItem !== null}
-                  width={"50%"}
-                  destroyOnHidden
-                >
-                  {JSON.stringify(selectedForm)}
-                </Drawer>
-              </Content>
-            </Layout>
-          </Layout>
-        </div>
-      </div>
+                            <Button
+                              size="small"
+                              onClick={() => setDetailItem(null)}
+                            >
+                              <CloseOutlined />
+                              关闭
+                            </Button>
+                          </Space>
+                        </div>
+                      }
+                      onClose={() => setDetailItem(null)}
+                      getContainer={false}
+                      maskClosable={false}
+                      closable={false}
+                      open={detailItem !== null}
+                      width={"50%"}
+                      destroyOnHidden
+                    >
+                      {JSON.stringify(selectedForm)}
+                    </Drawer>
+                  </Content>
+                </Layout>
+              </Layout>
+            </div>
+          </div>
+        )}
+      </>
     );
   };
   return (

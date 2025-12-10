@@ -12,6 +12,7 @@ import CustomInputNumber from "@/plugins/form/CustomInputNumber";
 import CustomInputPassword from "@/plugins/form/CustomInputPassword";
 import CustomInputTextarea from "@/plugins/form/CustomInputTexare";
 import CustomMap from "@/plugins/form/CustomMap";
+import CustomObjectSelect from "@/plugins/form/CustomObjectSelect";
 import CustomQRCode from "@/plugins/form/CustomQRCode";
 import CustomRadio from "@/plugins/form/CustomRadio";
 import CustomRate from "@/plugins/form/CustomRate";
@@ -1352,6 +1353,49 @@ const createFormObj = (type: string) => {
       viewAuthorityArray: [],
     };
     return new CustomTemplateImport(obj);
+  }
+  if (type === "custom_objectSelect") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_objectSelect",
+      componentName: "对象选择",
+      componentIcon: "nova-duixiangxuanze",
+      componentLabel: "对象选择",
+      componentValue: [],
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      createTime: new Date(),
+      updateTime: new Date(),
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: false,
+        disabled: false,
+        placeholder: "请选择对象",
+        objectData: [],
+        emtySelectTip: "尚未选择任何对象",
+      },
+      creater: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifiedBy: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomObjectSelect(obj);
   }
   return;
 };

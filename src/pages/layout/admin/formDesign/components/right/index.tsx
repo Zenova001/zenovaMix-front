@@ -13,6 +13,7 @@ import InputConfig from "./config/input";
 import MapConfig from "./config/map";
 import MoneyConfig from "./config/money";
 import NumberConfig from "./config/number";
+import ObjectSelectConfig from "./config/objectSelect";
 import OperationConfig from "./config/operation";
 import PasswordConfig from "./config/password";
 import QRCodeConfig from "./config/qrcode";
@@ -55,6 +56,7 @@ const configComponents: any = {
   custom_divider: DividerConfig,
   custom_editor: EditorConfig,
   custom_templateImport: TemplateImportConfig,
+  custom_objectSelect: ObjectSelectConfig,
 };
 const Right = (props: any) => {
   const ConfigComponent = configComponents[props?.type] || null;

@@ -5,8 +5,9 @@ import { SettingDrawer } from "@ant-design/pro-components";
 import "@ant-design/v5-patch-for-react-19";
 import type { RequestConfig, RunTimeLayoutConfig } from "@umijs/max";
 import { history } from "@umijs/max";
+
 import "animate.css";
-import { ConfigProvider, FloatButton } from "antd";
+import { ConfigProvider, FloatButton, message } from "antd";
 import { unstableSetRender } from "antd-mobile";
 import "antd-mobile/es/global/global.css";
 import { useState } from "react";
@@ -17,6 +18,8 @@ import jsxRuntime from "react/jsx-runtime";
 import defaultSettings from "../config/defaultSettings";
 import Chat from "./components/Chat";
 import MyIcon from "./components/MyIcon";
+
+import versionApi from "./api/methods/versionApi";
 import { errorConfig } from "./requestErrorConfig";
 import { decryptPermissionInfo, decryptUserInfo } from "./utils/decrypt";
 import localStorage from "./utils/localStorage";
@@ -62,6 +65,30 @@ export async function getInitialState(): Promise<{
   }
   const userInfo = decryptUserInfo();
   const userRBAC = decryptPermissionInfo();
+  function clearCache() {
+    const cleanHref = `${window.location.origin}`;
+    window.location.href = cleanHref;
+  }
+  const versionCheck = async () => {
+    const res: any = await versionApi.getVersion();
+    const version = res?.version ?? "";
+    if (!version) return;
+    if (window.APP_VERSION !== version) {
+      console.log("发现新版本", window.APP_VERSION);
+      message.warning("发现新版本，3秒后自动刷新页面");
+      setTimeout(() => {
+        clearCache();
+        location.reload();
+      }, 3000);
+    }
+  };
+
+  var vConsole = new window.VConsole();
+  setInterval(async () => {
+    if (process.env.NODE_ENV !== "production") return;
+    await versionCheck();
+  }, 30000);
+
   return {
     token: localStorage.getValue("token"),
     settings: defaultSettings as Partial<LayoutSettings>,

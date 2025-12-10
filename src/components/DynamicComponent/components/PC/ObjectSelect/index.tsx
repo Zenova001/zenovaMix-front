@@ -26,8 +26,8 @@ const ObjectSelect = (props: any) => {
       value: item.id,
     })) || []
   );
-  const [dataSource, setDataSource] = useState(props.data);
-  const [selected, setSelected]: any = useState(props.data[0]);
+  const [dataSource, setDataSource] = useState(props?.data || defaultData);
+  const [selected, setSelected]: any = useState(props?.data?.[0] || {});
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>(["111"]);
   const [searchValue, setSearchValue] = useState("");
   const [autoExpandParent, setAutoExpandParent] = useState(true);
@@ -118,6 +118,7 @@ const ObjectSelect = (props: any) => {
               <span>+ {omittedValues.length} </span>
             </Tooltip>
           ),
+          size: props.size ?? "medium",
           mode: "multiple",
           labelInValue: true,
           notFoundContent: null,
@@ -160,20 +161,40 @@ const ObjectSelect = (props: any) => {
                 <Search placeholder="搜索名称" onChange={searchDepartment} />
               </div>
               <div className="px-[24px] py-[12px] border-r flex-1">
-                {dataSource?.map((item: any) => (
-                  <div
-                    className={`flex items-center cursor-pointer ${
-                      selected?.id === item?.id ? "bg-blue-500 text-white" : ""
-                    } p-2 hover:text-blue-500 cursor-pointer transition-all`}
-                    key={item?.id}
-                    onClick={() => {
-                      setSelected(item);
-                    }}
-                  >
-                    <AppstoreTwoTone className="mr-2" />
-                    <span>{item?.title ?? ""}</span>
-                  </div>
-                ))}
+                <>
+                  {dataSource.length ? (
+                    dataSource.map((item: any) => (
+                      <div
+                        className={`flex items-center cursor-pointer ${
+                          selected?.id === item?.id
+                            ? "bg-blue-500 text-white"
+                            : ""
+                        } p-2 hover:text-blue-500 cursor-pointer transition-all`}
+                        key={item?.id}
+                        onClick={() => {
+                          setSelected(item);
+                        }}
+                      >
+                        <AppstoreTwoTone className="mr-2" />
+                        <span>{item?.title ?? ""}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="h-full w-full flex items-center justify-center">
+                      <Empty
+                        styles={{
+                          root: {
+                            height: "100%",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          },
+                        }}
+                      />
+                    </div>
+                  )}
+                </>
               </div>
             </div>
           </Sider>
@@ -191,21 +212,7 @@ const ObjectSelect = (props: any) => {
                 <div></div>
               </div>
             </div>
-            {selected?.children?.length === 0 ? (
-              <div className="h-full w-full flex items-center justify-center">
-                <Empty
-                  styles={{
-                    root: {
-                      height: "100%",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    },
-                  }}
-                />
-              </div>
-            ) : (
+            {selected?.children?.length ? (
               <div className="px-[24px] py-[12px]  overflow-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {selected?.children?.map((item: any) => (
                   <Card hoverable key={item.id} className="h-auto">
@@ -235,6 +242,20 @@ const ObjectSelect = (props: any) => {
                   </Card>
                 ))}
               </div>
+            ) : (
+              <div className="h-full w-full flex items-center justify-center">
+                <Empty
+                  styles={{
+                    root: {
+                      height: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    },
+                  }}
+                />
+              </div>
             )}
           </Content>
         </Layout>
@@ -263,7 +284,9 @@ const ObjectSelect = (props: any) => {
               </div>
             </div>
           ) : (
-            <div className="text-sm text-neutral-500">尚未选择任何人员</div>
+            <div className="text-sm text-neutral-500">
+              {props?.emtySelectTip ?? "尚未选择"}
+            </div>
           )}
         </div>
       </Modal>

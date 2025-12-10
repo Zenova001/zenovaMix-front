@@ -45,3 +45,18 @@ export const xyAlovaInstance = createAlova({
     },
   },
 });
+export const versionAlovaInstance = createAlova({
+  baseURL: "/",
+  requestAdapter: GlobalFetch(),
+  statesHook: ReactHook,
+  beforeRequest() {},
+  responded: {
+    onSuccess: async (response: any) => {
+      const data = await response.json();
+      return Promise.resolve(data);
+    },
+    onError: () => {
+      message.error("网络错误");
+    },
+  },
+});
