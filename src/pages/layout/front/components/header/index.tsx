@@ -5,11 +5,12 @@ import localStorage from "@/utils/localStorage";
 import { history, useModel } from "@umijs/max";
 import { Avatar, Dropdown, Modal, message } from "antd";
 import { Modal as MobileModal } from "antd-mobile";
+import { useEffect, useState } from "react";
 
 const header = () => {
   const { initialState, setInitialState } = useModel("@@initialState");
+  const [currentUser, setCurrentUser] = useState<any>({});
   const isMobile = initialState?.isMobile || false;
-  const currentUser = initialState?.currentUser || {};
   const themeItems = [
     {
       key: "light",
@@ -42,6 +43,7 @@ const header = () => {
     {
       key: "1",
       label: <span>个人中心</span>,
+      onClick: () => setInitialState({ ...initialState, person: true }),
     },
     {
       key: "2",
@@ -122,9 +124,12 @@ const header = () => {
       },
     },
   ];
+  useEffect(() => {
+    setCurrentUser(initialState?.currentUser || {});
+  }, [initialState?.currentUser]);
   return (
-    <div className="px-2 flex justify-between items-center bg-black bg-opacity-30 z-[1001]">
-      <h1 className="text-sm text-white font-bold">星致科技</h1>
+    <div className="px-2 flex justify-between items-center bg-stone-900 bg-opacity-30 z-[1001] backdrop-blur-md">
+      <h1 className="text-sm text-white font-bold z-[1001]">星致科技</h1>
       <div className="flex gap-2 items-center justify-end">
         {/* 语言 */}
         <Dropdown menu={{ items: langItems }} placement="bottom" arrow>
@@ -162,7 +167,7 @@ const header = () => {
             <Avatar
               style={{ color: "#f56a00", backgroundColor: "#fde3cf" }}
               size={20}
-              src={currentUser?.avatarImgUrl ?? ""}
+              src={currentUser?.avatarImgUrl}
             />
           </div>
         </Dropdown>

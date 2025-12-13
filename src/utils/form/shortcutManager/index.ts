@@ -51,7 +51,7 @@ export class ShortcutManager {
     if (e.ctrlKey || e.metaKey) parts.push("ctrl");
     if (e.shiftKey) parts.push("shift");
     if (e.altKey) parts.push("alt");
-    parts.push(e.key.toLowerCase());
+    parts.push(e.key?.toLowerCase());
 
     const shortcutKey = parts.join("+");
     const handler = this.shortcuts.get(shortcutKey);

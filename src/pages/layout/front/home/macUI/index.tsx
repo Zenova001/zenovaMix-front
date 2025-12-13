@@ -3,7 +3,6 @@ import MyIcon from "@/components/MyIcon";
 import Time from "@/components/Time";
 import systemApp from "@/const/systemApp";
 import Calendar from "@/pages/layout/front/home/macUI/components/Calendar";
-import { decryptPermissionInfo } from "@/utils/decrypt";
 import {
   DndContext,
   KeyboardSensor,
@@ -44,11 +43,10 @@ const MacUI = () => {
   // 系统设置
   const [sysSettingVisible, setSysSettingVisible] = useState(false);
   const getAppList = async () => {
-    const userRBAC = decryptPermissionInfo();
     const res: any = await applicationApi.getApplicationInfo({
       page: 1,
       size: 25,
-      hrupIdList: userRBAC.hrupIdArray,
+      hrupIdList: initialState?.userRBAC?.hrupIdArray,
       filterConditionList: [
         {
           condition: "=",

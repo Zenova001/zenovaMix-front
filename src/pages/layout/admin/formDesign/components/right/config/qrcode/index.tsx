@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -17,6 +18,7 @@ import AddEventModal from "../components/addEventModal";
 
 const QRCodeConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -35,9 +37,9 @@ const QRCodeConfig = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
+                defaultValue={component.componentLabel}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentLabel: e.target.value,
                   })
@@ -56,9 +58,9 @@ const QRCodeConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -78,9 +80,9 @@ const QRCodeConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -92,9 +94,9 @@ const QRCodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="二维码内容" labelCol={{ span: 10 }}>
               <Input
-                value={component.componentSetting?.value}
+                defaultValue={component.componentSetting?.value}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -106,7 +108,7 @@ const QRCodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="二维码纠错" labelCol={{ span: 10 }}>
               <Select
-                value={component.componentSetting?.errorLevel}
+                defaultValue={component.componentSetting?.errorLevel}
                 options={[
                   { label: "低", value: "L" },
                   { label: "中", value: "M" },
@@ -114,7 +116,7 @@ const QRCodeConfig = (props: any) => {
                   { label: "极高", value: "H" },
                 ]}
                 onChange={(val) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -126,13 +128,13 @@ const QRCodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="二维码类型" labelCol={{ span: 10 }}>
               <Select
-                value={component.componentSetting?.type}
+                defaultValue={component.componentSetting?.type}
                 options={[
                   { label: "SVG", value: "svg" },
                   { label: "Canvas", value: "canvas " },
                 ]}
                 onChange={(val) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -144,10 +146,10 @@ const QRCodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="二维码大小" labelCol={{ span: 10 }}>
               <InputNumber
-                value={component.componentSetting?.size}
+                defaultValue={component.componentSetting?.size}
                 style={{ width: "100%" }}
                 onChange={(num) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -159,9 +161,9 @@ const QRCodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="二维码颜色" labelCol={{ span: 10 }}>
               <ColorPicker
-                value={component.componentSetting?.color}
+                defaultValue={component.componentSetting?.color}
                 onChange={(val, css) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -173,9 +175,9 @@ const QRCodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="二维码背景" labelCol={{ span: 10 }}>
               <ColorPicker
-                value={component.componentSetting?.bgColor}
+                defaultValue={component.componentSetting?.bgColor}
                 onChange={(val, css) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -187,13 +189,13 @@ const QRCodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="二维码边框" labelCol={{ span: 10 }}>
               <Radio.Group
-                value={component.componentSetting?.bordered}
+                defaultValue={component.componentSetting?.bordered}
                 options={[
                   { label: "有", value: true },
                   { label: "无", value: false },
                 ]}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -205,9 +207,9 @@ const QRCodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -220,9 +222,9 @@ const QRCodeConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -231,9 +233,9 @@ const QRCodeConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -307,7 +309,6 @@ const QRCodeConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
           setAddEventVisible(false);
         }}

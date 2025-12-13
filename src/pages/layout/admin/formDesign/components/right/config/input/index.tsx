@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -14,7 +15,7 @@ import { useEffect, useState } from "react";
 import AddEventModal from "../components/addEventModal";
 const InputConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
-
+  const { updateComponent, selectedComponent } = useModel("form");
   const [events, setEvents] = useState(component?.componentEvents || []);
   // 判断事件类型
   const eventTypeMap: any = {
@@ -34,13 +35,13 @@ const InputConfig = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
-                onChange={(e) =>
-                  onChangeComponent({
-                    ...component,
+                defaultValue={selectedComponent?.componentLabel || ""}
+                onChange={(e) => {
+                  updateComponent({
+                    ...selectedComponent,
                     componentLabel: e.target.value,
-                  })
-                }
+                  });
+                }}
               />
             </Form.Item>
             <Form.Item label="宽度（占比）" labelCol={{ span: 24 }}>
@@ -55,9 +56,9 @@ const InputConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -77,9 +78,9 @@ const InputConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -91,9 +92,9 @@ const InputConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="默认值">
               <Input
-                value={component.componentValue}
+                defaultValue={component.componentValue}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentValue: e.target.value,
                   })
@@ -102,10 +103,10 @@ const InputConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="输入长度">
               <InputNumber
-                value={component.componentSetting?.maxLength}
+                defaultValue={component.componentSetting?.maxLength}
                 style={{ width: "100%" }}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -117,14 +118,14 @@ const InputConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="尺寸">
               <Select
-                value={component.componentSetting?.size}
+                defaultValue={component.componentSetting?.size}
                 options={[
                   { label: "小", value: "small" },
                   { label: "默认", value: "default" },
                   { label: "大", value: "large" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -136,9 +137,9 @@ const InputConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="提示">
               <Input
-                value={component.componentSetting?.tooltip}
+                defaultValue={component.componentSetting?.tooltip}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -150,9 +151,9 @@ const InputConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="提示文本">
               <Input
-                value={component.componentSetting?.placeholder}
+                defaultValue={component.componentSetting?.placeholder}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -164,13 +165,13 @@ const InputConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏标签">
               <Switch
-                value={component.componentSetting?.isShowLabel}
+                defaultValue={!component.componentSetting?.isShowLabel}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowLabel: !checked,
                     },
                   })
                 }
@@ -178,13 +179,13 @@ const InputConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={!component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowComponent: !checked,
                     },
                   })
                 }
@@ -193,9 +194,9 @@ const InputConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -204,9 +205,9 @@ const InputConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -281,7 +282,7 @@ const InputConfig = (props: any) => {
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
           setEvents([...events, data]);
-          onChangeComponent({
+          updateComponent({
             ...component,
             componentEvents: [...(component?.componentEvents || []), data],
           });

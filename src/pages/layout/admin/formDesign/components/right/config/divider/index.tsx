@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -13,6 +14,7 @@ import { useState } from "react";
 import AddEventModal from "../components/addEventModal";
 const DividerConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -41,9 +43,9 @@ const DividerConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -63,9 +65,9 @@ const DividerConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -77,9 +79,9 @@ const DividerConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="文本">
               <Input
-                value={component.componentSetting?.text}
+                defaultValue={component.componentSetting?.text}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -91,14 +93,14 @@ const DividerConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="边距尺寸">
               <Select
-                value={component.componentSetting?.size}
+                defaultValue={component.componentSetting?.size}
                 options={[
                   { label: "小", value: "small" },
                   { label: "默认", value: "default" },
                   { label: "大", value: "large" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -110,14 +112,14 @@ const DividerConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="线条类型">
               <Select
-                value={component.componentSetting?.variant}
+                defaultValue={component.componentSetting?.variant}
                 options={[
                   { label: "实线", value: "solid" },
                   { label: "虚线", value: "dashed" },
                   { label: "点线", value: "dotted" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -129,9 +131,9 @@ const DividerConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="正文文本">
               <Switch
-                value={component.componentSetting?.plain}
+                defaultValue={component.componentSetting?.plain}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -143,13 +145,13 @@ const DividerConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏标签">
               <Switch
-                value={component.componentSetting?.isShowLabel}
+                defaultValue={!component.componentSetting?.isShowLabel}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowLabel: !checked,
                     },
                   })
                 }
@@ -157,13 +159,13 @@ const DividerConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowComponent: checked,
                     },
                   })
                 }
@@ -172,9 +174,9 @@ const DividerConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -183,9 +185,9 @@ const DividerConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -259,7 +261,6 @@ const DividerConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
           setAddEventVisible(false);
         }}

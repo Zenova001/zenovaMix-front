@@ -56,12 +56,14 @@ const ApplicationDetailPage = () => {
   const [expandedKeys, setExpandedKeys]: any = useState<React.Key[]>([]);
   // 目录树
   const [treeData, setTreeData]: any = useState<GithubIssueItem[]>([]);
-  const [sideBarKey, setSideBarKey] = useState<string | null>(null);
   // 目录树点击事件
-  const onTreeNodeClick = useCallback((node: any) => {
-    setSelectedForm(node);
-    actionRef.current?.reload();
-  }, []);
+  const onTreeNodeClick = useCallback(
+    (node: any) => {
+      setSelectedForm(node);
+      actionRef.current?.reload();
+    },
+    [selectedForm]
+  );
   // 递归处理树形结构，转换为 DirectoryTree 组件需要的格式
   const formatTreeData = (rawData = []) => {
     // 递归处理（支持未来可能出现的子节点 children）
@@ -86,7 +88,6 @@ const ApplicationDetailPage = () => {
     });
     setAppInfo(res.data);
     setTreeData(formatTreeData(res.data?.objectGroupInfo || []));
-    setSideBarKey(res.data?.objectGroupInfo[0]?.id || "");
     if (res.data?.objectGroupInfo[0].children?.length) {
       setSelectedForm(res.data?.objectGroupInfo[0].children[0]);
     } else {

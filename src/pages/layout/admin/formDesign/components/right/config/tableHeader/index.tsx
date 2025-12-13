@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -16,6 +17,7 @@ import AddEventModal from "../components/addEventModal";
 
 const TableHeader = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -34,9 +36,9 @@ const TableHeader = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
+                defaultValue={component.componentLabel}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentLabel: e.target.value,
                   })
@@ -55,9 +57,9 @@ const TableHeader = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -77,9 +79,9 @@ const TableHeader = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -91,10 +93,10 @@ const TableHeader = (props: any) => {
             </Form.Item>
             <Form.Item label="star总数">
               <InputNumber
-                value={component.componentSetting?.count}
+                defaultValue={component.componentSetting?.count}
                 style={{ width: "100%" }}
                 onChange={(num) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -106,13 +108,13 @@ const TableHeader = (props: any) => {
             </Form.Item>
             <Form.Item label="允许半选">
               <Radio.Group
-                value={component.componentSetting?.allowHalf}
+                defaultValue={component.componentSetting?.allowHalf}
                 options={[
                   { label: "是", value: true },
                   { label: "否", value: false },
                 ]}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -124,13 +126,13 @@ const TableHeader = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowComponent: checked,
                     },
                   })
                 }
@@ -139,9 +141,9 @@ const TableHeader = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -150,9 +152,9 @@ const TableHeader = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -226,7 +228,6 @@ const TableHeader = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
           setAddEventVisible(false);
         }}

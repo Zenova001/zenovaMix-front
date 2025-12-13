@@ -1,7 +1,6 @@
 // import { getWorkFlowData, setWorkFlowData } from "@/api/index";
-import { message } from "antd";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { v4 as uuidv4 } from "uuid";
 import ErrorDialog from "./components/Dialog/ErrorDialog";
 import ApproverDrawer from "./components/Drawer/ApproverDrawer";
 import ConditionDrawer from "./components/Drawer/ConditionDrawer";
@@ -10,48 +9,80 @@ import PromoterDrawer from "./components/Drawer/PromoterDrawer";
 import RobotDrawer from "./components/Drawer/RobotDrawer";
 import NodeWrap from "./components/NodeWrap";
 import "./index.less";
-
-const ProcessDesign = (props: any) => {
-  let { setTableId, setIsTried } = props;
+const ProcessDesign = ({ nodeConfig, setNodeConfig }: any) => {
   let [errInfos, setErrInfos] = useState<any>([]);
   let [visible, setVisible] = useState<any>(false);
   let [curSize, setCurSize] = useState<any>(100);
   let [processConfig, setProcessConfig] = useState<any>({});
-  let [nodeConfig, setNodeConfig] = useState<any>({ nodeUserList: [] });
   let [workFlowDef, setWorkFlowDef] = useState<any>({});
-  let [flowPermission, setFlowPermission] = useState<any>([]);
   let [directorMaxLevel, setDirectorMaxLevel] = useState<any>(0);
-
-  const [search] = useSearchParams();
+  const [tableId, setTableId] = useState<any>("");
+  const [isTried, setIsTried] = useState<any>(false);
+  const [promoterDrawer, setPromoter] = useState<any>(false);
+  const [flowPermission, setFlowPermission] = useState<any>([]);
+  const [approverConfig, setApproverConfig] = useState<any>([]);
+  const [copyerConfig, setCopyerConfig] = useState<any>([]);
+  const [conditionsConfig, setConditionsConfig] = useState<any>([]);
+  const [approverDrawer, setApprover] = useState<any>(false);
+  const [copyerDrawer, setCopyer] = useState<any>(false);
+  const [robotDrawer, setRobot] = useState<any>(false);
+  const [conditionDrawer, setCondition] = useState<any>(false);
+  const [flowPermission1, setFlowPermission1] = useState<any>([]);
+  const [robotConfig, setRobotConfig] = useState<any>([]);
+  const [conditionsConfig1, setConditionsConfig1] = useState<any>({
+    conditionNodes: [],
+  });
+  const store = {
+    promoterDrawer,
+    flowPermission1,
+    approverDrawer,
+    copyerDrawer,
+    robotDrawer,
+    setRobot,
+    conditionDrawer,
+    conditionsConfig1,
+    conditionsConfig,
+    setCondition,
+    copyerConfig,
+    setCopyerConfig,
+    setCopyer,
+    approverConfig,
+    setConditionsConfig1,
+    setFlowPermission1,
+    setConditionsConfig,
+    setPromoter,
+    setApprover,
+    flowPermission,
+    setFlowPermission,
+    setApproverConfig,
+    robotConfig,
+    setRobotConfig,
+  };
   useEffect(() => {
     initData();
   }, []);
   const initData = () => {
     setNodeConfig({
-      nodeName: "发起人",
-      type: 0,
-      priorityLevel: "",
-      settype: "",
-      selectMode: "",
-      selectRange: "",
-      directorLevel: "",
-      examineMode: "",
-      noHanderAction: "",
-      examineEndDirectorLevel: "",
-      ccSelfSelectFlag: "",
-      conditionList: [],
-      nodeUserList: [],
-      childNode: {},
-      conditionNodes: [],
+      nodeId: `start-${uuidv4()}`,
+      nodeName: "开始节点",
+      nodeType: "start",
+      nodeDetail: "流程启动",
+      basicConfig: {},
+      eventScript: {},
+      childNode: {
+        nodeId: `end-${uuidv4()}`,
+        nodeName: "结束节点",
+        nodeType: "end",
+        basicConfig: {},
+        conditionScript: {},
+      },
     });
     setFlowPermission([]);
     setDirectorMaxLevel(4);
     setWorkFlowDef({ name: "流程模板" });
     setTableId("");
   };
-  const toReturn = () => {
-    //window.location.href = ""
-  };
+
   const reErr = ({ childNode }: any, data: any = []) => {
     if (childNode) {
       let { type, error, nodeName, conditionNodes } = childNode;
@@ -78,21 +109,6 @@ const ProcessDesign = (props: any) => {
       return data;
     }
   };
-  const saveSet = async () => {
-    setIsTried(true);
-    let data: any[] = [];
-    reErr(nodeConfig, data);
-    if (data.length !== 0) {
-      setErrInfos(data);
-      setVisible(true);
-      return;
-    }
-    setProcessConfig({ ...processConfig, flowPermission });
-    // eslint-disable-next-line no-console
-
-    // let res = await setWorkFlowData(processConfig);
-    message.success("设置成功");
-  };
   const zoomSize = (type: number) => {
     if (type === 1) {
       if (curSize === 50) {
@@ -108,20 +124,7 @@ const ProcessDesign = (props: any) => {
   };
   return (
     <>
-      {/* <div className="fd-nav">
-        <div className="fd-nav-left">
-          <div className="fd-nav-back" onClick={toReturn}>
-            <i className="anticon anticon-left"></i>
-          </div>
-          <div className="fd-nav-title">{workFlowDef.name}</div>
-        </div>
-        <div className="fd-nav-right">
-          <Button className="button-publish" onClick={saveSet}>
-            发 布
-          </Button>
-        </div>
-      </div> */}
-      <div className="fd-nav-content">
+      <div className="fd-nav-content process-box" id="process-content-box">
         <section className="dingflow-design">
           <div className="zoom">
             <div
@@ -141,28 +144,24 @@ const ProcessDesign = (props: any) => {
             <NodeWrap
               nodeConfig={nodeConfig}
               flowPermission={flowPermission}
-              store={props}
+              store={store}
               changeEvent={setNodeConfig}
               updateEvent={setFlowPermission}
             />
-            <div className="end-node">
-              <div className="end-node-circle"></div>
-              <div className="end-node-text">流程结束</div>
-            </div>
           </div>
         </section>
       </div>
       <ErrorDialog
         visible={visible}
         list={errInfos}
-        store={props}
+        store={store}
         setVisible={setVisible}
       />
-      <ApproverDrawer directorMaxLevel={directorMaxLevel} store={props} />
-      <PromoterDrawer store={props} />
-      <CopyerDrawer store={props} />
-      <ConditionDrawer store={props} />
-      <RobotDrawer store={props} />
+      <ApproverDrawer directorMaxLevel={directorMaxLevel} store={store} />
+      <PromoterDrawer store={store} />
+      <CopyerDrawer store={store} />
+      <ConditionDrawer store={store} />
+      <RobotDrawer store={store} />
     </>
   );
 };

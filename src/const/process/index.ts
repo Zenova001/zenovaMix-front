@@ -1,11 +1,10 @@
-export let bgColors = [
-  "87, 106, 149",
-  "255, 148, 62",
-  "50, 150, 250",
-  "",
-  "",
-  "0, 47, 167",
-];
+export const bgColors: any = {
+  start: "50,205,50",
+  approver: "87, 106, 149",
+  copyer: "255, 148, 62",
+  robot: "50, 150, 250",
+  end: "255, 0, 0",
+};
 
 export let placeholderList = ["发起人", "审核人", "抄送人"];
 

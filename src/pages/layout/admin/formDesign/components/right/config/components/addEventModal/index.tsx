@@ -323,13 +323,7 @@ const ComponetEvent = (props: any) => {
             />
           </ProForm.Group>
         )}
-        <ProForm.Group>
-          <ProFormTextArea
-            colProps={{ md: 24, xl: 24 }}
-            name="message"
-            label="提示文本"
-          />
-        </ProForm.Group>
+
         <ProForm.Group>
           <ProFormSwitch
             colProps={{ md: 12, xl: 12 }}

@@ -1,59 +1,20 @@
+import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
 import MyIcon from "@/components/MyIcon";
 import ProcessDesign from "@/components/ProcessDesign";
 import {
   PageContainer,
+  ProFormSelect,
   ProFormText,
   ProTable,
   StepsForm,
 } from "@ant-design/pro-components";
-import { Button, Drawer, Space } from "antd";
-import { useRef, useState } from "react";
+import { Button, Drawer, Form, Space } from "antd";
+import { useState } from "react";
 import "./index.less";
 const ProcessTemplate = () => {
-  const eventDesignRef = useRef<any>(null);
-  const [tableId, setTableId] = useState<any>("");
-  const [isTried, setIsTried] = useState<any>(false);
+  const [nodeConfig, setNodeConfig] = useState<any>({ nodeUserList: [] });
+  const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<any>(0);
-  const [promoterDrawer, setPromoter] = useState<any>(false);
-  const [flowPermission, setFlowPermission] = useState<any>([]);
-  const [approverConfig, setApproverConfig] = useState<any>([]);
-  const [copyerConfig, setCopyerConfig] = useState<any>([]);
-  const [conditionsConfig, setConditionsConfig] = useState<any>([]);
-  const [approverDrawer, setApprover] = useState<any>(false);
-  const [copyerDrawer, setCopyer] = useState<any>(false);
-  const [robotDrawer, setRobot] = useState<any>(false);
-  const [conditionDrawer, setCondition] = useState<any>(false);
-  const [flowPermission1, setFlowPermission1] = useState<any>([]);
-  const [robotConfig, setRobotConfig] = useState<any>([]);
-  const [conditionsConfig1, setConditionsConfig1] = useState<any>({
-    conditionNodes: [],
-  });
-  const store = {
-    promoterDrawer,
-    flowPermission1,
-    approverDrawer,
-    copyerDrawer,
-    robotDrawer,
-    setRobot,
-    conditionDrawer,
-    conditionsConfig1,
-    conditionsConfig,
-    setCondition,
-    copyerConfig,
-    setCopyerConfig,
-    setCopyer,
-    approverConfig,
-    setConditionsConfig1,
-    setFlowPermission1,
-    setConditionsConfig,
-    setPromoter,
-    setApprover,
-    flowPermission,
-    setFlowPermission,
-    setApproverConfig,
-    robotConfig,
-    setRobotConfig,
-  };
   const columns = [
     {
       title: "模板名称",
@@ -78,7 +39,6 @@ const ProcessTemplate = () => {
       ),
     },
   ];
-  const [open, setOpen] = useState(false);
 
   return (
     <>
@@ -122,8 +82,8 @@ const ProcessTemplate = () => {
             }}
             current={current}
             onCurrentChange={setCurrent}
-            onFinish={(values) => {
-              console.log(eventDesignRef.current?.getNodes());
+            onFinish={() => {
+              console.log(nodeConfig);
               return Promise.resolve(true);
             }}
           >
@@ -137,13 +97,28 @@ const ProcessTemplate = () => {
               }}
             >
               <ProFormText
-                name="name"
+                name="processTemplateName"
                 label="模板名称"
                 width="md"
                 tooltip="最长为 24 位，用于标定的唯一 id"
                 placeholder="请输入名称"
                 rules={[{ required: true }]}
               />
+              <ProFormSelect
+                name="associatedCoInfo"
+                label="自定义对象信息"
+                width="md"
+                tooltip="最长为 24 位，用于标定的唯一 id"
+                placeholder="请输入名称"
+                options={[
+                  { label: "自定义对象1", value: "customObject1" },
+                  { label: "自定义对象2", value: "customObject2" },
+                ]}
+                rules={[{ required: true }]}
+              />
+              <Form.Item label="发起人身份">
+                <AddressBook placeholder="请选择发起人身份" />
+              </Form.Item>
             </StepsForm.StepForm>
             <StepsForm.StepForm<{
               checkbox: string;
@@ -156,9 +131,8 @@ const ProcessTemplate = () => {
             >
               <div className="w-[80vw] h-[68vh]">
                 <ProcessDesign
-                  setTableId={setTableId}
-                  setIsTried={setIsTried}
-                  {...store}
+                  nodeConfig={nodeConfig}
+                  setNodeConfig={setNodeConfig}
                 />
               </div>
             </StepsForm.StepForm>

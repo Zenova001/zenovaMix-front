@@ -9,6 +9,7 @@ import {
 import { Input } from "antd";
 import { cloneDeep } from "lodash";
 import { useEffect, useId, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
 import AddNode from "../AddNodes";
 import "./index.less";
 const NodeWrap = (props: any) => {
@@ -88,10 +89,10 @@ const NodeWrap = (props: any) => {
   }, [conditionsConfig1]);
 
   const resetConditionNodesErr = () => {
-    for (var i = 0; i < config.conditionNodes.length; i++) {
-      config.conditionNodes[i].error =
+    for (var i = 0; i < config.branchNodes.length; i++) {
+      config.branchNodes[i].error =
         conditionStr(config, i) == "请设置条件" &&
-        i != config.conditionNodes.length - 1;
+        i != config.branchNodes.length - 1;
     }
   };
 
@@ -106,9 +107,9 @@ const NodeWrap = (props: any) => {
   };
   const InputEvent = (e: any, index?: any) => {
     if (index || index === 0) {
-      let { conditionNodes } = config;
-      conditionNodes[index].nodeName = e.target?.value;
-      setConfig({ ...config, conditionNodes });
+      let { branchNodes } = config;
+      branchNodes[index].nodeName = e.target?.value;
+      setConfig({ ...config, branchNodes });
     } else {
       setConfig({ ...config, nodeName: e.target?.value });
     }
@@ -118,10 +119,9 @@ const NodeWrap = (props: any) => {
       let data: any = [...isInputList];
       data[index] = false;
       setIsInputList(data);
-      let conditionNodes = [...config?.conditionNodes];
-      conditionNodes[index].nodeName =
-        conditionNodes[index]?.nodeName || "条件";
-      changeEvent({ ...config, conditionNodes });
+      let branchNodes = [...config?.branchNodes];
+      branchNodes[index].nodeName = branchNodes[index]?.nodeName || "条件";
+      changeEvent({ ...config, branchNodes });
     } else {
       setIsInput(false);
       changeEvent({ ...config, nodeName: config?.nodeName || defaultText });
@@ -132,35 +132,35 @@ const NodeWrap = (props: any) => {
   };
   const addTerm = (e: any) => {
     e.preventDefault();
-    const len = config.conditionNodes.length + 1;
-    config.conditionNodes.push({
+    const len = config.branchNodes.length + 1;
+    config.branchNodes.push({
+      nodeId: `branch-${uuidv4()}`,
       nodeName: "条件" + len,
-      type: 3,
+      nodeType: "branch",
       priorityLevel: len,
-      conditionList: [],
-      nodeUserList: [],
+      conditionScript: {},
       childNode: null,
     });
     resetConditionNodesErr();
     changeEvent(config);
   };
   const delTerm = (index: any) => {
-    config.conditionNodes.splice(index, 1);
-    config.conditionNodes.map((item: any, index: any) => {
+    config.branchNodes.splice(index, 1);
+    config.branchNodes.map((item: any, index: any) => {
       item.priorityLevel = index + 1;
       item.nodeName = `条件${index + 1}`;
     });
     resetConditionNodesErr();
     changeEvent({ ...config });
-    if (config.conditionNodes.length == 1) {
+    if (config.branchNodes.length == 1) {
       if (config.childNode) {
-        if (config.conditionNodes[0].childNode) {
-          reData(config.conditionNodes[0].childNode, config.childNode);
+        if (config.branchNodes[0].childNode) {
+          reData(config.branchNodes[0].childNode, config.childNode);
         } else {
-          config.conditionNodes[0].childNode = config.childNode;
+          config.branchNodes[0].childNode = config.childNode;
         }
       }
-      changeEvent(config.conditionNodes[0].childNode);
+      changeEvent(config.branchNodes[0].childNode);
     }
   };
   const reData = (data: any, addData: any) => {
@@ -215,12 +215,12 @@ const NodeWrap = (props: any) => {
   };
   const arrTransfer = (index: any, type = 1) => {
     //向左-1,向右1
-    config.conditionNodes[index] = config.conditionNodes.splice(
+    config.branchNodes[index] = config.branchNodes.splice(
       index + type,
       1,
-      config.conditionNodes[index]
+      config.branchNodes[index]
     )[0];
-    config.conditionNodes.map((item: any, index: any) => {
+    config.branchNodes.map((item: any, index: any) => {
       item.priorityLevel = index + 1;
     });
     resetConditionNodesErr();
@@ -228,40 +228,46 @@ const NodeWrap = (props: any) => {
   };
   const changeConfig = (childNode: any, i: any) => {
     if (typeof i === "number") {
-      let { conditionNodes } = config;
-      conditionNodes[i].childNode = childNode;
-      changeEvent({ ...config, conditionNodes });
+      let { branchNodes } = config;
+      branchNodes[i].childNode = childNode;
+      changeEvent({ ...config, branchNodes });
     } else {
       changeEvent({ ...config, childNode });
     }
   };
   const updateChildNode = (childNode: any, i: any) => {
-    let { conditionNodes } = config;
-    conditionNodes[i].childNode = childNode;
-    changeEvent({ ...config, conditionNodes });
+    let { branchNodes } = config;
+    branchNodes[i].childNode = childNode;
+    changeEvent({ ...config, branchNodes });
   };
 
   return (
     <>
-      {(config.type < 4 || config.type == 5) && (
+      {config.nodeType !== "gateway" && config.nodeType !== "end" && (
         <div className="node-wrap">
           <div
-            className={`node-wrap-box ${config.type == 0 ? "start-node" : ""} ${
-              isTried && config.error ? "active error" : ""
-            }`}
+            className={`node-wrap-box ${
+              config.nodeType == "start" ? "start-node" : ""
+            } ${isTried && config.error ? "active error" : ""}`}
           >
             <div
               className="title w-full"
-              style={{ background: `rgb(${bgColors[config.type]})` }}
+              style={{ background: `rgb(${bgColors[config.nodeType]})` }}
             >
-              {config.type == 0 ? (
-                <span>{config?.nodeName}</span>
+              {config.nodeType == "start" ? (
+                <span>
+                  <span className="mr-1">
+                    <MyIcon iconName="nova-kaishi" size={14} />
+                  </span>
+
+                  {config?.nodeName}
+                </span>
               ) : (
                 <>
                   <span className="iconfont">
-                    {config.type == 1 ? (
+                    {config.nodeType == "approver" ? (
                       ""
-                    ) : config.type == 2 ? (
+                    ) : config.nodeType == "copyer" ? (
                       ""
                     ) : (
                       <div className="flex items-center justify-center">
@@ -313,14 +319,82 @@ const NodeWrap = (props: any) => {
           <AddNode childNodeP={config.childNode} changeEvent={changeConfig} />
         </div>
       )}
-      {config.type == 4 ? (
+      {config.nodeType === "end" && (
+        <div className="node-wrap">
+          <div
+            className={`node-wrap-box ${
+              config.nodeType == "end" ? "end-node" : ""
+            } ${isTried && config.error ? "active error" : ""}`}
+          >
+            <div
+              className="title w-full"
+              style={{ background: `rgb(${bgColors[config.nodeType]})` }}
+            >
+              {config.nodeType == "end" ? (
+                <span>
+                  <span className="mr-1">
+                    <MyIcon iconName="nova-tuichu1" size={14} />
+                  </span>
+                  {config?.nodeName}
+                </span>
+              ) : (
+                <>
+                  <span className="iconfont">
+                    {config.nodeType == "approver" ? (
+                      ""
+                    ) : config.nodeType == "copyer" ? (
+                      ""
+                    ) : (
+                      <div className="flex items-center justify-center">
+                        <MyIcon iconName="nova-zidongjiedian" size={18} />
+                      </div>
+                    )}
+                  </span>
+                  {isInput ? (
+                    <Input
+                      className="editable-title-input"
+                      onBlur={() => blurEvent(undefined)}
+                      onChange={(e) => InputEvent(e)}
+                      onFocus={(e) => e.currentTarget.select()}
+                      value={config.nodeName}
+                      placeholder={defaultText}
+                    />
+                  ) : (
+                    <span className="editable-title" onClick={clickEvent}>
+                      {config?.nodeName}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+            <div className="content" onClick={setPerson}>
+              <div className="text">
+                {!showText ? (
+                  <span className="placeholder">请选择{defaultText}</span>
+                ) : (
+                  showText
+                )}
+              </div>
+              <i className="anticon anticon-right arrow"></i>
+            </div>
+            {isTried && config.error ? (
+              <div className="error_tip">
+                <i className="anticon anticon-exclamation-circle"></i>
+              </div>
+            ) : (
+              ""
+            )}
+          </div>
+        </div>
+      )}
+      {config.nodeType === "gateway" ? (
         <div className="branch-wrap">
           <div className="branch-box-wrap">
             <div className="branch-box">
               <button className="add-branch" onClick={addTerm}>
                 添加条件
               </button>
-              {config.conditionNodes.map((item: any, index: any) => {
+              {config.branchNodes.map((item: any, index: any) => {
                 return (
                   <div className="col-box" key={index}>
                     <div className="condition-node">
@@ -370,7 +444,7 @@ const NodeWrap = (props: any) => {
                               <MyIcon iconName="nova-guanbi" />
                             </div>
                           </div>
-                          {index != config.conditionNodes.length - 1 ? (
+                          {index != config.branchNodes.length - 1 ? (
                             <div
                               className="sort-right"
                               onClick={() => arrTransfer(index)}
@@ -417,7 +491,7 @@ const NodeWrap = (props: any) => {
                     ) : (
                       ""
                     )}
-                    {index == config.conditionNodes.length - 1 ? (
+                    {index == config.branchNodes.length - 1 ? (
                       <>
                         <div className="top-right-cover-line"></div>
                         <div className="bottom-right-cover-line"></div>
@@ -435,15 +509,13 @@ const NodeWrap = (props: any) => {
       ) : (
         ""
       )}
-      {config.childNode ? (
+      {config.childNode && config.nodeType !== "end" ? (
         <NodeWrap
           nodeConfig={config.childNode}
           changeEvent={changeConfig}
           store={store}
         />
-      ) : (
-        ""
-      )}
+      ) : null}
     </>
   );
 };

@@ -1,6 +1,7 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
 import disabledDateMap from "@/utils/map/dateFun";
 import { ProFormDateTimePicker } from "@ant-design/pro-components";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -15,6 +16,7 @@ import { useState } from "react";
 import AddEventModal from "../components/addEventModal";
 const DateConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -33,9 +35,9 @@ const DateConfig = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
+                defaultValue={component.componentLabel}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentLabel: e.target.value,
                   })
@@ -54,9 +56,9 @@ const DateConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -76,9 +78,9 @@ const DateConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -90,9 +92,9 @@ const DateConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="默认值">
               <Input
-                value={component.componentSetting?.defaultValue}
+                defaultValue={component.componentSetting?.defaultValue}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -106,7 +108,7 @@ const DateConfig = (props: any) => {
               <Switch
                 checked={component.componentSetting?.multiple}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -119,7 +121,7 @@ const DateConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="选择类型">
               <Select
-                value={component.componentSetting?.picker}
+                defaultValue={component.componentSetting?.picker}
                 options={[
                   ...(component.componentSetting?.multiple
                     ? []
@@ -131,7 +133,7 @@ const DateConfig = (props: any) => {
                   { label: "月", value: "month" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -143,10 +145,10 @@ const DateConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="展现形式">
               <Input
-                value={component.componentSetting?.format}
+                defaultValue={component.componentSetting?.format}
                 placeholder="例如：YYYY-MM-DD"
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -158,7 +160,7 @@ const DateConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="选择范围">
               <Select
-                value={component.componentSetting?.disabledDate}
+                defaultValue={component.componentSetting?.disabledDate}
                 options={[
                   { label: "任意时间", value: "none" },
                   {
@@ -171,7 +173,7 @@ const DateConfig = (props: any) => {
                   },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -189,7 +191,7 @@ const DateConfig = (props: any) => {
                 disabledDate:
                   disabledDateMap[component.componentSetting?.disabledDate],
                 onChange: (value: any) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -207,7 +209,7 @@ const DateConfig = (props: any) => {
                 disabledDate:
                   disabledDateMap[component.componentSetting?.disabledDate],
                 onChange: (value: any) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -219,14 +221,14 @@ const DateConfig = (props: any) => {
             />
             <Form.Item label="尺寸">
               <Select
-                value={component.componentSetting?.size}
+                defaultValue={component.componentSetting?.size}
                 options={[
                   { label: "小", value: "small" },
                   { label: "默认", value: "default" },
                   { label: "大", value: "large" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -238,9 +240,9 @@ const DateConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="提示语">
               <Input
-                value={component.componentSetting?.placeholder}
+                defaultValue={component.componentSetting?.placeholder}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -252,13 +254,13 @@ const DateConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏标签">
               <Switch
-                value={component.componentSetting?.isShowLabel}
+                defaultValue={!component.componentSetting?.isShowLabel}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowLabel: !checked,
                     },
                   })
                 }
@@ -266,13 +268,13 @@ const DateConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={!component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowComponent: checked,
                     },
                   })
                 }
@@ -281,9 +283,9 @@ const DateConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -292,9 +294,9 @@ const DateConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -368,7 +370,6 @@ const DateConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
           setAddEventVisible(false);
         }}

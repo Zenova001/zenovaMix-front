@@ -4,11 +4,12 @@ import { Button, Col, Row, Segmented } from "antd";
 interface TopProps {
   formDesign: string;
   onChangeFormDesign: (val: string) => void | undefined;
-  publicData: any[];
+  publicData?: any[];
 }
 
 const Top = (props: TopProps) => {
   const { formDesign, onChangeFormDesign, publicData } = props;
+
   const navigator = useNavigate();
   return (
     <div>

@@ -1,14 +1,9 @@
-import {
-  HomeOutlined,
-  LogoutOutlined,
-  SettingOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
+import { HomeOutlined, LogoutOutlined } from "@ant-design/icons";
 import { history, useModel } from "@umijs/max";
 import type { MenuProps } from "antd";
 import { Modal, Spin } from "antd";
 import { createStyles } from "antd-style";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import HeaderDropdown from "../HeaderDropdown";
 
 export type GlobalHeaderRightProps = {
@@ -18,7 +13,12 @@ export type GlobalHeaderRightProps = {
 
 export const AvatarName = () => {
   const { initialState } = useModel("@@initialState");
-  const { currentUser } = initialState || {};
+  const [currentUser, setCurrentUser] = useState(
+    initialState?.currentUser || {}
+  );
+  useEffect(() => {
+    setCurrentUser(initialState?.currentUser || {});
+  }, [initialState?.currentUser]);
   return <span className="anticon">{currentUser?.userName}</span>;
 };
 
@@ -114,16 +114,6 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
     ...(menu
       ? [
           {
-            key: "center",
-            icon: <UserOutlined />,
-            label: "个人中心",
-          },
-          {
-            key: "settings",
-            icon: <SettingOutlined />,
-            label: "个人设置",
-          },
-          {
             key: "home",
             icon: <HomeOutlined />,
             label: "返回前台",
@@ -136,6 +126,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
     {
       key: "logout",
       icon: <LogoutOutlined />,
+      danger: true,
       label: "退出登录",
     },
   ];

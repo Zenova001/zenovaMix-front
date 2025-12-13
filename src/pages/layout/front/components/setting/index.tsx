@@ -12,7 +12,7 @@ const FrontSetting = () => {
     <MacModal
       title="系统设置"
       tiggerDom={null}
-      width={400}
+      width={"60%"}
       modalProps={{
         open: initialState?.FrontSetting,
         closable: false,
@@ -24,7 +24,7 @@ const FrontSetting = () => {
           setInitialState({ ...initialState, FrontSetting: false }),
       }}
     >
-      <div className="p-2">
+      <div className="p-4">
         <ProForm submitter={false}>
           <ProForm.Group>
             <ProFormRadio.Group

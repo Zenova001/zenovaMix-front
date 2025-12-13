@@ -26,6 +26,7 @@ import {
   Tabs,
 } from "antd";
 import { createContext, memo, useId, useMemo, useState } from "react"; // 新增 memo
+import { v4 as uuidv4 } from "uuid";
 import "./index.less";
 
 const { Meta } = Card;
@@ -439,7 +440,12 @@ const Left = (props: any) => {
       content: "通过下方按钮确认使用",
     });
     if (confirmed) {
-      onSelectTemplate(ModuleMap[template.value]);
+      onSelectTemplate(
+        ModuleMap[template.value].map((item) => ({
+          ...item,
+          componentId: uuidv4(),
+        }))
+      );
     }
   };
 

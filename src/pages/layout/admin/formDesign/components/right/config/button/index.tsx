@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -14,6 +15,7 @@ import AddEventModal from "../components/addEventModal";
 
 const ButtonConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -35,9 +37,9 @@ const ButtonConfig = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
+                defaultValue={component.componentLabel}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentLabel: e.target.value,
                   })
@@ -56,9 +58,9 @@ const ButtonConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -78,9 +80,9 @@ const ButtonConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -92,9 +94,9 @@ const ButtonConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="按钮文本">
               <Input
-                value={component.componentSetting?.label}
+                defaultValue={component.componentSetting?.label}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -106,14 +108,14 @@ const ButtonConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="尺寸">
               <Select
-                value={component.componentSetting?.size}
+                defaultValue={component.componentSetting?.size}
                 options={[
                   { label: "小", value: "small" },
                   { label: "默认", value: "middle" },
                   { label: "大", value: "large" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -125,14 +127,14 @@ const ButtonConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="形状">
               <Select
-                value={component.componentSetting?.shape}
+                defaultValue={component.componentSetting?.shape}
                 options={[
                   { label: "默认", value: "default" },
                   { label: "圆角矩形", value: "round" },
                   { label: "圆形", value: "circle" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -144,7 +146,7 @@ const ButtonConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="按钮类型">
               <Select
-                value={component.componentSetting?.type}
+                defaultValue={component.componentSetting?.type}
                 options={[
                   { label: "默认", value: "default" },
                   { label: "普通", value: "primary" },
@@ -153,7 +155,7 @@ const ButtonConfig = (props: any) => {
                   { label: "文本", value: "text" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -165,9 +167,9 @@ const ButtonConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -180,9 +182,9 @@ const ButtonConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -191,9 +193,9 @@ const ButtonConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -268,7 +270,7 @@ const ButtonConfig = (props: any) => {
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
           setEvents([...events, data]);
-          onChangeComponent({
+          updateComponent({
             ...component,
             componentEvents: [...events, data],
           });

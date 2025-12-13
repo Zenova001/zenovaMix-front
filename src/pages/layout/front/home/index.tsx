@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import AI from "../components/AI";
 import Footer from "../components/footer";
 import Header from "../components/header";
+import Person from "../components/person";
 import FrontSetting from "../components/setting";
 const Home = () => {
   const { initialState } = useModel("@@initialState");
@@ -73,6 +74,7 @@ const Home = () => {
         </div>
         <Footer />
         <FrontSetting />
+        <Person />
         <AI />
       </ConfigProvider>
     </div>

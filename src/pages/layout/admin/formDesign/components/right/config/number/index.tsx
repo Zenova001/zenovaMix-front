@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -14,6 +15,7 @@ import { useState } from "react";
 import AddEventModal from "../components/addEventModal";
 const NumberConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -32,9 +34,9 @@ const NumberConfig = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
+                defaultValue={component.componentLabel}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentLabel: e.target.value,
                   })
@@ -53,9 +55,9 @@ const NumberConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -75,9 +77,9 @@ const NumberConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -89,9 +91,9 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="默认值">
               <Input
-                value={component.componentSetting?.value}
+                defaultValue={component.componentSetting?.value}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -103,14 +105,14 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="尺寸">
               <Select
-                value={component.componentSetting?.size}
+                defaultValue={component.componentSetting?.size}
                 options={[
                   { label: "小", value: "small" },
                   { label: "默认", value: "default" },
                   { label: "大", value: "large" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -122,10 +124,10 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="最小值">
               <InputNumber
-                value={component.componentSetting?.min}
+                defaultValue={component.componentSetting?.min}
                 style={{ width: "100%" }}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -137,10 +139,10 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="最大值">
               <InputNumber
-                value={component.componentSetting?.max}
+                defaultValue={component.componentSetting?.max}
                 style={{ width: "100%" }}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -152,9 +154,9 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="提示">
               <Input
-                value={component.componentSetting?.tooltip}
+                defaultValue={component.componentSetting?.tooltip}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -166,9 +168,9 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="提示文本">
               <Input
-                value={component.componentSetting?.placeholder}
+                defaultValue={component.componentSetting?.placeholder}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -180,9 +182,9 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏标签">
               <Switch
-                value={component.componentSetting?.isShowLabel}
+                defaultValue={component.componentSetting?.isShowLabel}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -194,13 +196,13 @@ const NumberConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowComponent: checked,
                     },
                   })
                 }
@@ -209,9 +211,9 @@ const NumberConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -220,9 +222,9 @@ const NumberConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -296,7 +298,6 @@ const NumberConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
           setAddEventVisible(false);
         }}

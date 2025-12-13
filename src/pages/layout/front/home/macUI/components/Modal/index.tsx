@@ -25,8 +25,8 @@ const Header = memo((props: any) => {
     tiggerDom,
   } = props;
   return (
-    <div>
-      <Row>
+    <div className="px-2 py-1 shadow-md">
+      <Row className="">
         <Col span={8}>
           {/* 头部左侧 */}
           <div className="flex items-center gap-4 ">

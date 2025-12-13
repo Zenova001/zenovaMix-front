@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -16,6 +17,7 @@ import AddEventModal from "../components/addEventModal";
 
 const BarcodeConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -34,9 +36,9 @@ const BarcodeConfig = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
+                defaultValue={component.componentLabel}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentLabel: e.target.value,
                   })
@@ -55,9 +57,9 @@ const BarcodeConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -77,9 +79,9 @@ const BarcodeConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -91,9 +93,9 @@ const BarcodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="条形码内容" labelCol={{ span: 10 }}>
               <Input
-                value={component.componentSetting?.value}
+                defaultValue={component.componentSetting?.value}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -105,7 +107,7 @@ const BarcodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="条形码类型" labelCol={{ span: 10 }}>
               <Select
-                value={component.componentSetting?.type}
+                defaultValue={component.componentSetting?.type}
                 options={[
                   { label: "CODE128", value: "CODE128" },
                   { label: "EAN", value: "EAN" },
@@ -114,7 +116,7 @@ const BarcodeConfig = (props: any) => {
                   { label: "MSI", value: "MSI" },
                 ]}
                 onChange={(val) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -126,10 +128,10 @@ const BarcodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="条形码宽度" labelCol={{ span: 10 }}>
               <InputNumber
-                value={component.componentSetting?.width}
+                defaultValue={component.componentSetting?.width}
                 style={{ width: "100%" }}
                 onChange={(num) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -141,13 +143,13 @@ const BarcodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="条形码值" labelCol={{ span: 10 }}>
               <Radio.Group
-                value={component.componentSetting?.displayValue}
+                defaultValue={component.componentSetting?.displayValue}
                 options={[
                   { label: "显示", value: true },
                   { label: "隐藏", value: false },
                 ]}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -159,9 +161,9 @@ const BarcodeConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -174,9 +176,9 @@ const BarcodeConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -185,9 +187,9 @@ const BarcodeConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -261,7 +263,6 @@ const BarcodeConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
           setAddEventVisible(false);
         }}

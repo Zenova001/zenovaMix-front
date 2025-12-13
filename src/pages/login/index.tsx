@@ -1,5 +1,6 @@
 import { loginApi } from "@/api/methods/login";
 import { Footer } from "@/components";
+import { decryptPermissionInfo, decryptUserInfo } from "@/utils/decrypt";
 import localStorage from "@/utils/localStorage";
 import {
   DingdingOutlined,
@@ -114,12 +115,17 @@ const Login: React.FC = () => {
   const { styles } = useStyles();
   const intl = useIntl();
   const [otherLoginType, setOtherLoginType] = useState<string>("");
-  const fetchUserInfo = (token: string) => {
-    if (token) {
+  const fetchUserInfo = (data: any) => {
+    if (data) {
       flushSync(() => {
         setInitialState((s) => ({
           ...s,
-          token: token,
+          token: data.sessionId,
+          currentUser: decryptUserInfo(data.sessionId, data.mainUser),
+          userRBACInfo: decryptPermissionInfo(
+            data.sessionId,
+            data.userRBACInfo
+          ),
         }));
       });
     }
@@ -137,7 +143,7 @@ const Login: React.FC = () => {
           id: "pages.login.success",
           defaultMessage: "登录成功！",
         });
-        fetchUserInfo(res.sessionId);
+        fetchUserInfo(res);
         message.success(defaultLoginSuccessMessage);
         const urlParams = new URL(window.location.href).searchParams;
         // window.location.href = urlParams.get("redirect") || "/home/macui";

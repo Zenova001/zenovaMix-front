@@ -1,7 +1,8 @@
-import { FormDesignContext, FormDesignDispatchContext } from "@/utils/context";
 import { useSortable } from "@dnd-kit/sortable";
+import { useModel } from "@umijs/max";
 import { Col, Tooltip } from "antd";
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
 import MyIcon from "../MyIcon";
 import "./index.less";
 const SortableItem = (props: any) => {
@@ -12,9 +13,10 @@ const SortableItem = (props: any) => {
     copy = true,
     addField = true,
   } = props;
+  const { selectedComponent, addComponent, deleteComponent, setSelected } =
+    useModel("form");
   const [hover, setHover] = useState(false);
-  const dispatch: any = useContext(FormDesignDispatchContext);
-  const selectComponent: any = useContext(FormDesignContext);
+
   const {
     activeIndex,
     attributes,
@@ -35,7 +37,7 @@ const SortableItem = (props: any) => {
     transition,
     zIndex: 1,
     border:
-      selectComponent?.componentId === props.id ? "1px solid #165dff" : "",
+      selectedComponent?.componentId === props.id ? "1px solid #165dff" : "",
     opacity: isDragging ? "0.5" : "1",
   };
   useEffect(() => {
@@ -67,8 +69,7 @@ const SortableItem = (props: any) => {
         }`}
         onClick={(e) => {
           e.stopPropagation();
-          // props.onChangeCofigComponent(props.component);
-          dispatch({ type: "change", data: props.component });
+          setSelected(props.component);
         }}
       >
         {props.children}
@@ -80,7 +81,7 @@ const SortableItem = (props: any) => {
             <MyIcon iconName="nova-move" color="white" />
           </div>
         )}
-        {(hover || selectComponent?.componentId === props.id) && (
+        {(hover || selectedComponent?.componentId === props.id) && (
           <div className="p-1 flex gap-1 items-center justify-end absolute bottom-0 right-0">
             {/* 追加到字段 */}
             {addField && (
@@ -103,7 +104,10 @@ const SortableItem = (props: any) => {
                   className="bg-white shadow-md rounded-full p-1 flex items-center justify-center"
                   onClick={(e) => {
                     e.stopPropagation();
-                    props.onCopyComponent(props.component);
+                    addComponent({
+                      ...props.component,
+                      componentId: uuidv4(),
+                    });
                   }}
                 >
                   <MyIcon iconName="nova-fuzhi" />
@@ -116,7 +120,7 @@ const SortableItem = (props: any) => {
                 className="bg-white shadow-md rounded-full p-1 flex items-center justify-center"
                 onClick={(e) => {
                   e.stopPropagation();
-                  props.onDeleteComponent(props.component.componentId);
+                  deleteComponent(props.component.componentId);
                 }}
               >
                 <MyIcon iconName="nova-shanchu" color="red" />

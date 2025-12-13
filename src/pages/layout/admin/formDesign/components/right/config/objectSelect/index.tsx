@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -13,7 +14,7 @@ import { useEffect, useState } from "react";
 import AddEventModal from "../components/addEventModal";
 const ObjectSelectConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
-
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(component?.componentEvents || []);
   // 判断事件类型
   const eventTypeMap: any = {
@@ -33,9 +34,9 @@ const ObjectSelectConfig = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
+                defaultValue={component.componentLabel}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentLabel: e.target.value,
                   })
@@ -54,9 +55,9 @@ const ObjectSelectConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -76,9 +77,9 @@ const ObjectSelectConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -90,14 +91,14 @@ const ObjectSelectConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="尺寸">
               <Select
-                value={component.componentSetting?.size}
+                defaultValue={component.componentSetting?.size}
                 options={[
                   { label: "小", value: "small" },
                   { label: "默认", value: "default" },
                   { label: "大", value: "large" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -109,9 +110,9 @@ const ObjectSelectConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="提示">
               <Input
-                value={component.componentSetting?.tooltip}
+                defaultValue={component.componentSetting?.tooltip}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -121,14 +122,12 @@ const ObjectSelectConfig = (props: any) => {
                 }
               />
             </Form.Item>
-            <Form.Item label="数据来源">
-              
-            </Form.Item>
+            <Form.Item label="数据来源"></Form.Item>
             <Form.Item label="隐藏标签">
               <Switch
-                value={component.componentSetting?.isShowLabel}
+                defaultValue={component.componentSetting?.isShowLabel}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -140,13 +139,13 @@ const ObjectSelectConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      isShowLabel: checked,
+                      isShowComponent: checked,
                     },
                   })
                 }
@@ -155,9 +154,9 @@ const ObjectSelectConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -166,9 +165,9 @@ const ObjectSelectConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -243,7 +242,7 @@ const ObjectSelectConfig = (props: any) => {
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
           setEvents([...events, data]);
-          onChangeComponent({
+          updateComponent({
             ...component,
             componentEvents: [...(component?.componentEvents || []), data],
           });

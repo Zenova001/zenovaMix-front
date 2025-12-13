@@ -52,6 +52,7 @@ export async function getInitialState(): Promise<{
   FrontSetting?: boolean;
   FrontSettings?: any;
   AI?: boolean;
+  person?: boolean;
   fetchUserInfo?: () => Promise<any | undefined>;
 }> {
   // 判断是否为移动设备
@@ -63,8 +64,15 @@ export async function getInitialState(): Promise<{
   if (typeof window !== "undefined" && window.innerWidth < 768) {
     isMobile = true;
   }
-  const userInfo = decryptUserInfo();
-  const userRBAC = decryptPermissionInfo();
+
+  const userInfo = decryptUserInfo(
+    localStorage.getValue("token") ?? "",
+    localStorage.getValue("userInfo") ?? ""
+  );
+  const userRBAC = decryptPermissionInfo(
+    localStorage.getValue("token") ?? "",
+    localStorage.getValue("userRBAC") ?? ""
+  );
   function clearCache() {
     const cleanHref = `${window.location.origin}`;
     window.location.href = cleanHref;
@@ -82,8 +90,8 @@ export async function getInitialState(): Promise<{
       }, 3000);
     }
   };
-
-  var vConsole = new window.VConsole();
+  // await testMethodAPI.test();
+  // var vConsole = new window.VConsole();
   setInterval(async () => {
     if (process.env.NODE_ENV !== "production") return;
     await versionCheck();
@@ -97,6 +105,7 @@ export async function getInitialState(): Promise<{
     userRBAC,
     FrontSetting: false,
     AI: false,
+    person: false,
     FrontSettings: {
       bgImg: [],
       lang: "zh-CN",
@@ -114,7 +123,7 @@ export const layout: RunTimeLayoutConfig = ({
   return {
     actionsRender: () => [<SelectLang key="SelectLang" />],
     avatarProps: {
-      src: initialState?.currentUser?.avatarImgUrl || "",
+      src: initialState?.currentUser?.avatarImgUrl,
       title: <AvatarName />,
       render: (_, avatarChildren) => {
         return <AvatarDropdown menu>{avatarChildren}</AvatarDropdown>;

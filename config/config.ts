@@ -6,7 +6,7 @@ import { join } from "node:path";
 import defaultSettings from "./defaultSettings";
 import routes from "./routes";
 const { REACT_APP_ENV = "dev" } = process.env;
-
+const staticDir = "zenova_static";
 /**
  * @name 使用公共路径
  * @description 部署时的路径，如果部署在非根目录下，需要配置这个变量
@@ -85,6 +85,11 @@ export default defineConfig({
       target: "https://cn.bing.com/",
       changeOrigin: true,
       pathRewrite: { "^/by": "" },
+    },
+    "/test": {
+      target: "http://192.168.10.98:8898",
+      changeOrigin: true,
+      pathRewrite: { "^/test": "" },
     },
   },
   /**

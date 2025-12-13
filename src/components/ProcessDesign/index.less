@@ -1,3 +1,5 @@
+.process-box {
+}
 .error-modal-list {
   width: 455px;
 }
@@ -54,19 +56,18 @@ a:hover {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+.process-box h1,
+.process-box h2,
+.process-box h3,
+.process-box h4,
+.process-box h5,
+.process-box h6 {
   margin-top: 0;
   margin-bottom: 0.5em;
   color: rgba(0, 0, 0, 0.85);
   font-weight: 500;
 }
-
-a {
+.process-box a {
   color: #1890ff;
   text-decoration: none;
   background-color: transparent;
@@ -74,42 +75,37 @@ a {
   cursor: pointer;
   transition: color 0.3s;
   -webkit-text-decoration-skip: objects;
+  &:focus {
+    text-decoration: underline;
+    text-decoration-skip: auto;
+  }
+  &:hover {
+    color: #40a9ff;
+    text-decoration: none;
+    outline: 0;
+  }
+  &:active {
+    color: #096dd9;
+    text-decoration: none;
+    outline: 0;
+  }
 }
 
-a:focus {
-  text-decoration: underline;
-  text-decoration-skip: auto;
-}
-
-a:hover {
-  color: #40a9ff;
-}
-
-a:active {
-  color: #096dd9;
-}
-
-a:active,
-a:hover {
-  text-decoration: none;
-  outline: 0;
-}
-
-img {
+.process-box img {
   vertical-align: middle;
   border-style: none;
 }
 
-ul,
-li {
+.process-box ul,
+.process-box li {
   list-style: none;
 }
 
-button,
-input,
-optgroup,
-select,
-textarea {
+.process-box button,
+.process-box input,
+.process-box optgroup,
+.process-box select,
+.process-box textarea {
   margin: 0;
   color: inherit;
   font-size: inherit;
@@ -117,13 +113,13 @@ textarea {
   line-height: inherit;
 }
 
-button,
-input {
+.process-box button,
+.process-box input {
   overflow: visible;
 }
 
-button,
-select {
+.process-box button,
+.process-box select {
   text-transform: none;
 }
 
@@ -457,7 +453,10 @@ select {
   display: block;
   white-space: nowrap;
 }
-
+.end-node.node-wrap-box .content .text {
+  display: block;
+  white-space: nowrap;
+}
 .node-wrap-box:before {
   position: absolute;
   top: -12px;
@@ -833,7 +832,7 @@ select {
   color: rgba(25, 31, 37, 0.4);
   font-size: 14px;
   text-align: left;
-  border-radius: 50%;
+  // border-radius: 50%;
 }
 
 .dingflow-design .end-node .end-node-circle {

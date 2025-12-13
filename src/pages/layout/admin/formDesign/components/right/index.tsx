@@ -1,3 +1,4 @@
+import { useModel } from "@umijs/max";
 import AddressBookConfig from "./config/addressBook";
 import BarcodeConfig from "./config/barcode";
 import ButtonConfig from "./config/button";
@@ -60,13 +61,16 @@ const configComponents: any = {
 };
 const Right = (props: any) => {
   const ConfigComponent = configComponents[props?.type] || null;
+  const { updateComponent, selectedComponent } = useModel("form");
   return (
     <div className="w-full h-full overflow-y-auto overflow-x-hidden">
       {props?.type ? (
         <ConfigComponent
-          component={props?.component}
+          component={selectedComponent}
           allComponents={props?.allComponents}
-          onChangeComponent={props?.onChangeComponent}
+          onChangeComponent={(val: any) => {
+            props?.onChangeComponent(val);
+          }}
         />
       ) : (
         <div className="text-center h-full flex items-center justify-center text-gray-400">

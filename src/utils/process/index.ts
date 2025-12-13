@@ -86,15 +86,15 @@ export let dealStr = (str: any, obj: any) => {
   return arr.join("或");
 };
 export let conditionStr = (nodeConfig: any, index: any) => {
-  var { conditionList, nodeUserList } = nodeConfig.conditionNodes[index];
-  if (conditionList.length === 0) {
-    return index === nodeConfig.conditionNodes.length - 1 &&
-      nodeConfig.conditionNodes[0].conditionList.length !== 0
+  var { branchNodes, nodeUserList } = nodeConfig.branchNodes[index];
+  if (branchNodes?.length === 0) {
+    return index === nodeConfig.branchNodes.length - 1 &&
+      nodeConfig.branchNodes[0].conditionList.length !== 0
       ? "其他条件进入此流程"
       : "请设置条件";
   } else {
     let str = "";
-    for (var i = 0; i < conditionList.length; i++) {
+    for (var i = 0; i < branchNodes?.length; i++) {
       var {
         columnId,
         columnType,
@@ -106,7 +106,7 @@ export let conditionStr = (nodeConfig: any, index: any) => {
         zdy2,
         opt2,
         fixedDownBoxValue,
-      } = conditionList[i];
+      } = branchNodes[i];
       if (columnId === 0) {
         if (nodeUserList.length !== 0) {
           str += "发起人属于：";

@@ -1,7 +1,5 @@
-import localStorage from "@/utils/localStorage";
 import CryptoJS from "crypto-js";
-const decrypt = (encryptedText: any) => {
-  const customKey = localStorage.getValue("token") ?? "";
+const decrypt = (customKey: string, encryptedText: any) => {
   try {
     // 确保自定义密钥长度为 16 字节（128 位）
     let keyHex = CryptoJS.enc.Utf8.parse(
@@ -27,22 +25,20 @@ const decrypt = (encryptedText: any) => {
     }
     return parts[1];
   } catch (error) {
-    return '';
+    return "";
   }
 };
 
 // 解密用户信息
-export const decryptUserInfo = () => {
-  const userInfoEncrypt = localStorage?.getValue("userInfo") ?? {};
-  const userInfoDecrypt = JSON.parse(decrypt(userInfoEncrypt));
+export const decryptUserInfo = (key: string, encryptedText: any) => {
+  const userInfoDecrypt = JSON.parse(decrypt(key, encryptedText));
   return userInfoDecrypt;
 };
 
 // 解密权限信息
-export const decryptPermissionInfo = () => {
-  const userInfoEncrypt = localStorage?.getValue("userRBAC") ?? {};
-  if (userInfoEncrypt) {
-    const userInfoDecrypt = JSON.parse(decrypt(userInfoEncrypt));
+export const decryptPermissionInfo = (key: string, encryptedText: any) => {
+  if (encryptedText) {
+    const userInfoDecrypt = JSON.parse(decrypt(key, encryptedText));
     return userInfoDecrypt;
   }
 };

@@ -1,4 +1,5 @@
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Collapse,
@@ -17,6 +18,7 @@ import AddEventModal from "../components/addEventModal";
 const RadioConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
   const [dataType, setDataType] = useState("config");
+  const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(
     component.componentSetting?.events || []
   );
@@ -35,9 +37,9 @@ const RadioConfig = (props: any) => {
           <Form labelAlign="left" labelCol={{ span: 8 }}>
             <Form.Item label="标签名称">
               <Input
-                value={component.componentLabel}
+                defaultValue={component.componentLabel}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentLabel: e.target.value,
                   })
@@ -56,9 +58,9 @@ const RadioConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.span}
+                defaultValue={component.componentSetting?.span}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -78,9 +80,9 @@ const RadioConfig = (props: any) => {
                 ]}
                 block
                 size="small"
-                value={component.componentSetting?.offset}
+                defaultValue={component.componentSetting?.offset}
                 onChange={(value) => {
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -92,9 +94,9 @@ const RadioConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="默认值">
               <Input
-                value={component.componentSetting?.defaultValue}
+                defaultValue={component.componentSetting?.defaultValue}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -106,14 +108,14 @@ const RadioConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="多选模式">
               <Radio.Group
-                value={component.componentSetting?.mode}
+                defaultValue={component.componentSetting?.mode}
                 style={{ width: "100%" }}
                 options={[
                   { label: "多选", value: "multiple" },
                   { label: "标签", value: "tag" },
                 ]}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -125,10 +127,10 @@ const RadioConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="可选中数">
               <InputNumber
-                value={component.componentSetting?.maxCount}
+                defaultValue={component.componentSetting?.maxCount}
                 style={{ width: "100%" }}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -140,14 +142,14 @@ const RadioConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="尺寸">
               <Select
-                value={component.componentSetting?.size}
+                defaultValue={component.componentSetting?.size}
                 options={[
                   { label: "小", value: "small" },
                   { label: "默认", value: "default" },
                   { label: "大", value: "large" },
                 ]}
                 onChange={(value) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -159,9 +161,9 @@ const RadioConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="提示语">
               <Input
-                value={component.componentSetting?.placeholder}
+                defaultValue={component.componentSetting?.placeholder}
                 onChange={(e) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -173,7 +175,7 @@ const RadioConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="数据类型">
               <Select
-                value={dataType}
+                defaultValue={component.componentSetting?.dataType}
                 options={[
                   { label: "配置数据", value: "config" },
                   { label: "数据集数据", value: "dataset" },
@@ -198,9 +200,9 @@ const RadioConfig = (props: any) => {
                       minWidth: 120,
                       render: (text, record, index) => (
                         <Input
-                          value={text}
+                          defaultValue={text}
                           onChange={(e) =>
-                            onChangeComponent({
+                            updateComponent({
                               ...component,
                               componentSetting: {
                                 ...component.componentSetting,
@@ -225,12 +227,11 @@ const RadioConfig = (props: any) => {
                       dataIndex: "value",
                       minWidth: 120,
                       render: (text, record, index) => {
-                        console.log(record);
                         return (
                           <Input
-                            value={text}
+                            defaultValue={text}
                             onChange={(e) =>
-                              onChangeComponent({
+                              updateComponent({
                                 ...component,
                                 componentSetting: {
                                   ...component.componentSetting,
@@ -263,7 +264,7 @@ const RadioConfig = (props: any) => {
                             size="small"
                             type="link"
                             onClick={() => {
-                              onChangeComponent({
+                              updateComponent({
                                 ...component,
                                 componentSetting: {
                                   ...component.componentSetting,
@@ -286,7 +287,7 @@ const RadioConfig = (props: any) => {
                 <Button
                   type="primary"
                   onClick={() => {
-                    onChangeComponent({
+                    updateComponent({
                       ...component,
                       componentSetting: {
                         ...component.componentSetting,
@@ -330,9 +331,9 @@ const RadioConfig = (props: any) => {
             )}
             <Form.Item label="隐藏标签">
               <Switch
-                value={component.componentSetting?.isShowLabel}
+                defaultValue={component.componentSetting?.isShowLabel}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -344,9 +345,9 @@ const RadioConfig = (props: any) => {
             </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
-                value={component.componentSetting?.isShowComponent}
+                defaultValue={component.componentSetting?.isShowComponent}
                 onChange={(checked) =>
-                  onChangeComponent({
+                  updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
@@ -359,9 +360,9 @@ const RadioConfig = (props: any) => {
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}
-              value={component.viewAuthorityArray}
+              defaultValue={component.viewAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   viewAuthorityArray: val,
                 })
@@ -370,9 +371,9 @@ const RadioConfig = (props: any) => {
             <AddressBook
               label="编辑权限"
               labelCol={{ span: 24 }}
-              value={component.editAuthorityArray}
+              defaultValue={component.editAuthorityArray}
               onConfirm={(val: any) =>
-                onChangeComponent({
+                updateComponent({
                   ...component,
                   editAuthorityArray: val,
                 })
@@ -446,7 +447,6 @@ const RadioConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          console.log(data);
           setEvents([...events, data]);
           setAddEventVisible(false);
         }}

@@ -49,7 +49,30 @@ export const versionAlovaInstance = createAlova({
   baseURL: "/",
   requestAdapter: GlobalFetch(),
   statesHook: ReactHook,
-  beforeRequest() {},
+  beforeRequest(request) {},
+  responded: {
+    onSuccess: async (response: any) => {
+      const data = await response.json();
+      return Promise.resolve(data);
+    },
+    onError: () => {
+      message.error("网络错误");
+    },
+  },
+});
+export const testAlovaInstance = createAlova({
+  baseURL: "/test",
+  requestAdapter: GlobalFetch(),
+  statesHook: ReactHook,
+  beforeRequest(request) {
+    request.config.headers = {
+      ...request.config.headers,
+      "Content-Type": "application/json;charset=UTF-8",
+      Authorization:
+        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInRlbmFudElkIjoxMjM0NTY3OCwiaWF0IjoxNzY1Mzc2MTA1LCJleHAiOjE3NjU5ODA5MDV9.Voixk2WjvKymHrLK2MWnoSidQygDJzOvXVsnzKNMQf8",
+      tenantId: 12345678,
+    };
+  },
   responded: {
     onSuccess: async (response: any) => {
       const data = await response.json();

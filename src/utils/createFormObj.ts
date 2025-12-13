@@ -529,9 +529,8 @@ const createFormObj = (type: string) => {
   }
   if (type === "custom_inputPassword") {
     const obj = {
-      isPreset: false,
-      componentCategory: "field",
       componentId: uuidv4(),
+      componentCategory: "field",
       componentType: "custom_inputPassword",
       componentName: "密码框",
       componentIcon: "nova-mimakuang",
