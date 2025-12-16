@@ -4,8 +4,9 @@ import DynamicComponent from "@/components/DynamicComponent/design";
 import SortableItem from "@/components/SortableItem";
 import { DragOverlay } from "@dnd-kit/core";
 import { SortableContext } from "@dnd-kit/sortable";
+import { useModel } from "@umijs/max";
 import { Form as MobileForm } from "antd-mobile";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import FormEmpty from "../components/formEmpty";
 import "./index.less";
@@ -20,19 +21,17 @@ interface ComponentItem {
   };
   [key: string]: any;
 }
-const MobileIframeContent = (props: {
-  mobileComponents: ComponentItem[];
-  onSort: (val: boolean) => void;
-  onUpdate: (val: ComponentItem[]) => void;
-  onSaveStateSnapshot: (type: string, components: ComponentItem[]) => void;
-}) => {
-  const { mobileComponents, onSort, onUpdate, onSaveStateSnapshot } = props;
-  const [components, setComponents]: any =
-    useState<ComponentItem[]>(mobileComponents); // 接收父页面的组件数据
+const MobileIframeContent = (props: { onSort: (val: boolean) => void }) => {
+  const { onSort } = props;
+  const {
+    addMobileComponent,
+    updateMobileComponent,
+    mobileComponents,
+    deleteMobileComponent,
+  } = useModel("form");
+
   const [sortEvent, setSortEvent]: any = useState(null);
-  useEffect(() => {
-    setComponents(mobileComponents);
-  }, [mobileComponents]);
+
   return (
     <Droppable
       id="form-phone-design"
@@ -40,11 +39,11 @@ const MobileIframeContent = (props: {
       onDragEnd={() => setSortEvent(null)}
     >
       <MobileForm>
-        {components.length ? (
+        {mobileComponents.length ? (
           <SortableContext
-            items={components.map((item: any) => item.componentId)}
+            items={mobileComponents.map((item: any) => item.componentId)}
           >
-            {components.map((item: any) => (
+            {mobileComponents.map((item: any) => (
               <SortableItem
                 key={item.componentId}
                 id={item.componentId}
@@ -54,22 +53,18 @@ const MobileIframeContent = (props: {
                 component={item}
                 getDraggComponent={setSortEvent}
                 // 若需在 iframe 内支持复制/删除，可添加对应的回调（需同步父页面）
-                onCopyComponent={(val: ComponentItem) => {
+                onCopy={(val: ComponentItem) => {
                   const copied = {
                     ...val,
                     componentId: uuidv4(),
                   };
-                  onSaveStateSnapshot("copy", [...components, copied]);
-                  setComponents([...components, copied]);
-                  onUpdate([...components, copied]);
+                  addMobileComponent(copied);
                 }}
-                onDeleteComponent={(id: string) => {
-                  const filtered = components.filter(
+                onDelete={(id: string) => {
+                  const filtered = mobileComponents?.filter(
                     (item: any) => item.componentId !== id
                   );
-                  onSaveStateSnapshot("delete", filtered);
-                  setComponents(filtered);
-                  onUpdate(filtered);
+                  deleteMobileComponent(id);
                 }}
                 toggleDragSort={onSort}
               >

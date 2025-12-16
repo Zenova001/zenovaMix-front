@@ -4,8 +4,8 @@ import type { Settings as LayoutSettings } from "@ant-design/pro-components";
 import { SettingDrawer } from "@ant-design/pro-components";
 import "@ant-design/v5-patch-for-react-19";
 import type { RequestConfig, RunTimeLayoutConfig } from "@umijs/max";
-import { history } from "@umijs/max";
 
+import { history } from "@umijs/max";
 import "animate.css";
 import { ConfigProvider, FloatButton, message } from "antd";
 import { unstableSetRender } from "antd-mobile";
@@ -16,10 +16,9 @@ import { createRoot } from "react-dom/client";
 import jsxDevRuntime from "react/jsx-dev-runtime";
 import jsxRuntime from "react/jsx-runtime";
 import defaultSettings from "../config/defaultSettings";
+import versionApi from "./api/methods/versionApi";
 import Chat from "./components/Chat";
 import MyIcon from "./components/MyIcon";
-
-import versionApi from "./api/methods/versionApi";
 import { errorConfig } from "./requestErrorConfig";
 import { decryptPermissionInfo, decryptUserInfo } from "./utils/decrypt";
 import localStorage from "./utils/localStorage";
@@ -82,7 +81,6 @@ export async function getInitialState(): Promise<{
     const version = res?.version ?? "";
     if (!version) return;
     if (window.APP_VERSION !== version) {
-      console.log("发现新版本", window.APP_VERSION);
       message.warning("发现新版本，3秒后自动刷新页面");
       setTimeout(() => {
         clearCache();

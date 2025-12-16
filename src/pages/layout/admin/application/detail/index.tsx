@@ -1,4 +1,5 @@
 import { applicationApi } from "@/api/methods/application";
+import CustomEmpty from "@/components/Empty";
 import MyIcon from "@/components/MyIcon";
 import { getParentKey } from "@/utils/filter";
 import setTitle from "@/utils/title";
@@ -9,7 +10,15 @@ import {
   EllipsisOutlined,
   FileAddOutlined,
 } from "@ant-design/icons";
-import { PageContainer } from "@ant-design/pro-components";
+import {
+  ModalForm,
+  PageContainer,
+  ProForm,
+  ProFormSelect,
+  ProFormText,
+  ProFormTextArea,
+  ProFormUploadDragger,
+} from "@ant-design/pro-components";
 import { useLocation, useModel } from "@umijs/max";
 import {
   Button,
@@ -21,6 +30,7 @@ import {
   TreeDataNode,
 } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
+import BasicInfo from "./compoents/basicInfo";
 import DataTable from "./compoents/data";
 import Mechanism from "./compoents/mechanism";
 import Permission from "./compoents/permission";
@@ -123,7 +133,7 @@ const ApplicationDetailPage = () => {
     setExpandedKeys(newExpandedKeys);
   }, []);
   useEffect(() => {
-    getAppInfo();
+    // getAppInfo();
   }, [appId]);
   useEffect(() => {
     setTitle(
@@ -155,16 +165,62 @@ const ApplicationDetailPage = () => {
             {appInfo?.appModuleName}
           </h1>
           <div className="col-span-5">
-            <Button
-              type="text"
-              color="blue"
-              onClick={() =>
-                window.open("/sys/formdesign?appModuleId=" + appId, "_blank")
+            <ModalForm<{
+              name: string;
+              company: string;
+            }>
+              title="新建对象"
+              trigger={
+                <Button type="text" color="blue">
+                  <FileAddOutlined />
+                  新增对象
+                </Button>
               }
+              autoFocusFirstInput
+              modalProps={{
+                maskClosable: false,
+                closable: false,
+                destroyOnClose: true,
+                onCancel: () => {},
+              }}
+              submitTimeout={2000}
+              onFinish={async (values) => {}}
             >
-              <FileAddOutlined />
-              新增对象
-            </Button>
+              <ProForm.Group>
+                <ProFormText
+                  width="md"
+                  name="objectName"
+                  label="表单对象名称"
+                  placeholder="请输入表单对象"
+                />
+                <ProFormSelect
+                  options={[
+                    {
+                      label: "BUSINESS",
+                      value: "BUSINESS",
+                    },
+                  ]}
+                  width="md"
+                  name="objectType"
+                  label="对象类型"
+                  placeholder="请选择对象类型"
+                />
+              </ProForm.Group>
+              <ProForm.Group>
+                <ProFormText
+                  width="md"
+                  name="tableName"
+                  label="表名"
+                  placeholder="请输入表名"
+                />
+              </ProForm.Group>
+              <ProFormUploadDragger name="icon" label="请上传表单图标" />
+              <ProFormTextArea
+                name="objectComment"
+                label="表单对象描述"
+                placeholder="请输入表单对象描述"
+              />
+            </ModalForm>
           </div>
         </Header>
         <Layout
@@ -281,39 +337,54 @@ const ApplicationDetailPage = () => {
             style={{ flex: "1 1 auto", minHeight: "auto", overflow: "hidden" }}
           >
             <Content className="h-full">
-              <PageContainer
-                tabList={[
-                  {
-                    tab: "表单数据",
-                    key: "data",
-                    children: <DataTable selectedForm={selectedForm} />,
-                  },
-                  {
-                    tab: "机制",
-                    key: "mechanism",
-                    children: <Mechanism />,
-                  },
-                  {
-                    tab: "业务关系",
-                    key: "relationship",
-                    children: (
-                      <Relationship
-                        currentApp={appInfo}
-                        selectedForm={selectedForm}
-                      />
-                    ),
-                  },
-                  {
-                    tab: "权限",
-                    key: "permission",
-                    children: <Permission />,
-                  },
-                ]}
-                footer={[]}
-                fixedHeader
-                tabProps={{ type: "card" }}
-                key={selectedForm?.id}
-              />
+              {selectedForm ? (
+                <PageContainer
+                  tabList={[
+                    {
+                      tab: "基本信息",
+                      key: "basic-info",
+                      children: <BasicInfo />,
+                    },
+                    {
+                      tab: "机制",
+                      key: "mechanism",
+                      children: <Mechanism />,
+                    },
+                    {
+                      tab: "业务关系",
+                      key: "relationship",
+                      children: (
+                        <Relationship
+                          currentApp={appInfo}
+                          selectedForm={selectedForm}
+                        />
+                      ),
+                    },
+                    {
+                      tab: "权限",
+                      key: "permission",
+                      children: <Permission />,
+                    },
+                    {
+                      tab: "表单数据",
+                      key: "data",
+                      children: <DataTable selectedForm={selectedForm} />,
+                    },
+                  ]}
+                  footer={[]}
+                  fixedHeader
+                  tabProps={{ type: "card" }}
+                  key={selectedForm?.id}
+                />
+              ) : (
+                <div className="h-full flex items-center justify-center">
+                  <CustomEmpty
+                    description={"暂无表单"}
+                    image="contentEmpty"
+                    size={200}
+                  />
+                </div>
+              )}
             </Content>
           </Layout>
         </Layout>

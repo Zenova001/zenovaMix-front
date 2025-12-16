@@ -10,7 +10,6 @@ export class HistoryManager<T> {
   constructor(maxDepth = 50) {
     this.maxStackDepth = maxDepth;
     this.handleStack = [];
-    this.saveState({});
   }
 
   /**

@@ -61,16 +61,13 @@ const configComponents: any = {
 };
 const Right = (props: any) => {
   const ConfigComponent = configComponents[props?.type] || null;
-  const { updateComponent, selectedComponent } = useModel("form");
+  const { selectedComponent } = useModel("form");
   return (
     <div className="w-full h-full overflow-y-auto overflow-x-hidden">
       {props?.type ? (
         <ConfigComponent
           component={selectedComponent}
           allComponents={props?.allComponents}
-          onChangeComponent={(val: any) => {
-            props?.onChangeComponent(val);
-          }}
         />
       ) : (
         <div className="text-center h-full flex items-center justify-center text-gray-400">

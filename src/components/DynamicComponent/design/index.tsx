@@ -446,11 +446,13 @@ const componentMapPC: Record<string, any> = {
 const componentMapMobile: Record<string, any> = {
   custom_switch: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props.componentInfo?.componentLabel
+      }
     >
       <MobileSwitch
-        {...(props?.setting ?? props?.componentSetting)}
+        {...props?.componentInfo?.componentSetting}
         disabled={props.disabled}
         checked={props.value}
         onChange={props.onChange}
@@ -459,34 +461,36 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_button: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props.componentInfo?.componentLabel
+      }
     >
       <MobileButton
-        {...(props?.setting ?? props?.componentSetting)}
+        {...props?.componentInfo?.componentSetting}
         disabled={props.disabled}
       >
-        {props.componentSetting?.label}
+        {props.componentInfo?.componentSetting?.label}
       </MobileButton>
     </MobileForm.Item>
   ),
   custom_image: (props: any) => (
     <MobileImage
-      {...(props?.setting ?? props?.componentSetting)}
+      {...props?.componentInfo?.componentSetting}
       disabled={props.disabled}
       onChange={props.onChange}
     />
   ),
   custom_input: (props: any) => {
-    console.log(props);
-
     return (
       <MobileForm.Item
-        name={props?.componentId}
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props.componentInfo?.componentLabel
+        }
       >
         <MobileInput
-          {...(props?.setting ?? props?.componentSetting)}
+          {...props?.componentInfo?.componentSetting}
           onChange={props.onChange}
           disabled={props.disabled}
         />
@@ -497,8 +501,10 @@ const componentMapMobile: Record<string, any> = {
     const [visible, setVisible] = useState(false);
     return (
       <MobileForm.Item
-        name={props?.componentId}
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props.componentInfo?.componentLabel
+        }
         extra={
           <div className="flex items-center justify-center">
             {!visible ? (
@@ -516,7 +522,7 @@ const componentMapMobile: Record<string, any> = {
         }
       >
         <MobileInput
-          {...(props?.setting ?? props?.componentSetting)}
+          {...props?.componentInfo?.componentSetting}
           value={props.value}
           type={visible ? "text" : "password"}
           onChange={props.onChange}
@@ -527,11 +533,13 @@ const componentMapMobile: Record<string, any> = {
   },
   custom_inputNumber: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props.componentInfo?.componentLabel
+      }
     >
       <MobileInput
-        {...(props?.setting ?? props?.componentSetting)}
+        {...props?.componentInfo?.componentSetting}
         value={props.value}
         type="number"
         onChange={props.onChange}
@@ -541,11 +549,13 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_inputTextarea: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props.componentInfo?.componentLabel
+      }
     >
       <MobileTextArea
-        {...(props?.setting ?? props?.componentSetting)}
+        {...props?.componentInfo?.componentSetting}
         disabled={props.disabled}
         value={props.value}
         onChange={props.onChange}
@@ -554,15 +564,17 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_inputMoney: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props.componentInfo?.componentLabel
+      }
     >
       <div className="flex items-center justify-center">
         <span className="text-[14px] text-[#666] mr-2">
           {moneyMap[props?.componentSetting?.locale || "zh-CN"] || "¥"}
         </span>
         <MobileInput
-          {...(props?.setting ?? props?.componentSetting)}
+          {...props?.componentInfo?.componentSetting}
           value={props.value}
           type="number"
           onChange={props.onChange}
@@ -597,16 +609,18 @@ const componentMapMobile: Record<string, any> = {
 
     return (
       <MobileForm.Item
-        name={props?.componentId}
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props.componentInfo?.componentLabel
+        }
       >
         <MobileCheckbox.Group
-          defaultValue={props?.componentSetting.defaultValue}
+          defaultValue={props?.componentInfo?.componentSetting.defaultValue}
           onChange={props.onChange}
           value={props.value}
         >
           <MobileList>
-            {props.componentSetting?.options.map((item: any) => (
+            {props.componentInfo?.componentSetting?.options.map((item: any) => (
               <ListItemWithCheckbox key={item?.value} item={item} />
             ))}
           </MobileList>
@@ -617,16 +631,18 @@ const componentMapMobile: Record<string, any> = {
   custom_radio: (props: any) => {
     return (
       <MobileForm.Item
-        name={props?.componentId}
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props.componentInfo?.componentLabel
+        }
       >
         <MobileCheckList
-          defaultValue={props?.componentSetting.defaultValue}
+          defaultValue={props?.componentInfo?.componentSetting.defaultValue}
           onChange={props.onChange}
           value={props.value}
           multiple={false}
         >
-          {props.componentSetting?.options.map((item: any) => (
+          {props.componentInfo?.componentSetting?.options.map((item: any) => (
             <MobileCheckList.Item key={item?.value} value={item?.value}>
               {item?.label}
             </MobileCheckList.Item>
@@ -638,13 +654,17 @@ const componentMapMobile: Record<string, any> = {
   custom_select: (props: any) => {
     const [visible, setVisible] = useState(false);
     const [selected, setSelected] = useState(
-      props?.componentSetting.maxCount > 1 ? [...props?.value] : []
+      props?.componentInfo?.componentSetting?.maxCount > 1
+        ? [...props?.value]
+        : []
     );
     const [searchText, setSearchText] = useState("");
     return (
       <MobileForm.Item
-        name={props?.componentId}
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props.componentInfo?.componentLabel
+        }
       >
         <div>
           <p
@@ -655,32 +675,35 @@ const componentMapMobile: Record<string, any> = {
             }
             onClick={() => !props.disabled && setVisible(true)}
           >
-            {props?.componentSetting.maxCount > 1 ? (
+            {props?.componentInfo?.componentSetting.maxCount > 1 ? (
               <span>
                 {selected.length
-                  ? props.componentSetting?.options
+                  ? props.componentInfo?.componentSetting?.options
                       .filter((item: any) => selected.includes(item?.value))
                       ?.map((item: any) => item?.label)
-                      .join(",") || props?.componentSetting?.placeholder
+                      .join(",") ||
+                    props?.componentInfo?.componentSetting?.placeholder
                   : props?.defaultValue
-                  ? props.componentSetting?.options
+                  ? props.componentInfo?.componentSetting?.options
                       .filter(
                         (item: any) => item?.value === props?.defaultValue
                       )
                       ?.map((item: any) => item?.label)
-                  : props?.componentSetting?.placeholder}
+                  : props?.componentInfo?.componentSetting?.placeholder}
               </span>
             ) : (
               <span>
                 {selected[0]
-                  ? props.componentSetting?.options.filter(
+                  ? props.componentInfo?.componentSetting?.options.filter(
                       (item: any) => item?.value === selected[0]
-                    )[0]?.label || props?.componentSetting?.placeholder
+                    )[0]?.label ||
+                    props?.componentInfo?.componentSetting?.placeholder
                   : props?.defaultValue
-                  ? props.componentSetting?.options.filter(
+                  ? props.componentInfo?.componentSetting?.options.filter(
                       (item: any) => item?.value === props?.defaultValue
-                    )[0]?.label || props?.componentSetting?.placeholder
-                  : props?.componentSetting?.placeholder}
+                    )[0]?.label ||
+                    props?.componentInfo?.componentSetting?.placeholder
+                  : props?.componentInfo?.componentSetting?.placeholder}
               </span>
             )}
           </p>
@@ -703,20 +726,24 @@ const componentMapMobile: Record<string, any> = {
             <div>
               <MobileCheckList
                 onChange={(val: any) => {
-                  if (val.length > props?.componentSetting.maxCount) {
+                  if (
+                    val.length > props?.componentInfo?.componentSetting.maxCount
+                  ) {
                     val.shift();
                     setSelected(val);
                   }
                   setSelected(val);
                 }}
                 value={selected}
-                multiple={props?.componentSetting.maxCount > 1}
+                multiple={props?.componentInfo?.componentSetting.maxCount > 1}
               >
-                {props.componentSetting?.options.map((item: any) => (
-                  <MobileCheckList.Item key={item?.value} value={item?.value}>
-                    {item?.label}
-                  </MobileCheckList.Item>
-                ))}
+                {props.componentInfo?.componentSetting?.options.map(
+                  (item: any) => (
+                    <MobileCheckList.Item key={item?.value} value={item?.value}>
+                      {item?.label}
+                    </MobileCheckList.Item>
+                  )
+                )}
               </MobileCheckList>
             </div>
           </MobilePopup>
@@ -737,7 +764,9 @@ const componentMapMobile: Record<string, any> = {
           return picker;
       }
     };
-    const precision = getPrecision(props?.componentSetting?.picker || "second");
+    const precision = getPrecision(
+      props?.componentInfo?.componentSetting?.picker || "second"
+    );
     const labelRenderer = useCallback((type: string, data: number) => {
       switch (type) {
         case "year":
@@ -757,8 +786,10 @@ const componentMapMobile: Record<string, any> = {
 
     return (
       <MobileForm.Item
-        name={props?.componentId}
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props.componentInfo.componentLabel
+        }
         onClick={() => setVisible(true)}
       >
         <MobileDateTimePicker
@@ -771,11 +802,12 @@ const componentMapMobile: Record<string, any> = {
           {(value) =>
             value ? (
               dayjs(value).format(
-                props?.componentSetting?.format || "YYYY-MM-DD HH:mm:ss"
+                props?.componentInfo?.componentSetting?.format ||
+                  "YYYY-MM-DD HH:mm:ss"
               )
             ) : (
               <span className="text-gray-400">
-                {props?.componentSetting?.placeholder}
+                {props?.componentInfo?.componentSetting?.placeholder}
               </span>
             )
           }
@@ -804,8 +836,10 @@ const componentMapMobile: Record<string, any> = {
     }, []);
     return (
       <MobileForm.Item
-        name={props?.componentId}
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props?.componentInfo?.componentLabel
+        }
       >
         <MobileGrid gap={8} columns={5}>
           <MobileGrid.Item span={2}>
@@ -822,7 +856,8 @@ const componentMapMobile: Record<string, any> = {
                     onClick={() => setVisibleStart(true)}
                   >
                     {dayjs(value).format(
-                      props?.componentSetting?.format || "YYYY-MM-DD HH:mm:ss"
+                      props?.componentInfo?.componentSetting?.format ||
+                        "YYYY-MM-DD HH:mm:ss"
                     )}
                   </span>
                 ) : (
@@ -830,7 +865,7 @@ const componentMapMobile: Record<string, any> = {
                     className="text-gray-400"
                     onClick={() => setVisibleStart(true)}
                   >
-                    {props?.componentSetting?.placeholder}
+                    {props?.componentInfo?.componentSetting?.placeholder}
                   </span>
                 )
               }
@@ -851,7 +886,8 @@ const componentMapMobile: Record<string, any> = {
                     onClick={() => setVisibleEnd(true)}
                   >
                     {dayjs(value).format(
-                      props?.componentSetting?.format || "YYYY-MM-DD HH:mm:ss"
+                      props?.componentInfo?.componentSetting?.format ||
+                        "YYYY-MM-DD HH:mm:ss"
                     )}
                   </span>
                 ) : (
@@ -859,7 +895,7 @@ const componentMapMobile: Record<string, any> = {
                     className="text-gray-400"
                     onClick={() => setVisibleEnd(true)}
                   >
-                    {props?.componentSetting?.placeholder}
+                    {props?.componentInfo?.componentSetting?.placeholder}
                   </span>
                 )
               }
@@ -871,8 +907,10 @@ const componentMapMobile: Record<string, any> = {
   },
   custom_addressBook: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props?.componentInfo?.componentLabel
+      }
     >
       <MobileAddressBook />
     </MobileForm.Item>
@@ -880,11 +918,13 @@ const componentMapMobile: Record<string, any> = {
   custom_text: (props: any) => <div>{props.value}</div>,
   custom_rate: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props?.componentInfo?.componentLabel
+      }
     >
       <MobileRate
-        {...props.componentSetting}
+        {...props.componentInfo?.componentSetting}
         value={props.value}
         onChange={props.onChange}
         readOnly={props.disabled}
@@ -896,15 +936,18 @@ const componentMapMobile: Record<string, any> = {
     const [value, setValue] = useState(props.value);
     return (
       <MobileForm.Item
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props?.componentInfo?.componentLabel
+        }
         onClick={() => setVisible(true)}
       >
         <MobileInput
           value={value}
-          placeholder={props?.componentSetting?.placeholder}
+          placeholder={props?.componentInfo?.componentSetting?.placeholder}
         />
         <MobileCascadePicker
-          {...props.componentSetting}
+          {...props.componentInfo?.componentSetting}
           value={value}
           visible={visible}
           onChange={props.onChange}
@@ -912,7 +955,9 @@ const componentMapMobile: Record<string, any> = {
             setVisible(false);
           }}
           onConfirm={(val, extend) => {
-            setValue(val.join(props?.componentSetting?.delimiter || "/"));
+            setValue(
+              val.join(props?.componentInfo?.componentSetting?.delimiter || "/")
+            );
           }}
         />
       </MobileForm.Item>
@@ -921,20 +966,26 @@ const componentMapMobile: Record<string, any> = {
   custom_qrcode: (props: any) => {
     return (
       <MobileForm.Item
-        name={props?.componentId}
-        label={props?.componentSetting?.isShowLabel && props.componentLabel}
+        label={
+          props?.componentInfo?.componentSetting?.isShowLabel &&
+          props?.componentInfo?.componentLabel
+        }
       >
-        <MobileQRCode componentSetting={props.componentSetting} />
+        <MobileQRCode
+          componentSetting={props.componentInfo?.componentSetting}
+        />
       </MobileForm.Item>
     );
   },
   custom_barcode: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props?.componentInfo?.componentLabel
+      }
     >
       <MobileBarCode
-        {...(props?.setting ?? props?.componentSetting)}
+        {...props?.componentInfo?.componentSetting}
         value={props.value}
         onChange={props.onChange}
       />
@@ -942,23 +993,27 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_detailedTable: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props?.componentInfo?.componentLabel
+      }
     >
       <MobileDetailedTable
-        componentId={props?.componentId}
-        component={props}
+        componentId={props?.componentInfo?.componentId}
+        componentInfo={props?.componentInfo}
         onDragChange={props.onChange}
       />
     </MobileForm.Item>
   ),
   custom_slider: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props?.componentInfo?.componentLabel
+      }
     >
       <MobileSlider
-        {...props.componentSetting}
+        {...props.componentInfo?.componentSetting}
         value={props.value}
         onChange={props.onChange}
       />
@@ -966,11 +1021,13 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_steps: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props?.componentInfo?.componentLabel
+      }
     >
-      <MobileSteps {...props.componentSetting}>
-        {props?.componentSetting?.items?.map((item: any) => (
+      <MobileSteps {...props.componentInfo?.componentSetting}>
+        {props?.componentInfo?.componentSetting?.items?.map((item: any) => (
           <MobileSteps.Step {...item} />
         ))}
       </MobileSteps>
@@ -978,8 +1035,10 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_editor: (props: any) => (
     <MobileForm.Item
-      name={props?.componentId}
-      label={props?.componentSetting?.isShowLabel && props.componentLabel}
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props?.componentInfo?.componentLabel
+      }
     >
       <Editor />
     </MobileForm.Item>

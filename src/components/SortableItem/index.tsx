@@ -13,10 +13,8 @@ const SortableItem = (props: any) => {
     copy = true,
     addField = true,
   } = props;
-  const { selectedComponent, addComponent, deleteComponent, setSelected } =
-    useModel("form");
+  const { selectedComponent, setSelected } = useModel("form");
   const [hover, setHover] = useState(false);
-
   const {
     activeIndex,
     attributes,
@@ -104,7 +102,7 @@ const SortableItem = (props: any) => {
                   className="bg-white shadow-md rounded-full p-1 flex items-center justify-center"
                   onClick={(e) => {
                     e.stopPropagation();
-                    addComponent({
+                    props.onCopy({
                       ...props.component,
                       componentId: uuidv4(),
                     });
@@ -120,7 +118,7 @@ const SortableItem = (props: any) => {
                 className="bg-white shadow-md rounded-full p-1 flex items-center justify-center"
                 onClick={(e) => {
                   e.stopPropagation();
-                  deleteComponent(props.component.componentId);
+                  props.onDelete(props.component.componentId);
                 }}
               >
                 <MyIcon iconName="nova-shanchu" color="red" />

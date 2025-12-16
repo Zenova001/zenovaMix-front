@@ -14,6 +14,7 @@ import {
   ProFormText,
 } from "@ant-design/pro-components";
 import { DragOverlay } from "@dnd-kit/core";
+import { useModel } from "@umijs/max";
 import {
   Button,
   Card,
@@ -63,30 +64,37 @@ const DragOverlayContent = memo(({ dragComponent }: { dragComponent: any }) => {
 const Left = (props: any) => {
   const [modal, contextHolder] = Modal.useModal();
   const {
-    historyManager,
-    onSelectHistory,
-    onRemoveHistory,
+    setComponentsList,
+    setMobileComponentsList,
+    components,
+    mobileComponents,
+    mobileHistory,
+    pcHistory,
+    formDesign,
+  } = useModel("form");
+  const {
     fieldList,
     onAddField,
     onUpdateField,
     onDeleteField,
     dragComponent, // 解构 dragComponent，避免重复 props.dragComponent
     componentId,
-    onSelectTemplate,
   } = props;
   const [selectedField, setSelectedField] = useState<any>(null);
   const [fieldDetailModal, setFieldDetailModal] = useState<boolean>(false);
-  // 3. 优化 history 相关缓存：依赖具体值而非整个 historyManager
-  const currentHistoryIndex = historyManager?.getCurrentIndex() || 0;
+  const history = formDesign === "pc" ? pcHistory : mobileHistory;
+
   const activeHistory = useMemo(
-    () => currentHistoryIndex - 1,
-    [currentHistoryIndex] // 依赖具体索引值，而非 historyManager 引用
+    () => {
+      const currentHistoryIndex = history?.getCurrentIndex() || 0;
+      return currentHistoryIndex > 0 ? currentHistoryIndex : 0;
+    },
+    [history, components, mobileComponents] // 依赖具体索引值，而非 historyManager 引用
   );
 
   const historyList = useMemo(() => {
-    const history = historyManager?.getHistory() || [];
-    return history.filter((item: any) => item?.type);
-  }, [historyManager?.getHistory()]); // 仅 history 数组变化时重新过滤
+    return history?.getHistory() || [];
+  }, [history, components, mobileComponents]); // 仅 history 数组变化时重新过滤
 
   // 4. 缓存静态 templateList（无需每次渲染重新创建）
   const templateList = useMemo(
@@ -347,7 +355,13 @@ const Left = (props: any) => {
                   key={`history-${index}-${item.type}`} // 用索引+类型作为稳定 key
                   onClick={(e) => {
                     e.stopPropagation();
-                    onSelectHistory(index + 1);
+                    if (formDesign === "phone") {
+                      setMobileComponentsList(
+                        mobileHistory.setCurrentIndex(index)
+                      );
+                    } else {
+                      setComponentsList(pcHistory.setCurrentIndex(index));
+                    }
                   }}
                   actions={[
                     <a
@@ -355,7 +369,11 @@ const Left = (props: any) => {
                       className="text-red-500"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onRemoveHistory(index + 1);
+                        if (formDesign === "phone") {
+                          mobileHistory.removeCurrentHistory(index);
+                        } else {
+                          pcHistory.removeCurrentHistory(index);
+                        }
                       }}
                     >
                       删除
@@ -375,7 +393,7 @@ const Left = (props: any) => {
                   </div>
                   <div className="flex flex-col justify-between">
                     <span>{HANDLE_TYPE[item?.type] || "操作"}组件</span>
-                    <p className="text-xs text-gray-400">{item.time}</p>
+                    <p className="text-xs text-gray-400">{item?.time}</p>
                   </div>
                 </List.Item>
               )}
@@ -427,8 +445,6 @@ const Left = (props: any) => {
       selectedField,
       historyList,
       activeHistory,
-      onSelectHistory,
-      onRemoveHistory,
       templateList,
       contextHolder,
     ] // 仅依赖变化时重新创建 Tabs 内容
@@ -440,12 +456,21 @@ const Left = (props: any) => {
       content: "通过下方按钮确认使用",
     });
     if (confirmed) {
-      onSelectTemplate(
-        ModuleMap[template.value].map((item) => ({
-          ...item,
-          componentId: uuidv4(),
-        }))
-      );
+      if (formDesign === "phone") {
+        setMobileComponentsList(
+          ModuleMap[template.value].map((item) => ({
+            ...item,
+            componentId: uuidv4(),
+          }))
+        );
+      } else {
+        setComponentsList(
+          ModuleMap[template.value].map((item) => ({
+            ...item,
+            componentId: uuidv4(),
+          }))
+        );
+      }
     }
   };
 

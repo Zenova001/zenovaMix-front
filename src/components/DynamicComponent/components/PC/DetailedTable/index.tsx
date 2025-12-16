@@ -17,29 +17,29 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
+import { useModel } from "@umijs/max";
 import { Button, Divider, Space } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 const DetailedTable = (props: any) => {
   const { componentInfo, onChange } = props;
-  const [detailComponent, setDetailComponent]: any =
-    useState<any>(componentInfo);
+  const { updateComponent, deleteComponent } = useModel("form");
   const [sortEvent, setSortEvent]: any = useState(null);
   const [dragSort, setDragSort] = useState<boolean>(false);
   const selectComponent: any = useContext(FormDesignContext);
   // 拖拽结束事件
   const handleDragEnd = (result: any) => {
-    if (result.collisions[0].id !== props.componentId) return;
+    if (result.collisions[0].id !== props.componentInfo?.componentId) return;
     if (result.active.data.current.value === "custom_detailedTable") return;
     if (!dragSort) {
       const type = result.active.data.current.value;
       const item = createFormObj(type);
-      setDetailComponent({
-        ...detailComponent,
+      updateComponent({
+        ...componentInfo,
         componentSetting: {
-          ...detailComponent.componentSetting,
+          ...componentInfo.componentSetting,
           isShowLabel: false,
-          columns: [...detailComponent.componentSetting?.columns, item].map(
+          columns: [...componentInfo.componentSetting?.columns, item].map(
             (item: any) => ({
               ...item,
               componentSetting: {
@@ -50,6 +50,22 @@ const DetailedTable = (props: any) => {
           ),
         },
       });
+      // setDetailComponent({
+      //   ...detailComponent,
+      //   componentSetting: {
+      //     ...detailComponent.componentSetting,
+      //     isShowLabel: false,
+      //     columns: [...detailComponent.componentSetting?.columns, item].map(
+      //       (item: any) => ({
+      //         ...item,
+      //         componentSetting: {
+      //           ...item.componentSetting,
+      //           isShowLabel: false,
+      //         },
+      //       })
+      //     ),
+      //   },
+      // });
     }
   };
   const dragSortEnd = (result: any) => {
@@ -57,23 +73,34 @@ const DetailedTable = (props: any) => {
       return;
     }
     const { active, over } = result;
-    const activeIndex = detailComponent.componentSetting?.columns.findIndex(
+    const activeIndex = componentInfo.componentSetting?.columns.findIndex(
       (item: any) => item?.componentId === active.id
     );
-    const overIndex = detailComponent.componentSetting?.columns.findIndex(
+    const overIndex = componentInfo.componentSetting?.columns.findIndex(
       (item: any) => item?.componentId === over?.id
     );
-    setDetailComponent({
-      ...detailComponent,
+    updateComponent({
+      ...componentInfo,
       componentSetting: {
-        ...detailComponent.componentSetting,
+        ...componentInfo.componentSetting,
         columns: arrayMove(
-          detailComponent.componentSetting?.columns,
+          componentInfo.componentSetting?.columns,
           activeIndex,
           overIndex
         ),
       },
     });
+    // setDetailComponent({
+    //   ...detailComponent,
+    //   componentSetting: {
+    //     ...detailComponent.componentSetting,
+    //     columns: arrayMove(
+    //       detailComponent.componentSetting?.columns,
+    //       activeIndex,
+    //       overIndex
+    //     ),
+    //   },
+    // });
   };
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -87,11 +114,11 @@ const DetailedTable = (props: any) => {
   );
   useEffect(() => {
     if (selectComponent?.componentType !== "custom_operation") {
-      setDetailComponent({
-        ...detailComponent,
+      updateComponent({
+        ...componentInfo,
         componentSetting: {
-          ...detailComponent.componentSetting,
-          columns: detailComponent.componentSetting?.columns.map((item: any) =>
+          ...componentInfo.componentSetting,
+          columns: componentInfo.componentSetting?.columns.map((item: any) =>
             item?.componentId === selectComponent?.componentId
               ? selectComponent
               : item
@@ -99,31 +126,29 @@ const DetailedTable = (props: any) => {
         },
       });
     } else {
-      setDetailComponent({
-        ...detailComponent,
+      updateComponent({
+        ...componentInfo,
         componentSetting: {
-          ...detailComponent.componentSetting,
+          ...componentInfo.componentSetting,
           operationConfig: selectComponent,
         },
       });
     }
   }, [selectComponent]);
-  useEffect(() => {
-    onChange(detailComponent);
-  }, [detailComponent]);
+
   return (
     <div className="w-full flex flex-col items-center justify-center gap-2 bg-white">
-      <Droppable id={props.componentId} onDragEnd={handleDragEnd}>
+      <Droppable id={componentInfo?.componentId} onDragEnd={handleDragEnd}>
         <DndContext onDragEnd={dragSortEnd} sensors={sensors}>
           <SortableContext
             id="form-design-table"
-            items={detailComponent.componentSetting?.columns.map(
+            items={componentInfo?.componentSetting?.columns.map(
               (item: any) => item?.componentId
             )}
           >
-            {detailComponent.componentSetting?.columns.length ? (
+            {componentInfo?.componentSetting?.columns.length ? (
               <div className="flex flex-nowrap overflow-auto">
-                {detailComponent.componentSetting?.columns.map((item: any) => (
+                {componentInfo.componentSetting?.columns.map((item: any) => (
                   <SortableItem
                     key={item?.componentId}
                     id={item?.componentId}
@@ -132,13 +157,13 @@ const DetailedTable = (props: any) => {
                     formDesign={"pc"}
                     toggleDragSort={setDragSort}
                     getDraggComponent={setSortEvent}
-                    onCopyComponent={(val: any) => {
-                      setDetailComponent({
-                        ...detailComponent,
+                    onCopy={(val: any) => {
+                      updateComponent({
+                        ...componentInfo,
                         componentSetting: {
-                          ...detailComponent.componentSetting,
+                          ...componentInfo.componentSetting,
                           columns: [
-                            ...detailComponent.componentSetting?.columns,
+                            ...componentInfo.componentSetting?.columns,
                             {
                               ...val,
                               componentId: uuidv4(),
@@ -147,13 +172,13 @@ const DetailedTable = (props: any) => {
                         },
                       });
                     }}
-                    onDeleteComponent={(val: any) => {
-                      setDetailComponent({
-                        ...detailComponent,
+                    onDelete={(val: any) => {
+                      updateComponent({
+                        ...componentInfo,
                         componentSetting: {
-                          ...detailComponent.componentSetting,
+                          ...componentInfo.componentSetting,
                           columns:
-                            detailComponent.componentSetting?.columns.filter(
+                            componentInfo.componentSetting?.columns.filter(
                               (item: any) => item?.componentId !== val
                             ),
                         },
@@ -167,56 +192,48 @@ const DetailedTable = (props: any) => {
                       <div>
                         <DynamicComponent
                           type={item?.componentType ?? ""}
-                          props={item}
+                          component={item}
                           value={item?.componentSetting?.value}
                         />
                       </div>
                     </div>
                   </SortableItem>
                 ))}
-                {detailComponent.componentSetting?.isShowOperation && (
+                {componentInfo.componentSetting?.isShowOperation && (
                   <SortableItem
                     id={
-                      detailComponent.componentSetting.operationConfig
+                      componentInfo.componentSetting.operationConfig
                         ?.componentId
                     }
                     key={
-                      detailComponent.componentSetting.operationConfig
+                      componentInfo.componentSetting.operationConfig
                         ?.componentId
                     }
                     span={8}
-                    component={detailComponent.componentSetting.operationConfig}
+                    component={componentInfo.componentSetting.operationConfig}
                     toggleDragSort={setDragSort}
                     getDraggComponent={setSortEvent}
                     formDesign={"pc"}
                     addField={false}
                     copy={false}
-                    onDeleteComponent={(val: any) => {
-                      setDetailComponent({
-                        ...detailComponent,
-                        componentSetting: {
-                          ...detailComponent.componentSetting,
-                          isShowOperation: false,
-                        },
-                      });
-                    }}
+                    onDelete={(val: any) => {}}
                   >
                     <div>
                       <div className="bg-gray-400 text-center p-2">
                         {
-                          detailComponent.componentSetting.operationConfig
+                          componentInfo.componentSetting.operationConfig
                             ?.componentLabel
                         }
                       </div>
                       <div className="w-full p-1 h-full">
                         <Space wrap>
-                          {detailComponent.componentSetting?.operationConfig?.componentSetting?.operations.map(
+                          {componentInfo.componentSetting?.operationConfig?.componentSetting?.operations.map(
                             (item: any) => (
                               <Button
                                 key={item?.label}
                                 color={item?.color}
                                 size={
-                                  detailComponent.componentSetting
+                                  componentInfo.componentSetting
                                     ?.operationConfig?.componentSetting?.size
                                 }
                               >
@@ -246,6 +263,7 @@ const DetailedTable = (props: any) => {
                     <DynamicComponent
                       type={sortEvent?.componentType ?? ""}
                       props={sortEvent}
+                      component={sortEvent}
                     />
                   </div>
                 </div>
@@ -259,10 +277,10 @@ const DetailedTable = (props: any) => {
         <Button
           type="link"
           onClick={() => {
-            setDetailComponent({
-              ...detailComponent,
+            updateComponent({
+              ...componentInfo,
               componentSetting: {
-                ...detailComponent.componentSetting,
+                ...componentInfo.componentSetting,
                 isShowOperation: true,
               },
             });

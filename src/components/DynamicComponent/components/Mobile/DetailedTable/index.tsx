@@ -1,5 +1,6 @@
 import Droppable from "@/components/Droppable";
 import DynamicComponent from "@/components/DynamicComponent/design";
+import MyIcon from "@/components/MyIcon";
 import SortableItem from "@/components/SortableItem";
 import { FormDesignContext } from "@/utils/context";
 import createFormObj from "@/utils/createFormObj";
@@ -16,28 +17,29 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
+import { useModel } from "@umijs/max";
+import { Button, Divider, Space } from "antd";
 import { Form as MobileForm } from "antd-mobile";
 import { useContext, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 const DetailedTable = (props: any) => {
-  const { component, onDragChange } = props;
-  const [detailComponent, setDetailComponent]: any = useState<any>(component);
+  const { componentInfo, onChange } = props;
+  const { updateMobileComponent, deleteMobileComponent } = useModel("form");
   const [sortEvent, setSortEvent]: any = useState(null);
   const [dragSort, setDragSort] = useState<boolean>(false);
   const selectComponent: any = useContext(FormDesignContext);
   // 拖拽结束事件
   const handleDragEnd = (result: any) => {
-    if (result.collisions[0].id !== props.componentId) return;
+    if (result.collisions[0].id !== props.componentInfo?.componentId) return;
     if (result.active.data.current.value === "custom_detailedTable") return;
     if (!dragSort) {
       const type = result.active.data.current.value;
       const item = createFormObj(type);
-      setDetailComponent({
-        ...detailComponent,
+      updateMobileComponent({
+        ...componentInfo,
         componentSetting: {
-          ...detailComponent.componentSetting,
-          isShowLabel: false,
-          columns: [...detailComponent.componentSetting?.columns, item].map(
+          ...componentInfo.componentSetting,
+          columns: [...componentInfo.componentSetting?.columns, item].map(
             (item: any) => ({
               ...item,
               componentSetting: {
@@ -54,18 +56,18 @@ const DetailedTable = (props: any) => {
       return;
     }
     const { active, over } = result;
-    const activeIndex = detailComponent.componentSetting?.columns.findIndex(
+    const activeIndex = componentInfo.componentSetting?.columns.findIndex(
       (item: any) => item?.componentId === active.id
     );
-    const overIndex = detailComponent.componentSetting?.columns.findIndex(
+    const overIndex = componentInfo.componentSetting?.columns.findIndex(
       (item: any) => item?.componentId === over?.id
     );
-    setDetailComponent({
-      ...detailComponent,
+    updateMobileComponent({
+      ...componentInfo,
       componentSetting: {
-        ...detailComponent.componentSetting,
+        ...componentInfo.componentSetting,
         columns: arrayMove(
-          detailComponent.componentSetting?.columns,
+          componentInfo.componentSetting?.columns,
           activeIndex,
           overIndex
         ),
@@ -83,98 +85,189 @@ const DetailedTable = (props: any) => {
     })
   );
   useEffect(() => {
-    setDetailComponent({
-      ...detailComponent,
-      componentSetting: {
-        ...detailComponent.componentSetting,
-        columns: detailComponent.componentSetting?.columns.map((item: any) =>
-          item?.componentId === selectComponent?.componentId
-            ? selectComponent
-            : item
-        ),
-      },
-    });
+    if (selectComponent?.componentType !== "custom_operation") {
+      updateMobileComponent({
+        ...componentInfo,
+        componentSetting: {
+          ...componentInfo.componentSetting,
+          columns: componentInfo.componentSetting?.columns.map((item: any) =>
+            item?.componentId === selectComponent?.componentId
+              ? selectComponent
+              : item
+          ),
+        },
+      });
+    } else {
+      updateMobileComponent({
+        ...componentInfo,
+        componentSetting: {
+          ...componentInfo.componentSetting,
+          operationConfig: selectComponent,
+        },
+      });
+    }
   }, [selectComponent]);
+
   return (
-    <div className="w-full flex items-center justify-center bg-white">
-      <Droppable id={props.componentId} onDragEnd={handleDragEnd}>
+    <div className="w-full flex flex-col items-center justify-center gap-2 bg-white">
+      <Droppable id={componentInfo?.componentId} onDragEnd={handleDragEnd}>
         <DndContext onDragEnd={dragSortEnd} sensors={sensors}>
-          {detailComponent.componentSetting?.columns.length ? (
-            <MobileForm>
-              <SortableContext
-                id="form-design-table"
-                items={detailComponent.componentSetting?.columns.map(
-                  (item: any) => item?.componentId
-                )}
-              >
-                {detailComponent.componentSetting?.columns.map((item: any) => (
-                  <SortableItem
-                    key={item?.componentId}
-                    id={item?.componentId}
-                    component={item}
-                    formDesign={"phone"}
-                    toggleDragSort={setDragSort}
-                    getDraggComponent={setSortEvent}
-                    onCopyComponent={(val: any) => {
-                      setDetailComponent({
-                        ...detailComponent,
-                        componentSetting: {
-                          ...detailComponent.componentSetting,
-                          columns: [
-                            ...detailComponent.componentSetting?.columns,
-                            {
-                              ...val,
-                              componentId: uuidv4(),
-                            },
-                          ],
-                        },
-                      });
-                    }}
-                    onDeleteComponent={(val: any) => {
-                      setDetailComponent({
-                        ...detailComponent,
-                        componentSetting: {
-                          ...detailComponent.componentSetting,
-                          columns:
-                            detailComponent.componentSetting?.columns.filter(
-                              (item: any) => item?.componentId !== val
-                            ),
-                        },
-                      });
-                    }}
-                  >
-                    <DynamicComponent
-                      type={item?.componentType ?? ""}
-                      props={item}
-                      formDesign="phone"
-                      value={item?.componentSetting?.value}
-                    />
-                  </SortableItem>
-                ))}
-              </SortableContext>
-            </MobileForm>
-          ) : (
-            <div className="flex justify-center items-center p-10 h-full w-full">
-              拖入组件元素
-            </div>
-          )}
-          <DragOverlay className="cursor-grabbing">
-            {sortEvent ? (
-              <div>
-                <div className="bg-gray-400 text-center p-2">
-                  {sortEvent?.componentLabel}
+          <MobileForm>
+            <SortableContext
+              id="form-design-table"
+              items={componentInfo?.componentSetting?.columns.map(
+                (item: any) => item?.componentId
+              )}
+            >
+              {componentInfo?.componentSetting?.columns.length ? (
+                <div className="flex flex-col flex-nowrap overflow-auto">
+                  {componentInfo.componentSetting?.columns.map((item: any) => (
+                    <SortableItem
+                      key={item?.componentId}
+                      id={item?.componentId}
+                      component={item}
+                      span={24}
+                      formDesign={"pc"}
+                      toggleDragSort={setDragSort}
+                      getDraggComponent={setSortEvent}
+                      onCopy={(val: any) => {
+                        updateMobileComponent({
+                          ...componentInfo,
+                          componentSetting: {
+                            ...componentInfo.componentSetting,
+                            columns: [
+                              ...componentInfo.componentSetting?.columns,
+                              {
+                                ...val,
+                                componentId: uuidv4(),
+                              },
+                            ],
+                          },
+                        });
+                      }}
+                      onDelete={(val: any) => {
+                        updateMobileComponent({
+                          ...componentInfo,
+                          componentSetting: {
+                            ...componentInfo.componentSetting,
+                            columns:
+                              componentInfo.componentSetting?.columns.filter(
+                                (item: any) => item?.componentId !== val
+                              ),
+                          },
+                        });
+                      }}
+                    >
+                      <DynamicComponent
+                        type={item?.componentType ?? ""}
+                        component={item}
+                        value={item?.componentSetting?.value}
+                        formDesign={"phone"}
+                      />
+                    </SortableItem>
+                  ))}
+                  {componentInfo.componentSetting?.isShowOperation && (
+                    <SortableItem
+                      id={
+                        componentInfo.componentSetting.operationConfig
+                          ?.componentId
+                      }
+                      key={
+                        componentInfo.componentSetting.operationConfig
+                          ?.componentId
+                      }
+                      span={24}
+                      component={componentInfo.componentSetting.operationConfig}
+                      toggleDragSort={setDragSort}
+                      getDraggComponent={setSortEvent}
+                      formDesign={"pc"}
+                      addField={false}
+                      copy={false}
+                      onDelete={(val: any) => {
+                        updateMobileComponent({
+                          ...componentInfo,
+                          componentSetting: {
+                            ...componentInfo.componentSetting,
+                            operationConfig: null,
+                          },
+                        });
+                      }}
+                    >
+                      <div>
+                        <div className="bg-gray-400 text-center p-2">
+                          {
+                            componentInfo.componentSetting.operationConfig
+                              ?.componentLabel
+                          }
+                        </div>
+                        <div className="w-full p-1 h-full">
+                          <Space wrap>
+                            {componentInfo.componentSetting?.operationConfig?.componentSetting?.operations.map(
+                              (item: any) => (
+                                <Button
+                                  key={item?.label}
+                                  color={item?.color}
+                                  size={
+                                    componentInfo.componentSetting
+                                      ?.operationConfig?.componentSetting?.size
+                                  }
+                                >
+                                  {item?.label}
+                                </Button>
+                              )
+                            )}
+                          </Space>
+                        </div>
+                      </div>
+                    </SortableItem>
+                  )}
                 </div>
-                <div>
-                  <DynamicComponent
-                    type={sortEvent?.componentType ?? ""}
-                    props={sortEvent}
-                  />
+              ) : (
+                <div className="flex justify-center items-center p-10 h-full w-full">
+                  拖入组件元素
                 </div>
-              </div>
-            ) : null}
-          </DragOverlay>
+              )}
+
+              <DragOverlay className="cursor-grabbing">
+                {sortEvent ? (
+                  <div>
+                    <div className="bg-gray-400 text-center p-2">
+                      {sortEvent?.componentLabel}
+                    </div>
+                    <div>
+                      <DynamicComponent
+                        type={sortEvent?.componentType ?? ""}
+                        props={sortEvent}
+                        component={sortEvent}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+              </DragOverlay>
+            </SortableContext>
+          </MobileForm>
         </DndContext>
       </Droppable>
+      {/* 底部操作键区域 */}
+      <Divider variant="dashed" style={{ borderColor: "#ddd" }} dashed>
+        <Button
+          type="link"
+          onClick={() => {
+            updateMobileComponent({
+              ...componentInfo,
+              componentSetting: {
+                ...componentInfo.componentSetting,
+                isShowOperation: true,
+              },
+            });
+          }}
+        >
+          <div className="flex flex-col items-center justify-center">
+            <MyIcon iconName="nova-plus" size={20} />
+            新增操作列
+          </div>
+        </Button>
+      </Divider>
     </div>
   );
 };
