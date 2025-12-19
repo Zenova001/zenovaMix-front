@@ -1,5 +1,17 @@
-import { ReloadOutlined, SaveOutlined } from "@ant-design/icons";
-import { ProCard } from "@ant-design/pro-components";
+import formApi from "@/api/methods/form";
+import CustomEmpty from "@/components/Empty";
+import {
+  PlusSquareOutlined,
+  ReloadOutlined,
+  SaveOutlined,
+} from "@ant-design/icons";
+import {
+  ModalForm,
+  ProCard,
+  ProForm,
+  ProFormText,
+  ProFormTextArea,
+} from "@ant-design/pro-components";
 import {
   Button,
   Card,
@@ -17,7 +29,6 @@ import {
   Typography,
 } from "antd";
 import React, { useEffect, useState } from "react";
-
 // 类型定义
 interface HrupInfo {
   hrupId: string;
@@ -664,72 +675,199 @@ const BusinessObjectConfig: React.FC = () => {
                     className="h-[calc(100vh-270px)] overflow-auto"
                   >
                     <Col span={24}>
-                      <Card title="表单视图配置" size="small">
-                        <FormItem
-                          name="coFormViewList"
-                          label="表单视图"
-                          rules={[
-                            { required: true, message: "请配置表单视图" },
-                          ]}
-                        >
-                          <Input.TextArea
-                            placeholder='[{"formViewName":"客户表单","formViewType":"WEB"}]'
-                            rows={4}
-                            maxLength={1000}
-                          />
-                          <Text
-                            type="secondary"
-                            style={{ marginTop: 8, display: "block" }}
+                      <Card
+                        title="表单视图配置"
+                        size="small"
+                        extra={
+                          <ModalForm
+                            title="添加表单视图"
+                            modalProps={{
+                              destroyOnClose: true,
+                              closable: false,
+                            }}
+                            trigger={
+                              <Button type="primary" size="small">
+                                <PlusSquareOutlined />
+                                表单视图
+                              </Button>
+                            }
+                            onFinish={async (values) => {
+                              const newForm = {
+                                createTime: "",
+                                updateTime: "",
+                                coFormViewName: "",
+                                status: "DRAFT",
+                                description: "",
+                                customObjectId: "",
+                                pcViewComponentList: [],
+                                mobileViewComponentList: [],
+                                pcViewComponentMappingFieldInfoList: [],
+                                mobileViewComponentMappingFieldInfoList: [],
+                                extendConfig: {},
+                                currentViewVersion: "1.0.0",
+                                coFormViewVersionList: [],
+                                coFormViewLogList: [],
+                                ...values,
+                              };
+                              const res = await formApi.addForm(newForm);
+                              console.log(res);
+                            }}
                           >
-                            JSON格式配置，示例：
-                          </Text>
-                        </FormItem>
+                            <ProForm.Group>
+                              <ProFormText
+                                width="md"
+                                name="coFormViewName"
+                                label="表单视图名称"
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: "请输入表单视图名称",
+                                  },
+                                ]}
+                              />
+                            </ProForm.Group>
+                            <ProFormTextArea
+                              name="description"
+                              label="表单视图描述"
+                            />
+                          </ModalForm>
+                        }
+                      >
+                        <CustomEmpty
+                          description={"暂无表单"}
+                          image="contentEmpty"
+                          size={200}
+                        />
                       </Card>
                     </Col>
                     <Col span={24}>
-                      <Card title="列表视图配置" size="small">
-                        <FormItem
-                          name="coListViewList"
-                          label="列表视图"
-                          rules={[
-                            { required: true, message: "请配置列表视图" },
-                          ]}
-                        >
-                          <Input.TextArea
-                            placeholder='[{"listViewName":"客户列表","listViewType":"WEB"}]'
-                            rows={4}
-                            maxLength={1000}
-                          />
-                          <Text
-                            type="secondary"
-                            style={{ marginTop: 8, display: "block" }}
+                      <Card
+                        title="列表视图配置"
+                        size="small"
+                        extra={
+                          <ModalForm
+                            title="添加列表视图"
+                            modalProps={{
+                              destroyOnClose: true,
+                              closable: false,
+                            }}
+                            trigger={
+                              <Button type="primary" size="small">
+                                <PlusSquareOutlined />
+                                列表视图
+                              </Button>
+                            }
+                            onFinish={async (values) => {
+                              const newForm = {
+                                createTime: "",
+                                updateTime: "",
+                                coFormViewName: "",
+                                status: "DRAFT",
+                                description: "",
+                                customObjectId: "",
+                                pcViewComponentList: [],
+                                mobileViewComponentList: [],
+                                pcViewComponentMappingFieldInfoList: [],
+                                mobileViewComponentMappingFieldInfoList: [],
+                                extendConfig: {},
+                                currentViewVersion: "1.0.0",
+                                coFormViewVersionList: [],
+                                coFormViewLogList: [],
+                                ...values,
+                              };
+                              const res = await formApi.addForm(newForm);
+                            }}
                           >
-                            JSON格式配置，示例：
-                          </Text>
-                        </FormItem>
+                            <ProForm.Group>
+                              <ProFormText
+                                width="md"
+                                name="coFormViewName"
+                                label="表单视图名称"
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: "请输入表单视图名称",
+                                  },
+                                ]}
+                              />
+                            </ProForm.Group>
+                            <ProFormTextArea
+                              name="description"
+                              label="表单视图描述"
+                            />
+                          </ModalForm>
+                        }
+                      >
+                        <CustomEmpty
+                          description={"暂无列表视图"}
+                          image="contentEmpty"
+                          size={200}
+                        />
                       </Card>
                     </Col>
                     <Col span={24}>
-                      <Card title="详情视图配置" size="small">
-                        <FormItem
-                          name="coDetailViewList"
-                          label="详情视图"
-                          rules={[
-                            { required: true, message: "请配置详情视图" },
-                          ]}
-                        >
-                          <Input.TextArea
-                            placeholder='[{"detailViewName":"客户详情","detailViewType":"WEB"}]'
-                            rows={4}
-                            maxLength={1000}
-                          />
-                          <Text
-                            type="secondary"
-                            style={{ marginTop: 8, display: "block" }}
+                      <Card
+                        title="详情视图配置"
+                        size="small"
+                        extra={
+                          <ModalForm
+                            title="添加详情视图"
+                            modalProps={{
+                              destroyOnClose: true,
+                              closable: false,
+                            }}
+                            trigger={
+                              <Button type="primary" size="small">
+                                <PlusSquareOutlined />
+                                详情视图
+                              </Button>
+                            }
+                            onFinish={async (values) => {
+                              const newForm = {
+                                createTime: "",
+                                updateTime: "",
+                                coFormViewName: "",
+                                status: "DRAFT",
+                                description: "",
+                                customObjectId: "",
+                                pcViewComponentList: [],
+                                mobileViewComponentList: [],
+                                pcViewComponentMappingFieldInfoList: [],
+                                mobileViewComponentMappingFieldInfoList: [],
+                                extendConfig: {},
+                                currentViewVersion: "1.0.0",
+                                coFormViewVersionList: [],
+                                coFormViewLogList: [],
+                                ...values,
+                              };
+                              const res = await formApi.addForm(newForm);
+                            }}
                           >
-                            JSON格式配置，示例
-                          </Text>
-                        </FormItem>
+                            <ProForm.Group>
+                              <ProFormText
+                                width="md"
+                                name="coFormViewName"
+                                label="表单视图名称"
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: "请输入表单视图名称",
+                                  },
+                                ]}
+                              />
+                            </ProForm.Group>
+                            <ProFormTextArea
+                              name="description"
+                              label="表单视图描述"
+                            />
+                          </ModalForm>
+                        }
+                      >
+                        <CustomEmpty
+                          description={"暂无详情视图"}
+                          image="contentEmpty"
+                          size={200}
+                        />
                       </Card>
                     </Col>
                   </Row>

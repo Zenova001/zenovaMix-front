@@ -40,7 +40,11 @@ const Relationship = (props: { currentApp: any; selectedForm: any }) => {
     {
       id: `${selectedForm?.id}`,
       position: { x: 0, y: 0 },
-      data: { label: selectedForm?.formName, ...selectedForm },
+      data: {
+        label: selectedForm?.formName,
+        ...selectedForm,
+        isNotDeletable: true,
+      },
       type: "inputType",
     },
   ]);

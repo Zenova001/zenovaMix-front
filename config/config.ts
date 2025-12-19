@@ -87,7 +87,7 @@ export default defineConfig({
       pathRewrite: { "^/by": "" },
     },
     "/test": {
-      target: "http://192.168.10.98:8898",
+      target: "http://192.168.10.99:8898",
       changeOrigin: true,
       pathRewrite: { "^/test": "" },
     },

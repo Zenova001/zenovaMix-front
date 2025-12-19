@@ -13,14 +13,16 @@ const CustomEmpty = (props: any) => {
     networkEmpty,
   };
   return (
-    <Empty
-      description={description}
-      image={
-        ImgMap[image] ||
-        "https://gw.alipayobjects.com/zos/antfincdn/ZHrcdLPrvN/empty.svg"
-      }
-      styles={{ image: { height: size || 100 } }}
-    />
+    <div className="w-full flex justify-center items-center h-full">
+      <Empty
+        description={description}
+        image={
+          ImgMap[image] ||
+          "https://gw.alipayobjects.com/zos/antfincdn/ZHrcdLPrvN/empty.svg"
+        }
+        styles={{ image: { height: size || 100 } }}
+      />
+    </div>
   );
 };
 export default CustomEmpty;

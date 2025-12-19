@@ -1,12 +1,11 @@
 import { applicationApi } from "@/api/methods/application";
+import objectApi from "@/api/methods/object";
 import CustomEmpty from "@/components/Empty";
 import MyIcon from "@/components/MyIcon";
 import { getParentKey } from "@/utils/filter";
 import setTitle from "@/utils/title";
 import {
   DeleteOutlined,
-  DownloadOutlined,
-  EditOutlined,
   EllipsisOutlined,
   FileAddOutlined,
 } from "@ant-design/icons";
@@ -133,7 +132,7 @@ const ApplicationDetailPage = () => {
     setExpandedKeys(newExpandedKeys);
   }, []);
   useEffect(() => {
-    // getAppInfo();
+    getAppInfo();
   }, [appId]);
   useEffect(() => {
     setTitle(
@@ -184,7 +183,39 @@ const ApplicationDetailPage = () => {
                 onCancel: () => {},
               }}
               submitTimeout={2000}
-              onFinish={async (values) => {}}
+              onFinish={async (values) => {
+                const newObj = {
+                  coFormView: {
+                    tenantId: "",
+                    id: "",
+                    creator: {},
+                    modifier: {},
+                    createTime: "",
+                    updateTime: "",
+                    coFormViewName: "视图1",
+                    status: "DRAFT",
+                    description: "",
+                    customObjectId: "",
+                    pcViewComponentList: [],
+                    mobileViewComponentList: [],
+                    pcViewComponentMappingFieldInfoList: [],
+                    mobileViewComponentMappingFieldInfoList: [],
+                    extendConfig: {},
+                    currentViewVersion: "",
+                    coFormViewVersionList: [],
+                    coFormViewLogList: [],
+                  },
+                  coFormViewVersion: "1.0.0",
+                  formViewRelatedObject: {
+                    ...values,
+                    status: "ENABLED",
+                  },
+                  formViewRelatedCtFieldList: [],
+                  formViewRelatedCtIndexList: [],
+                };
+                const res = await objectApi.addObject(newObj);
+                console.log(res);
+              }}
             >
               <ProForm.Group>
                 <ProFormText
@@ -280,33 +311,6 @@ const ApplicationDetailPage = () => {
                             items: [
                               {
                                 label: (
-                                  <div className="flex items-center gap-2">
-                                    <EditOutlined />
-                                    对象设计
-                                  </div>
-                                ),
-                                key: "edit",
-                              },
-                              {
-                                label: (
-                                  <div className="flex items-center gap-2 ">
-                                    <DeleteOutlined />
-                                    删除数据
-                                  </div>
-                                ),
-                                key: "delete-data",
-                              },
-                              {
-                                label: (
-                                  <div className="flex items-center gap-2 ">
-                                    <DownloadOutlined />
-                                    导出
-                                  </div>
-                                ),
-                                key: "export",
-                              },
-                              {
-                                label: (
                                   <div className="flex items-center gap-2 text-red-500">
                                     <DeleteOutlined />
                                     删除对象
@@ -379,7 +383,7 @@ const ApplicationDetailPage = () => {
               ) : (
                 <div className="h-full flex items-center justify-center">
                   <CustomEmpty
-                    description={"暂无表单"}
+                    description={"暂无对象"}
                     image="contentEmpty"
                     size={200}
                   />

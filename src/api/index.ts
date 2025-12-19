@@ -69,7 +69,7 @@ export const testAlovaInstance = createAlova({
       ...request.config.headers,
       "Content-Type": "application/json;charset=UTF-8",
       Authorization:
-        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInRlbmFudElkIjoxMjM0NTY3OCwiaWF0IjoxNzY1Mzc2MTA1LCJleHAiOjE3NjU5ODA5MDV9.Voixk2WjvKymHrLK2MWnoSidQygDJzOvXVsnzKNMQf8",
+        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInBhc3N3b3JkIjoie2JjcnlwdH0kMmEkMTAkazBNcUIxZ3pxdm5NWXRTdkVraFlsZTkwTkx1b1FiNFVrd21WQlQxLzg2dk1wSnRCczhvUnkiLCJ0ZW5hbnRJZCI6MTIzNDU2NzgsImlhdCI6MTc2NTk2MTA1OCwiZXhwIjoxNzY2MDQ3NDU4fQ.LCzjD2SdwHNDbalwSip84-70uNSJ1CotN32ubU2_Vnw",
       tenantId: 12345678,
     };
   },

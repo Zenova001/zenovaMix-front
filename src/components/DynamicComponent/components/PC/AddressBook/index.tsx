@@ -199,6 +199,7 @@ const AddressBook = (props: any) => {
       <ProFormSelect
         label={props.label}
         labelCol={props.labelCol}
+        width={props.width}
         fieldProps={{
           value: confirmSelect.map((user: any) => ({
             label: user.userName,
