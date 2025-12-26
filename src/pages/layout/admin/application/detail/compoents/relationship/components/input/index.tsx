@@ -7,7 +7,7 @@ const InputNode = (props: { id: string; data: any }) => {
 
   return (
     <Card variant="borderless" style={{ width: 300 }}>
-      <p className="text-center">{data?.formName}</p>
+      <p className="text-center">{data?.objectName}</p>
       <CustomHandle type="source" position={Position.Right} id={id ?? ""} />
     </Card>
   );

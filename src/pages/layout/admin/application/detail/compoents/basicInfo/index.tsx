@@ -1,10 +1,7 @@
 import formApi from "@/api/methods/form";
+import objectApi from "@/api/methods/object";
 import CustomEmpty from "@/components/Empty";
-import {
-  PlusSquareOutlined,
-  ReloadOutlined,
-  SaveOutlined,
-} from "@ant-design/icons";
+import { PlusSquareOutlined, SaveOutlined } from "@ant-design/icons";
 import {
   ModalForm,
   ProCard,
@@ -12,6 +9,7 @@ import {
   ProFormText,
   ProFormTextArea,
 } from "@ant-design/pro-components";
+import { useLocation, useModel } from "@umijs/max";
 import {
   Button,
   Card,
@@ -19,16 +17,13 @@ import {
   Divider,
   Form,
   Input,
-  InputNumber,
   message,
   Row,
   Select,
   Switch,
   Table,
-  Tabs,
-  Typography,
 } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 // 类型定义
 interface HrupInfo {
   hrupId: string;
@@ -141,146 +136,9 @@ interface BusinessObject {
   coListViewList: string;
   coDetailViewList: string;
   coPrintTemplateList: any[];
+  coApplicationId: string;
 }
 
-// 初始数据
-const initialData: BusinessObject = {
-  tenantId: 1725088696966672384,
-  id: 1,
-  creator: {
-    hrupId: "10001$user#",
-    hrupName: "张三",
-    hrupImg: "https://avatars.githubusercontent.com/u/10001?v=4",
-    hrupType: "user",
-  },
-  modifier: {
-    hrupId: "10001$user#",
-    hrupName: "张三",
-    hrupImg: "https://avatars.githubusercontent.com/u/10001?v=4",
-    hrupType: "user",
-  },
-  createTime: "",
-  updateTime: "",
-  icon: "",
-  objectName: "客户信息对象",
-  objectType: "BUSINESS",
-  objectComment: "存储客户基础信息的业务对象",
-  subjectTemplate: {
-    codeName: "",
-    codeId: "",
-    executionType: "",
-    executeMethodName: "",
-    scriptStr: "",
-    scriptPrefixStr: "",
-    scriptSuffixStr: "",
-    codeDescription: "",
-    creator: {
-      hrupId: "10001$user#",
-      hrupName: "张三",
-      hrupImg: "https://avatars.githubusercontent.com/u/10001?v=4",
-      hrupType: "user",
-    },
-    modifier: {
-      hrupId: "10001$user#",
-      hrupName: "张三",
-      hrupImg: "https://avatars.githubusercontent.com/u/10001?v=4",
-      hrupType: "user",
-    },
-    contextSourceList: [
-      {
-        tenantId: 0,
-        sourceName: "",
-        sourceClass: "",
-        sourceInstanceTable: "",
-        sourceId: "",
-        sourcePath: "",
-        sourceObject: {},
-        templateToInstance: true,
-        templateDefinitionInstanceFormula: true,
-      },
-    ],
-    staticPlaceholderMap: {},
-    statiCcontextVariablesMap: {},
-    createTime: "",
-    updateTime: "",
-    language: "",
-    withNextNodeScriptResultLogic: "",
-    nodeType: "",
-    nodeOrder: 0,
-    completeScriptStr: "",
-  },
-  serialNumberTemplate: {
-    id: 0,
-    serialNumberRuleName: "",
-    serialNumberRuleTag: "",
-  },
-  status: "ENABLED",
-  coInstanceDataLockedConfig: {
-    additionalProperties1: {
-      lockName: "",
-      lockKey: "",
-      lockDescription: "",
-      baselockInfos: [
-        {
-          lockedType: "",
-          lockedConnectLogic: "",
-          operationKey: "",
-          operationValue: true,
-          mixScriptChainDTO: {
-            id: 0,
-            mixScriptChainName: "",
-            resultType: "",
-          },
-          cronExpression: "",
-          hrupObjectBriefInfos: [
-            {
-              hrupId: "10001$user#",
-              hrupName: "张三",
-              hrupImg: "https://avatars.githubusercontent.com/u/10001?v=4",
-              hrupType: "user",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  customTableId: 0,
-  tableName: "biz_customer",
-  relatedTableList: [],
-  customTable: {
-    tenantId: 1725088696966672384,
-    id: 1,
-    creator: {
-      hrupId: "10001$user#",
-      hrupName: "张三",
-      hrupImg: "https://avatars.githubusercontent.com/u/10001?v=4",
-      hrupType: "user",
-    },
-    modifier: {
-      hrupId: "10001$user#",
-      hrupName: "张三",
-      hrupImg: "https://avatars.githubusercontent.com/u/10001?v=4",
-      hrupType: "user",
-    },
-    createTime: "",
-    updateTime: "",
-    tableName: "co_form_12345678",
-    tableType: "RELATION",
-    tableComment: "存储客户基础信息的业务对象",
-    status: "ENABLED",
-    primaryKey: "id",
-    coFieldList: '[{"fieldName":"username","fieldType":"VARCHAR"}]',
-    ctIndexList: '[{"indexName":"idx_username","indexType":"BTREE"}]',
-    validPrimaryKey: true,
-  },
-  coFormViewList: '[{"formViewName":"客户表单","formViewType":"WEB"}]',
-  coListViewList: '[{"listViewName":"客户列表","listViewType":"WEB"}]',
-  coDetailViewList: '[{"detailViewName":"客户详情","detailViewType":"WEB"}]',
-  coPrintTemplateList: [{}],
-};
-
-const { Title, Text } = Typography;
-const { TabPane } = Tabs;
 const { Option } = Select;
 const { Item: FormItem } = Form;
 
@@ -348,67 +206,33 @@ const indexColumns = [
 ];
 
 const BusinessObjectConfig: React.FC = () => {
+  const { selectedObject } = useModel("object");
+  const { search } = useLocation();
+  const appId = new URLSearchParams(search).get("appId");
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [fieldData, setFieldData] = useState<any[]>([]);
   const [indexData, setIndexData] = useState<any[]>([]);
-
-  // 初始化表单数据
-  useEffect(() => {
-    form.setFieldsValue({
-      ...initialData,
-      customTable: {
-        ...initialData.customTable,
-        // 解析JSON字符串为对象
-        coFieldList: JSON.parse(initialData.customTable.coFieldList || "[]"),
-        ctIndexList: JSON.parse(initialData.customTable.ctIndexList || "[]"),
-      },
-      coFormViewList: JSON.parse(initialData.coFormViewList || "[]"),
-      coListViewList: JSON.parse(initialData.coListViewList || "[]"),
-      coDetailViewList: JSON.parse(initialData.coDetailViewList || "[]"),
-    });
-
-    // 初始化字段和索引表格数据
-    setFieldData(JSON.parse(initialData.customTable.coFieldList || "[]"));
-    setIndexData(JSON.parse(initialData.customTable.ctIndexList || "[]"));
-  }, [form]);
+  const [FormViewList, setFormViewList] = useState<any>({});
 
   // 保存表单数据
   const handleSave = async () => {
     try {
       setLoading(true);
       const values = await form.validateFields();
-
-      // 处理JSON字段格式化
-      const submitData = {
+      const res: any = await objectApi.updateObjectToApplication({
         ...values,
-        customTable: {
-          ...values.customTable,
-          coFieldList: JSON.stringify(values.customTable.coFieldList),
-          ctIndexList: JSON.stringify(values.customTable.ctIndexList),
-        },
-        coFormViewList: JSON.stringify(values.coFormViewList),
-        coListViewList: JSON.stringify(values.coListViewList),
-        coDetailViewList: JSON.stringify(values.coDetailViewList),
-      };
-
-      console.log("保存的数据：", submitData);
-      // 这里可以替换为实际的API调用
-      message.success("保存成功");
+        id: selectedObject?.id,
+        coApplicationId: appId,
+      });
+      if (res.code === "200") {
+        message.success("保存成功");
+      }
     } catch (error) {
-      console.error("保存失败：", error);
       message.error("保存失败，请检查表单填写");
     } finally {
       setLoading(false);
     }
-  };
-
-  // 重置表单
-  const handleReset = () => {
-    form.resetFields();
-    setFieldData(JSON.parse(initialData.customTable.coFieldList || "[]"));
-    setIndexData(JSON.parse(initialData.customTable.ctIndexList || "[]"));
-    message.info("表单已重置");
   };
 
   // 添加字段
@@ -439,7 +263,13 @@ const BusinessObjectConfig: React.FC = () => {
         form={form}
         layout="vertical"
         size="middle"
-        initialValues={{ status: "ENABLED" }}
+        initialValues={{
+          objectName: selectedObject?.objectName || "",
+          objectType: selectedObject?.objectType || "",
+          objectComment: selectedObject?.objectComment || "",
+          tableName: selectedObject?.tableName || "",
+          status: selectedObject?.status || "",
+        }}
       >
         <ProCard
           style={{ overflowY: "auto" }}
@@ -455,9 +285,9 @@ const BusinessObjectConfig: React.FC = () => {
                   >
                     <Col span={12}>
                       <FormItem
-                        name="objectName"
                         label="对象名称"
                         rules={[{ required: true, message: "请输入对象名称" }]}
+                        name="objectName"
                       >
                         <Input placeholder="请输入对象名称" maxLength={100} />
                       </FormItem>
@@ -476,11 +306,7 @@ const BusinessObjectConfig: React.FC = () => {
                       </FormItem>
                     </Col>
                     <Col span={24}>
-                      <FormItem
-                        name="objectComment"
-                        label="对象描述"
-                        rules={[{ required: true, message: "请输入对象描述" }]}
-                      >
+                      <FormItem name="objectComment" label="对象描述">
                         <Input.TextArea
                           placeholder="请输入对象描述"
                           rows={4}
@@ -494,7 +320,11 @@ const BusinessObjectConfig: React.FC = () => {
                         label="业务表名"
                         rules={[{ required: true, message: "请输入业务表名" }]}
                       >
-                        <Input placeholder="请输入业务表名" maxLength={64} />
+                        <Input
+                          disabled
+                          placeholder="请输入业务表名"
+                          maxLength={64}
+                        />
                       </FormItem>
                     </Col>
                     <Col span={12}>
@@ -512,19 +342,6 @@ const BusinessObjectConfig: React.FC = () => {
                     <Col span={12}>
                       <FormItem name="icon" label="图标">
                         <Input placeholder="请输入图标标识" maxLength={64} />
-                      </FormItem>
-                    </Col>
-                    <Col span={12}>
-                      <FormItem
-                        name="tenantId"
-                        label="租户ID"
-                        rules={[{ required: true, message: "请输入租户ID" }]}
-                      >
-                        <InputNumber
-                          style={{ width: "100%" }}
-                          placeholder="请输入租户ID"
-                          precision={0}
-                        />
                       </FormItem>
                     </Col>
                   </Row>
@@ -733,11 +550,15 @@ const BusinessObjectConfig: React.FC = () => {
                           </ModalForm>
                         }
                       >
-                        <CustomEmpty
-                          description={"暂无表单"}
-                          image="contentEmpty"
-                          size={200}
-                        />
+                        {FormViewList.length ? (
+                          <></>
+                        ) : (
+                          <CustomEmpty
+                            description={"暂无表单"}
+                            image="contentEmpty"
+                            size={200}
+                          />
+                        )}
                       </Card>
                     </Col>
                     <Col span={24}>
@@ -942,9 +763,6 @@ const BusinessObjectConfig: React.FC = () => {
           }}
           actions={[
             <div className="flex justify-end px-2 gap-2">
-              <Button icon={<ReloadOutlined />} onClick={handleReset}>
-                重置
-              </Button>
               <Button
                 type="primary"
                 icon={<SaveOutlined />}

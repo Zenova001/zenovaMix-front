@@ -3,6 +3,7 @@ import objectApi from "@/api/methods/object";
 import CustomEmpty from "@/components/Empty";
 import MyIcon from "@/components/MyIcon";
 import { getParentKey } from "@/utils/filter";
+import generateCbiStr from "@/utils/obj";
 import setTitle from "@/utils/title";
 import {
   DeleteOutlined,
@@ -25,6 +26,7 @@ import {
   Empty,
   Input,
   Layout,
+  message,
   Tree,
   TreeDataNode,
 } from "antd";
@@ -54,8 +56,16 @@ type GithubIssueItem = {
 };
 const ApplicationDetailPage = () => {
   // 选中的表单数据
-  const [selectedForm, setSelectedForm]: any = useState<GithubIssueItem[]>();
+
   const { initialState } = useModel("@@initialState");
+  const {
+    objectList,
+    setObjectList,
+    selectedObject,
+    setSelectedObject,
+    loading,
+    setLoading,
+  } = useModel("object");
   const { search } = useLocation();
   const appId = new URLSearchParams(search).get("appId");
   // 获取应用详情
@@ -68,11 +78,20 @@ const ApplicationDetailPage = () => {
   // 目录树点击事件
   const onTreeNodeClick = useCallback(
     (node: any) => {
-      setSelectedForm(node);
+      getObjectInfo(node.id);
       actionRef.current?.reload();
     },
-    [selectedForm]
+    [selectedObject]
   );
+  // 根据ID获取表单信息
+  const getObjectInfo = async (id: string) => {
+    const res: any = await objectApi.getObjectDetailById({
+      id,
+    });
+    if (res.code === "200") {
+      setSelectedObject(res?.data?.objInfo);
+    }
+  };
   // 递归处理树形结构，转换为 DirectoryTree 组件需要的格式
   const formatTreeData = (rawData = []) => {
     // 递归处理（支持未来可能出现的子节点 children）
@@ -80,10 +99,9 @@ const ApplicationDetailPage = () => {
       // 1. 过滤掉 icon 字段，保留其他需要的字段（如 id, formName, isGroup, hover, children）
       const { icon, ...restNode } = node;
       return {
-        title: restNode.formName, // 显示文本
+        title: restNode?.objectName, // 显示文本
         key: restNode.id, // 唯一标识
         ...restNode, // 透传其他字段（isGroup, hover, children 等）
-        // 3. 若有子节点，递归转换（提前兼容层级结构）
         children: restNode.children ? restNode.children.map(transformNode) : [],
       };
     };
@@ -92,18 +110,19 @@ const ApplicationDetailPage = () => {
   };
   const getAppInfo = async () => {
     if (!appId) return;
-    const res: any = await applicationApi.getApp({
-      appModuleId: appId,
+    const res: any = await applicationApi.getApplicationInfoById({
+      id: appId,
     });
-    setAppInfo(res.data);
-    setTreeData(formatTreeData(res.data?.objectGroupInfo || []));
-    if (res.data?.objectGroupInfo[0].children?.length) {
-      setSelectedForm(res.data?.objectGroupInfo[0].children[0]);
-    } else {
-      setSelectedForm(res.data?.objectGroupInfo[0]);
-    }
+    setAppInfo(res.data.objInfo);
+    setTreeData(
+      formatTreeData(
+        res.data?.objInfo?.customObjectCategoryTree ||
+          res.data?.objInfo?.customObjectList ||
+          []
+      )
+    );
+    getObjectInfo(res.data?.objInfo.customObjectList[0].id);
   };
-
   const dataList: { key: React.Key; title: string }[] = [];
   const generateList = useCallback((data: TreeDataNode[]) => {
     for (let i = 0; i < data.length; i++) {
@@ -115,6 +134,7 @@ const ApplicationDetailPage = () => {
       }
     }
   }, []);
+
   generateList(treeData);
   // 过滤树形数据
   const handleSearch = useCallback((value: string) => {
@@ -137,10 +157,10 @@ const ApplicationDetailPage = () => {
   useEffect(() => {
     setTitle(
       `${initialState?.currentUser?.userName || ""} - ${
-        appInfo?.appModuleName || "应用详情"
+        appInfo?.applicationName || "应用详情"
       }`
     );
-  }, [initialState?.currentUser]);
+  }, [appInfo]);
   const onExpand = useCallback((newExpandedKeys: React.Key[]) => {
     setExpandedKeys(newExpandedKeys);
   }, []);
@@ -158,10 +178,10 @@ const ApplicationDetailPage = () => {
               src={
                 "https://iconfont.alicdn.com/p/illus/preview_image/oqJqoaLrXBXx/fd73a23b-573c-4ac5-ad04-1f038c5216fa.png"
               }
-              alt={appInfo?.appModuleName}
+              alt={appInfo?.applicationName}
               className="w-8 h-8 rounded-md"
             />
-            {appInfo?.appModuleName}
+            {appInfo?.applicationName}
           </h1>
           <div className="col-span-5">
             <ModalForm<{
@@ -179,42 +199,21 @@ const ApplicationDetailPage = () => {
               modalProps={{
                 maskClosable: false,
                 closable: false,
-                destroyOnClose: true,
+                destroyOnHidden: true,
                 onCancel: () => {},
               }}
               submitTimeout={2000}
               onFinish={async (values) => {
                 const newObj = {
-                  coFormView: {
-                    tenantId: "",
-                    id: "",
-                    creator: {},
-                    modifier: {},
-                    createTime: "",
-                    updateTime: "",
-                    coFormViewName: "视图1",
-                    status: "DRAFT",
-                    description: "",
-                    customObjectId: "",
-                    pcViewComponentList: [],
-                    mobileViewComponentList: [],
-                    pcViewComponentMappingFieldInfoList: [],
-                    mobileViewComponentMappingFieldInfoList: [],
-                    extendConfig: {},
-                    currentViewVersion: "",
-                    coFormViewVersionList: [],
-                    coFormViewLogList: [],
-                  },
-                  coFormViewVersion: "1.0.0",
-                  formViewRelatedObject: {
-                    ...values,
-                    status: "ENABLED",
-                  },
-                  formViewRelatedCtFieldList: [],
-                  formViewRelatedCtIndexList: [],
+                  ...values,
+                  coApplicationId: appId,
                 };
-                const res = await objectApi.addObject(newObj);
-                console.log(res);
+                const res: any = await objectApi.addObjectToApplication(newObj);
+                if (res.code === "200") {
+                  message.success(res.msg || "新增成功");
+                  getAppInfo();
+                  return true;
+                }
               }}
             >
               <ProForm.Group>
@@ -243,9 +242,19 @@ const ApplicationDetailPage = () => {
                   name="tableName"
                   label="表名"
                   placeholder="请输入表名"
+                  initialValue={generateCbiStr()}
+                  tooltip="表名只能包含字母和下划线，且不能以下划线开头，例如:cbi_user，系统已经自动生成"
                 />
               </ProForm.Group>
-              <ProFormUploadDragger name="icon" label="请上传表单图标" />
+              <ProFormUploadDragger
+                name="icon"
+                label="请上传表单图标"
+                action="/file/api/restful/file/attachmentInfo/saveSameOriginAttachmentInfos"
+                accept="image/*"
+                onChange={(event) => {
+                  console.log("上传图标", event);
+                }}
+              />
               <ProFormTextArea
                 name="objectComment"
                 label="表单对象描述"
@@ -280,10 +289,10 @@ const ApplicationDetailPage = () => {
                 <DirectoryTree
                   icon={null}
                   showLine
-                  defaultSelectedKeys={[selectedForm?.id]}
+                  defaultSelectedKeys={[selectedObject?.id]}
                   expandedKeys={expandedKeys}
                   fieldNames={{
-                    title: "formName",
+                    title: "objectName",
                     key: "id",
                     children: "children",
                   }}
@@ -293,7 +302,7 @@ const ApplicationDetailPage = () => {
                       return (
                         <div className="flex items-center gap-2">
                           <MyIcon iconName="nova-Group" />
-                          {node?.formName}
+                          {node?.objectName}
                         </div>
                       );
                     }
@@ -304,7 +313,7 @@ const ApplicationDetailPage = () => {
                       >
                         <div className="flex items-center gap-2">
                           <MyIcon iconName="nova-gform" />
-                          {node?.formName}
+                          {node?.objectName}
                         </div>
                         <Dropdown
                           menu={{
@@ -341,7 +350,7 @@ const ApplicationDetailPage = () => {
             style={{ flex: "1 1 auto", minHeight: "auto", overflow: "hidden" }}
           >
             <Content className="h-full">
-              {selectedForm ? (
+              {selectedObject ? (
                 <PageContainer
                   tabList={[
                     {
@@ -357,12 +366,7 @@ const ApplicationDetailPage = () => {
                     {
                       tab: "业务关系",
                       key: "relationship",
-                      children: (
-                        <Relationship
-                          currentApp={appInfo}
-                          selectedForm={selectedForm}
-                        />
-                      ),
+                      children: <Relationship />,
                     },
                     {
                       tab: "权限",
@@ -372,13 +376,13 @@ const ApplicationDetailPage = () => {
                     {
                       tab: "表单数据",
                       key: "data",
-                      children: <DataTable selectedForm={selectedForm} />,
+                      children: <DataTable />,
                     },
                   ]}
                   footer={[]}
                   fixedHeader
                   tabProps={{ type: "card" }}
-                  key={selectedForm?.id}
+                  key={selectedObject?.id}
                 />
               ) : (
                 <div className="h-full flex items-center justify-center">

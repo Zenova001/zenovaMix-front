@@ -59,11 +59,10 @@ const FormDesign = () => {
     setSynchronizeComponents,
     synchronize,
   } = useModel("form");
+  const { fields, addField } = useModel("field");
   const [activeComponent, setActiveComponent] = useState(null);
 
   const [sortEvent, setSortEvent]: any = useState(null);
-  // 字段列表
-  const [fieldList, setFieldList] = useState<any>([]);
 
   const [dragSort, setDragSort] = useState<boolean>(false);
 
@@ -268,65 +267,65 @@ const FormDesign = () => {
             onDragOver={handleDragOver}
           >
             <Sider width="22%" style={{ background: "#fff" }}>
-              <Left
-                dragComponent={activeComponent}
-                onAddField={(values: any) => {
-                  setFieldList([...fieldList, values]);
-                }}
-                onUpdateField={(values: any) => {
-                  setFieldList(
-                    fieldList.map((item: any) =>
-                      item.id === values.id ? values : item
-                    )
-                  );
-                }}
-                onDeleteField={(values: any) => {
-                  setFieldList(
-                    fieldList.filter((item: any) => item.id !== values.id)
-                  );
-                }}
-                fieldList={fieldList}
-              />
+              <Left dragComponent={activeComponent} />
             </Sider>
             {/* 表单设计区域 */}
             <Content className="p-2 flex flex-col">
               {/* 工具栏 */}
-              <div className="flex items-center justify-between mb-2 ">
+              <div className="flex items-center justify-between mb-2 text-right">
                 {/* 撤回和恢复 */}
+
                 <div className="flex items-center justify-between">
-                  <Tooltip title="撤回">
-                    <button
-                      className={` p-1 flex ${
-                        canUndo
-                          ? "shadow-sm cursor-pointer  bg-white"
-                          : "cursor-not-allowed bg-gray-200 pointer-events-none"
-                      } items-center justify-center border`}
-                      onClick={handleUndo}
-                      disabled={!canUndo}
-                    >
-                      <MyIcon iconName="nova-gongdan" size={14} color="gray" />
-                    </button>
-                  </Tooltip>
-                  <Tooltip title="恢复">
-                    <button
-                      className={`p-1 flex ${
-                        canRedo
-                          ? "shadow-sm cursor-pointer bg-white"
-                          : "cursor-not-allowed bg-gray-200 pointer-events-none"
-                      } items-center justify-center border `}
-                      onClick={handleRedo}
-                      disabled={!canRedo}
-                    >
-                      <MyIcon iconName="nova-huifu" size={14} color="gray" />
-                    </button>
-                  </Tooltip>
+                  {mode === "design" && (
+                    <>
+                      <Tooltip title="撤回">
+                        <button
+                          className={` p-1 flex ${
+                            canUndo
+                              ? "shadow-sm cursor-pointer  bg-white"
+                              : "cursor-not-allowed bg-gray-200 pointer-events-none"
+                          } items-center justify-center border`}
+                          onClick={handleUndo}
+                          disabled={!canUndo}
+                        >
+                          <MyIcon
+                            iconName="nova-gongdan"
+                            size={14}
+                            color="gray"
+                          />
+                        </button>
+                      </Tooltip>
+                      <Tooltip title="恢复">
+                        <button
+                          className={`p-1 flex ${
+                            canRedo
+                              ? "shadow-sm cursor-pointer bg-white"
+                              : "cursor-not-allowed bg-gray-200 pointer-events-none"
+                          } items-center justify-center border `}
+                          onClick={handleRedo}
+                          disabled={!canRedo}
+                        >
+                          <MyIcon
+                            iconName="nova-huifu"
+                            size={14}
+                            color="gray"
+                          />
+                        </button>
+                      </Tooltip>
+                    </>
+                  )}
                 </div>
+
                 {/* 设计和预览 */}
                 <div className="flex items-center justify-between">
                   {/* 设计模式 */}
                   <Tooltip title="设计">
                     <button
-                      className="cursor-pointer p-1 flex items-center justify-center border-l border-b border-t bg-white"
+                      className={`cursor-pointer p-1 flex items-center justify-center border-l border-b border-t ${
+                        mode === "design"
+                          ? "bg-gray-200 pointer-events-none"
+                          : "bg-white"
+                      }`}
                       onClick={() => setMode("design")}
                     >
                       <MyIcon iconName="nova-sheji" size={14} color="gray" />
@@ -334,7 +333,13 @@ const FormDesign = () => {
                   </Tooltip>
                   {/* 代码模式 */}
                   <Tooltip title="代码">
-                    <button className="cursor-pointer p-1 flex items-center justify-center border-l border-b border-t bg-white">
+                    <button
+                      className={`cursor-pointer p-1 flex items-center justify-center border-l border-b border-t ${
+                        mode === "code"
+                          ? "bg-gray-200 pointer-events-none"
+                          : "bg-white"
+                      }`}
+                    >
                       <MyIcon
                         iconName="nova-yuandaimaxiayoudaima"
                         size={14}
@@ -345,8 +350,15 @@ const FormDesign = () => {
                   {/* 预览模式 */}
                   <Tooltip title="预览">
                     <button
-                      className="cursor-pointer p-1 flex items-center justify-center border bg-white"
-                      onClick={() => setMode("preview")}
+                      className={`cursor-pointer p-1 flex items-center justify-center border-l border-b border-t ${
+                        mode === "preview"
+                          ? "bg-gray-200 pointer-events-none"
+                          : "bg-white"
+                      }`}
+                      onClick={() => {
+                        setMode("preview");
+                        setPreviewComponentsList(components);
+                      }}
                     >
                       <MyIcon
                         iconName="nova-icon_yulan"
@@ -397,24 +409,30 @@ const FormDesign = () => {
                   </Tooltip>
                   {/* 清空 */}
                   <Tooltip title="清空组件">
-                    <button
-                      className="cursor-pointer p-1 flex items-center justify-center border bg-white"
-                      onClick={() => {
-                        Modal.confirm({
-                          title: "确认清空吗？",
-                          content: "清空后，当前设计的组件将被删除",
-                          type: "warning",
-                          okText: "确认",
-                          okType: "primary",
-                          onOk: () => {
-                            setComponentsList([]);
-                            setMobileComponentsList([]);
-                          },
-                        });
-                      }}
-                    >
-                      <MyIcon iconName="nova-shanchu" size={14} color="gray" />
-                    </button>
+                    {mode === "design" && (
+                      <button
+                        className="cursor-pointer p-1 flex items-center justify-center border bg-white"
+                        onClick={() => {
+                          Modal.confirm({
+                            title: "确认清空吗？",
+                            content: "清空后，当前设计的组件将被删除",
+                            type: "warning",
+                            okText: "确认",
+                            okType: "primary",
+                            onOk: () => {
+                              setComponentsList([]);
+                              setMobileComponentsList([]);
+                            },
+                          });
+                        }}
+                      >
+                        <MyIcon
+                          iconName="nova-shanchu"
+                          size={14}
+                          color="gray"
+                        />
+                      </button>
+                    )}
                   </Tooltip>
                 </div>
               </div>
@@ -449,7 +467,7 @@ const FormDesign = () => {
                                 toggleDragSort={setDragSort}
                                 onAddField={(val: any) => {
                                   if (
-                                    fieldList.find(
+                                    fields.find(
                                       (item: any) =>
                                         item?.componentId === val?.componentId
                                     )
@@ -457,21 +475,18 @@ const FormDesign = () => {
                                     message.error("该组件已添加字段");
                                     return;
                                   }
-                                  setFieldList([
-                                    ...fieldList,
-                                    {
-                                      id: uuidv4(),
-                                      fieldShowName: val.componentLabel,
-                                      fieldName: `fd_${uuidv4().replace(
-                                        /-/g,
-                                        ""
-                                      )}`,
-                                      fieldType: "varchar",
-                                      componentId: val?.componentId,
-                                      value: "",
-                                      fieldMaxLength: 255,
-                                    },
-                                  ]);
+                                  addField({
+                                    id: uuidv4(),
+                                    fieldShowName: val.componentLabel,
+                                    fieldName: `fd_${uuidv4().replace(
+                                      /-/g,
+                                      ""
+                                    )}`,
+                                    fieldType: "varchar",
+                                    componentId: val?.componentId,
+                                    value: "",
+                                    fieldMaxLength: 255,
+                                  });
                                   message.success("添加字段成功");
                                 }}
                                 onCopy={addComponent}
@@ -555,7 +570,7 @@ const FormDesign = () => {
                 </div>
               )}
               {mode === "preview" && (
-                <div className="flex-1 overflow-auto overflow-x-hidden">
+                <div className="flex-1 overflow-auto overflow-x-hidden border-2 border-gray-300">
                   <ProForm
                     submitter={{ render: () => <></> }}
                     grid

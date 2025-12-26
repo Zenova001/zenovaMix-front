@@ -10,7 +10,7 @@ import {
   ProFormText,
   ProTable,
 } from "@ant-design/pro-components";
-import { useModel } from "@umijs/max";
+import { useLocation, useModel } from "@umijs/max";
 import {
   addEdge,
   Background,
@@ -28,8 +28,10 @@ const nodeTypes = {
   inputType: InputNode,
   outputType: OutputNode,
 };
-const Relationship = (props: { currentApp: any; selectedForm: any }) => {
-  const { currentApp, selectedForm } = props;
+const Relationship = () => {
+  const { search } = useLocation();
+  const appId = new URLSearchParams(search).get("appId");
+  const { selectedObject } = useModel("object");
   const [collapsed, setCollapsed] = useState(false);
   const { initialState } = useModel("@@initialState");
   const [appListInfo, setAppListInfo] = useState<any>([]);
@@ -38,11 +40,11 @@ const Relationship = (props: { currentApp: any; selectedForm: any }) => {
   const [reactFlowInstance, setReactFlowInstance]: any = useState(null);
   const [nodes, setNodes, onNodesChange]: any = useNodesState([
     {
-      id: `${selectedForm?.id}`,
+      id: `${selectedObject?.id}`,
       position: { x: 0, y: 0 },
       data: {
-        label: selectedForm?.formName,
-        ...selectedForm,
+        label: selectedObject?.objectName,
+        ...selectedObject,
         isNotDeletable: true,
       },
       type: "inputType",
@@ -53,28 +55,8 @@ const Relationship = (props: { currentApp: any; selectedForm: any }) => {
   // 所有应用信息
   const getAllAppInfo = useCallback(async () => {
     try {
-      const res: any = await applicationApi.getApplicationInfo({
-        page: 1,
-        size: 25,
-        hrupIdList: userRBAC.hrupIdArray,
-        filterConditionList: [
-          {
-            condition: "=",
-            field: "1",
-            logicalConnectionWord: "AND",
-            value: "1",
-          },
-          {
-            condition: "=",
-            field: "status",
-            logicalConnectionWord: "AND",
-            value: "1",
-          },
-        ],
-      });
-      setAppListInfo(
-        res?.list?.flatMap((item: any) => item?.applicationModuleList ?? [])
-      );
+      const res: any = await applicationApi.getApplicationAllList();
+      setAppListInfo(res?.data.objInfoList);
     } catch (err) {
       console.log(err);
     }
@@ -142,59 +124,52 @@ const Relationship = (props: { currentApp: any; selectedForm: any }) => {
     getAllAppInfo();
   }, []);
   // 处理所有应用item
-  const handleItems = () => {
-    return (
-      appListInfo?.map((item: any) => ({
-        key: item.appModuleId,
-        label: (
-          <div className="flex items-center justify-between gap-2">
-            <span>{item?.appModuleName}</span>
-            {currentApp?.appModuleId === item?.appModuleId && (
-              <span className="text-gray-400">(当前应用)</span>
-            )}
-          </div>
-        ),
-        children: (
-          <>
-            {item?.applicationList.length ? (
-              <div className="grid grid-cols-5 gap-4">
-                {item?.applicationList
-                  ?.filter((form: any) => form?.id !== selectedForm?.id)
-                  ?.map((form: any) => (
-                    <div
-                      className={`flex flex-col items-center gap-2 ${
-                        nodes.find((node: any) => node.id === form?.id)
-                          ? "cursor-not-allowed opacity-50"
-                          : "cursor-pointer"
-                      }`}
-                      key={form?.id}
-                      draggable={
-                        nodes.find((node: any) => node.id === form?.id)
-                          ? false
-                          : true
-                      }
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData(
-                          "text/plain",
-                          JSON.stringify(form)
-                        );
-                      }}
-                    >
-                      <MyIcon iconName="nova-gform" size={30} />
-                      <p>{form?.formName}</p>
-                    </div>
-                  ))}
-              </div>
-            ) : (
-              <Empty />
-            )}
-          </>
-        ),
-      })) || []
-    );
-  };
+  const handleItems = () =>
+    appListInfo?.map((item: any) => ({
+      key: item?.id,
+      label: (
+        <div className="flex items-center justify-between gap-2">
+          <span>{item?.applicationName}</span>
+          {appId === item?.id && (
+            <span className="text-gray-400">(当前应用)</span>
+          )}
+        </div>
+      ),
+      children: (
+        <>
+          {item?.customObjectList.length ? (
+            <div className="grid grid-cols-5 gap-4">
+              {item?.customObjectList?.map((form: any) => (
+                <div
+                  className={`flex flex-col items-center gap-2 ${
+                    nodes.find((node: any) => node.id === form?.id)
+                      ? "cursor-not-allowed opacity-50"
+                      : "cursor-pointer"
+                  }`}
+                  key={form?.id}
+                  draggable={
+                    nodes.find((node: any) => node.id === form?.id)
+                      ? false
+                      : true
+                  }
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("text/plain", JSON.stringify(form));
+                  }}
+                >
+                  <MyIcon iconName="nova-gform" size={30} />
+                  <p>{form?.objectName}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Empty />
+          )}
+        </>
+      ),
+    })) || [];
   const onDragEnd = (e: any) => {
     const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+
     const node = {
       id: data.id,
       type: "outputType",
@@ -211,8 +186,8 @@ const Relationship = (props: { currentApp: any; selectedForm: any }) => {
     setEdges((eds: any) =>
       addEdge(
         {
-          id: `${selectedForm?.id}-${data?.id}`,
-          source: `${selectedForm?.id}`,
+          id: `${selectedObject?.id}-${data?.id}`,
+          source: `${selectedObject?.id}`,
           target: `${data?.id}`,
           type: "smoothstep",
           animated: true,

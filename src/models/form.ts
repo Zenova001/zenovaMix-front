@@ -150,6 +150,13 @@ export default function formModel() {
       setComponents(
         components.filter((item: any) => item?.componentId !== componentId)
       );
+      pcHistory.saveState({
+        type: "delete",
+        data: components.filter(
+          (item: any) => item?.componentId !== componentId
+        ),
+        time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+      });
       setSelectedComponent(null);
     },
     [components]
@@ -162,6 +169,13 @@ export default function formModel() {
           (item: any) => item?.componentId !== componentId
         )
       );
+      mobileHistory.saveState({
+        type: "delete",
+        data: mobileComponents.filter(
+          (item: any) => item?.componentId !== componentId
+        ),
+        time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+      });
       setSelectedComponent(null);
     },
     [mobileComponents]

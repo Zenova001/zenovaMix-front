@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import _ from "lodash";
 
 export class HistoryManager<T> {
@@ -9,7 +10,9 @@ export class HistoryManager<T> {
   private index = 0;
   constructor(maxDepth = 50) {
     this.maxStackDepth = maxDepth;
-    this.handleStack = [];
+    this.handleStack = [
+      { type: "init", data: [], time: dayjs().format("YYYY-MM-DD HH:mm:ss") },
+    ];
   }
 
   /**
@@ -36,7 +39,6 @@ export class HistoryManager<T> {
     this.index--; // 索引减一
     // 取出最后一个历史状态
     const lastState = this.handleStack[this.index]?.data ?? [];
-    console.log(lastState);
 
     return lastState;
   }
@@ -125,6 +127,7 @@ export class HistoryManager<T> {
     if (index < 0 || index >= this.handleStack.length) {
       return;
     }
+
     this.handleStack.splice(index, 1);
   }
 

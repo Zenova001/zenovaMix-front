@@ -73,17 +73,12 @@ const Left = (props: any) => {
     formDesign,
   } = useModel("form");
   const {
-    fieldList,
-    onAddField,
-    onUpdateField,
-    onDeleteField,
     dragComponent, // 解构 dragComponent，避免重复 props.dragComponent
-    componentId,
   } = props;
   const [selectedField, setSelectedField] = useState<any>(null);
   const [fieldDetailModal, setFieldDetailModal] = useState<boolean>(false);
   const history = formDesign === "pc" ? pcHistory : mobileHistory;
-
+  const { fields, addField, deleteField, updateField } = useModel("field");
   const activeHistory = useMemo(
     () => {
       const currentHistoryIndex = history?.getCurrentIndex() || 0;
@@ -94,7 +89,7 @@ const Left = (props: any) => {
 
   const historyList = useMemo(() => {
     return history?.getHistory() || [];
-  }, [history, components, mobileComponents]); // 仅 history 数组变化时重新过滤
+  }, [components, mobileComponents]); // 仅 history 数组变化时重新过滤
 
   // 4. 缓存静态 templateList（无需每次渲染重新创建）
   const templateList = useMemo(
@@ -200,7 +195,7 @@ const Left = (props: any) => {
         children: (
           <div className="h-full w-full">
             <List
-              dataSource={fieldList}
+              dataSource={fields}
               renderItem={(item: any) => (
                 <List.Item
                   className="cursor-pointer hover:shadow-md w-full shadow-sm transition-all"
@@ -226,7 +221,7 @@ const Left = (props: any) => {
                           okText: "确认",
                           okType: "danger",
                           onOk: async () => {
-                            await onDeleteField(item);
+                            await deleteField(item.fieldId);
                             message.success("删除字段成功");
                           },
                         });
@@ -261,7 +256,7 @@ const Left = (props: any) => {
               onFinish={async (values: any) => {
                 if (selectedField) {
                   if (
-                    fieldList.find(
+                    fields.find(
                       (f: any) =>
                         f.fieldName === values.fieldName &&
                         f.fieldName !== selectedField.fieldName
@@ -271,22 +266,22 @@ const Left = (props: any) => {
                     return;
                   }
                   // 编辑字段
-                  await onUpdateField({
+                  await updateField({
                     ...selectedField,
                     ...values,
                   });
                   message.success("编辑字段成功");
                 } else {
                   if (
-                    fieldList.find((f: any) => f.fieldName === values.fieldName)
+                    fields.find((f: any) => f.fieldName === values.fieldName)
                   ) {
                     message.error("字段名已存在");
                     return;
                   }
                   // 添加字段
-                  await onAddField({
+                  await addField({
                     ...values,
-                    componentId,
+                    componentId: selectedField?.componentId,
                   });
                   message.success("添加字段成功");
                 }
@@ -437,11 +432,6 @@ const Left = (props: any) => {
     ],
     [
       items,
-      fieldList,
-      onAddField,
-      onUpdateField,
-      onDeleteField,
-      componentId,
       selectedField,
       historyList,
       activeHistory,

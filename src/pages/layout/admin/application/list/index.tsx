@@ -1,4 +1,5 @@
-import { applicationApi } from "@/api/methods/application";
+import { moduleApi } from "@/api/methods/application";
+import CustomEmpty from "@/components/Empty";
 import {
   AppstoreOutlined,
   SearchOutlined,
@@ -12,11 +13,9 @@ const ApplicationListPage: React.FC = () => {
   const [appList, setAppList] = useState<any[]>([]);
   const { initialState } = useModel("@@initialState");
   const getAppList = async () => {
-    const userRBAC = initialState?.userRBAC;
-    const res: any = await applicationApi.getApplicationInfo({
+    const res: any = await moduleApi.getApplicationModuleInfo({
       page: 1,
       size: 25,
-      hrupIdList: userRBAC.hrupIdArray,
       filterConditionList: [
         {
           condition: "=",
@@ -28,11 +27,11 @@ const ApplicationListPage: React.FC = () => {
           condition: "=",
           field: "status",
           logicalConnectionWord: "AND",
-          value: "1",
+          value: "'ENABLED'",
         },
       ],
     });
-    setAppList(res?.list || []);
+    setAppList(res?.data?.list || []);
   };
   useEffect(() => {
     getAppList();
@@ -57,12 +56,12 @@ const ApplicationListPage: React.FC = () => {
             </div>
             {appList.map((item) => (
               <div
-                key={item?.categoryId}
+                key={item?.id}
                 className="hover:bg-[#E0EBFE] hover:text-[#2ea1ff] transition-all rounded-md cursor-pointer"
               >
                 <div className="p-2 flex items-center justify-center gap-1">
                   <ToolOutlined />
-                  <div className="text-center">{item?.categoryName}</div>
+                  <div className="text-center">{item?.moduleName}</div>
                 </div>
               </div>
             ))}
@@ -77,48 +76,54 @@ const ApplicationListPage: React.FC = () => {
           <div
             className="container py-2 px-4 mb-2"
             style={{ margin: "0 auto" }}
-            key={item?.categoryId}
+            key={item?.id}
           >
             <div className="flex justify-between items-center mb-4">
-              <h1 className="text-2xl font-bold">{item?.categoryName}</h1>
-              <Button size="small">查看更多</Button>
+              <h1 className="text-xl font-bold">{item?.moduleName}</h1>
+              <Button size="small" type="link">
+                查看更多
+              </Button>
             </div>
-            <div
-              className="grid gap-8"
-              style={{
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gridTemplateRows: " repeat(auto, 1fr)",
-              }}
-            >
-              {item?.applicationModuleList?.map((appItem: any) => (
-                <Card
-                  key={appItem?.appModuleId}
-                  className=" cursor-pointer app-card"
-                  onClick={() => {
-                    const { protocol, hostname, port } = window.location;
-                    window.open(
-                      `${protocol}//${hostname}:${port}` +
-                        "/sys/application/detail?appId=" +
-                        appItem?.appModuleId
-                    );
-                  }}
-                >
-                  <img
-                    src={
-                      "https://iconfont.alicdn.com/p/illus/preview_image/oqJqoaLrXBXx/fd73a23b-573c-4ac5-ad04-1f038c5216fa.png"
-                    }
-                    alt={appItem?.appModuleName}
-                    className="w-12 h-12 rounded-md"
-                  />
-                  <div className="text-sm font-medium">
-                    {appItem?.appModuleName}
-                    <p className="text-xs text-[#808080]">
-                      房产中介行业高效客户管理
-                    </p>
-                  </div>
-                </Card>
-              ))}
-            </div>
+            {item?.coApplicationDTOList?.length ? (
+              <div
+                className="grid gap-8"
+                style={{
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gridTemplateRows: " repeat(auto, 1fr)",
+                }}
+              >
+                {item?.coApplicationDTOList?.map((appItem: any) => (
+                  <Card
+                    key={appItem?.id}
+                    className=" cursor-pointer app-card"
+                    onClick={() => {
+                      const { protocol, hostname, port } = window.location;
+                      window.open(
+                        `${protocol}//${hostname}:${port}` +
+                          "/sys/application/detail?appId=" +
+                          appItem?.id
+                      );
+                    }}
+                  >
+                    <img
+                      src={
+                        "https://iconfont.alicdn.com/p/illus/preview_image/oqJqoaLrXBXx/fd73a23b-573c-4ac5-ad04-1f038c5216fa.png"
+                      }
+                      alt={appItem?.applicationName}
+                      className="w-12 h-12 rounded-md"
+                    />
+                    <div className="text-sm font-medium">
+                      {appItem?.applicationName}
+                      <p className="text-xs text-[#808080]">
+                        {appItem?.applicationDescription}
+                      </p>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <CustomEmpty description="暂无应用" />
+            )}
           </div>
         ))}
       </div>

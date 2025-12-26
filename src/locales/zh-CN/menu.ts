@@ -17,6 +17,8 @@ export default {
   "menu.system": "系统",
   "menu.system.setting": "系统设置",
   "menu.application.list": "应用列表",
+  "menu.application.module": "应用模块",
+  "menu.object.manage": "对象管理",
   "menu.message": "消息中心",
   "menu.message.data": "消息数据",
   "menu.message.template": "消息模板",

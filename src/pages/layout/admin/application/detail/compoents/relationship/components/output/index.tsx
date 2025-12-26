@@ -7,7 +7,7 @@ const OutputNode = (props: { id: string; data: any }) => {
 
   return (
     <Card variant="borderless" style={{ width: 300 }}>
-      <p className="text-center">{data?.formName}</p>
+      <p className="text-center">{data?.objectName}</p>
       <CustomHandle type="target" position={Position.Left} id={id ?? ""} />
     </Card>
   );

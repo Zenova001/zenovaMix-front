@@ -1,5 +1,6 @@
 import { applicationApi } from "@/api/methods/application";
 import { ProTable } from "@ant-design/pro-components";
+import { useLocation, useModel } from "@umijs/max";
 import { Button } from "antd";
 import { useCallback, useRef, useState } from "react";
 type GithubIssueItem = {
@@ -17,8 +18,10 @@ type GithubIssueItem = {
   updated_at: string;
   closed_at?: string;
 };
-const DataTable = (props: { selectedForm: any }) => {
-  const { selectedForm } = props;
+const DataTable = () => {
+  const { search } = useLocation();
+  const appId = new URLSearchParams(search).get("appId");
+  const { selectedObject } = useModel("object");
   const [total, setTotal] = useState(0);
   const actionRef = useRef<any>(null);
   const getFormDataList = async (sendData: any) => {
@@ -50,7 +53,7 @@ const DataTable = (props: { selectedForm: any }) => {
   return (
     <ProTable<GithubIssueItem>
       tableClassName="app-data-table"
-      columns={handleColumns(selectedForm?.customFormFieldList)}
+      columns={handleColumns(selectedObject?.customFormFieldList)}
       actionRef={actionRef}
       cardBordered
       request={async (params: any, sort, filter) => {
@@ -66,7 +69,7 @@ const DataTable = (props: { selectedForm: any }) => {
         const msg: any = await getFormDataList({
           page: params?.current,
           size: params?.pageSize,
-          tableName: selectedForm?.formFieldDataTable,
+          tableName: selectedObject?.formFieldDataTable,
           filterConditionList: finalFilter,
         });
         return {
@@ -106,7 +109,7 @@ const DataTable = (props: { selectedForm: any }) => {
         },
       }}
       dateFormatter="string"
-      headerTitle={selectedForm?.formName || "高级表格"}
+      headerTitle={selectedObject?.objectName || "高级表格"}
       toolBarRender={() => [
         <Button key="button" type="primary">
           新建

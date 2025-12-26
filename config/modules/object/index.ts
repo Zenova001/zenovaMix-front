@@ -4,9 +4,9 @@ const object = {
   icon: "crown",
   routes: [
     {
-      path: "/sys/object/form",
-      name: "form",
-      component: "./layout/admin/object/form",
+      path: "/sys/object/manage",
+      name: "manage",
+      component: "./layout/admin/object/manage",
     },
   ],
 };

@@ -1,8 +1,8 @@
-import { alovaInstance } from "@/api";
+import { alovaInstance, fileAlovaInstance } from "@/api";
 
 const applicationApi = {
   /**
-   * 获取所有应用分类信息
+   * 获取所有应用分类信息(分页)
    */
   getApplicationInfo: (params?: any) => {
     return alovaInstance.Post(
@@ -17,6 +17,15 @@ const applicationApi = {
     return alovaInstance.Get(
       `/saas/applicationModule/getApplicationModuleById`,
       { params }
+    );
+  },
+  /**
+   * 获取应用列表
+   */
+  getApplicationAllList: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coApplication/getCoApplicationListByFilterConditions",
+      params
     );
   },
   /**
@@ -58,5 +67,86 @@ const applicationApi = {
       }
     );
   },
+  /**
+   * 新增应用
+   */
+  addApplication: (params?: any) => {
+    return fileAlovaInstance.Post(
+      `/api/restful/object/coApplication/insertCoApplicationByDTO`,
+      params
+    );
+  },
+  /**
+   * 更新应用信息
+   */
+  updateApplication: (params?: any) => {
+    return fileAlovaInstance.Put(
+      "/api/restful/object/coApplication/updateCoApplicationByDTO",
+      params
+    );
+  },
+  /**
+   * 删除应用
+   */
+  deleteApplication: (params?: any) => {
+    return fileAlovaInstance.Delete(
+      `/api/restful/object/coApplication/deleteCoApplicationById?id=${params.id}`
+    );
+  },
+  /**
+   * 获取所有应用信息
+   */
+  getApplicationInfoList: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coApplication/getCoApplicationPageInfoByFilterConditions",
+      params
+    );
+  },
+  /**
+   * 获取应用信息
+   */
+  getApplicationInfoById: (params?: any) => {
+    return fileAlovaInstance.Get(
+      "/api/restful/object/coApplication/selectCoApplicationById",
+      { params }
+    );
+  },
 };
-export { applicationApi };
+const moduleApi = {
+  /**
+   * 新增应用模块信息
+   */
+  addApplicationModule: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coModule/insertCoModule",
+      params
+    );
+  },
+  /**
+   * 获取所有应用模块信息
+   */
+  getApplicationModuleInfo: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coModule/getCoModulePageInfoByFilterConditions",
+      params
+    );
+  },
+  /**
+   * 删除应用模块
+   */
+  deleteApplicationModule: (params?: any) => {
+    return fileAlovaInstance.Delete(
+      `/api/restful/object/coModule/deleteCoModuleById?id=${params.id}`
+    );
+  },
+  /**
+   * 更新应用模块信息
+   */
+  updateApplicationModule: (params?: any) => {
+    return fileAlovaInstance.Put(
+      "/api/restful/object/coModule/updateCoModule",
+      params
+    );
+  },
+};
+export { applicationApi, moduleApi };

@@ -13,6 +13,11 @@ const event = {
       name: "list",
       component: "./layout/admin/application/list",
     },
+    {
+      path: "/sys/application/module",
+      name: "module",
+      component: "./layout/admin/application/module",
+    },
   ],
 };
 export default event;

@@ -91,6 +91,16 @@ export default defineConfig({
       changeOrigin: true,
       pathRewrite: { "^/test": "" },
     },
+    "/file": {
+      target: "http://192.168.10.98:8898",
+      changeOrigin: true,
+      pathRewrite: { "^/file": "" },
+    },
+    "/img": {
+      target: "http://192.168.10.98:8898",
+      changeOrigin: true,
+      pathRewrite: { "^/img": "" },
+    },
   },
   /**
    * @name 快速热更新配置

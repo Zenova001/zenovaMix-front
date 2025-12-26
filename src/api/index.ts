@@ -1,9 +1,9 @@
 import localStorage from "@/utils/localStorage";
+import { axiosRequestAdapter } from "@alova/adapter-axios";
 import { createAlova } from "alova";
 import GlobalFetch from "alova/fetch";
 import ReactHook from "alova/react";
 import { message } from "antd";
-
 const HEADER = {
   "Content-Type": "application/json;charset=UTF-8",
   Authorization: "Bearer " + localStorage.getValue("token"),
@@ -69,7 +69,7 @@ export const testAlovaInstance = createAlova({
       ...request.config.headers,
       "Content-Type": "application/json;charset=UTF-8",
       Authorization:
-        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInBhc3N3b3JkIjoie2JjcnlwdH0kMmEkMTAkazBNcUIxZ3pxdm5NWXRTdkVraFlsZTkwTkx1b1FiNFVrd21WQlQxLzg2dk1wSnRCczhvUnkiLCJ0ZW5hbnRJZCI6MTIzNDU2NzgsImlhdCI6MTc2NTk2MTA1OCwiZXhwIjoxNzY2MDQ3NDU4fQ.LCzjD2SdwHNDbalwSip84-70uNSJ1CotN32ubU2_Vnw",
+        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInBhc3N3b3JkIjoie2JjcnlwdH0kMmEkMTAkczg2WFR0WU9MbHNFVnl3ZC52dlVDLmxqUWJ6bDczQ3Q4VHFxOWhVcGIvdkl0WkRvUWx4TFMiLCJ0ZW5hbnRJZCI6MTIzNDU2NzgsImlhdCI6MTc2NjU2NjE5NiwiZXhwIjoxNzY2NjUyNTk2fQ.lE26xnMg_Kt-UzMxnpzHNa9veaixSbcntrIWwaCiByU",
       tenantId: 12345678,
     };
   },
@@ -78,6 +78,49 @@ export const testAlovaInstance = createAlova({
       const data = await response.json();
       return Promise.resolve(data);
     },
+    onError: () => {
+      message.error("网络错误");
+    },
+  },
+});
+export const fileAlovaInstance = createAlova({
+  baseURL: "/file",
+  requestAdapter: GlobalFetch(),
+  statesHook: ReactHook,
+  beforeRequest(request) {
+    request.config.headers = {
+      ...request.config.headers,
+      Authorization:
+        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInBhc3N3b3JkIjoie2JjcnlwdH0kMmEkMTAkczg2WFR0WU9MbHNFVnl3ZC52dlVDLmxqUWJ6bDczQ3Q4VHFxOWhVcGIvdkl0WkRvUWx4TFMiLCJ0ZW5hbnRJZCI6MTIzNDU2NzgsImlhdCI6MTc2NjU2NjE5NiwiZXhwIjoxNzY2NjUyNTk2fQ.lE26xnMg_Kt-UzMxnpzHNa9veaixSbcntrIWwaCiByU",
+      tenantId: 12345678,
+    };
+  },
+  responded: {
+    onSuccess: async (response: any) => {
+      const data = await response.json();
+      return Promise.resolve(data);
+    },
+    onError: () => {
+      message.error("网络错误");
+    },
+  },
+});
+export const imgAlovaInstance = createAlova({
+  baseURL: "/img",
+  requestAdapter: axiosRequestAdapter(),
+  statesHook: ReactHook,
+  beforeRequest(request) {
+    request.config.headers = {
+      ...request.config.headers,
+      Authorization:
+        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInBhc3N3b3JkIjoie2JjcnlwdH0kMmEkMTAkczg2WFR0WU9MbHNFVnl3ZC52dlVDLmxqUWJ6bDczQ3Q4VHFxOWhVcGIvdkl0WkRvUWx4TFMiLCJ0ZW5hbnRJZCI6MTIzNDU2NzgsImlhdCI6MTc2NjU2NjE5NiwiZXhwIjoxNzY2NjUyNTk2fQ.lE26xnMg_Kt-UzMxnpzHNa9veaixSbcntrIWwaCiByU",
+      tenantId: 12345678,
+    };
+  },
+  responded: {
+    // onSuccess: (response: any) => {
+    //   return response;
+    // },
     onError: () => {
       message.error("网络错误");
     },
