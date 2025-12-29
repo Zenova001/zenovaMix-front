@@ -18,12 +18,13 @@ import {
   Form,
   Input,
   message,
+  Modal,
   Row,
   Select,
   Switch,
   Table,
 } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 // 类型定义
 interface HrupInfo {
   hrupId: string;
@@ -206,14 +207,13 @@ const indexColumns = [
 ];
 
 const BusinessObjectConfig: React.FC = () => {
-  const { selectedObject } = useModel("object");
+  const { selectedObject, FormViewList, setFormViewList } = useModel("object");
   const { search } = useLocation();
   const appId = new URLSearchParams(search).get("appId");
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [fieldData, setFieldData] = useState<any[]>([]);
   const [indexData, setIndexData] = useState<any[]>([]);
-  const [FormViewList, setFormViewList] = useState<any>({});
 
   // 保存表单数据
   const handleSave = async () => {
@@ -234,7 +234,31 @@ const BusinessObjectConfig: React.FC = () => {
       setLoading(false);
     }
   };
-
+  // 获取表单视图
+  const getFormViewList = async () => {
+    try {
+      setLoading(true);
+      const res: any = await objectApi.getFormViewList({
+        page: 1,
+        size: 10,
+        filterConditionList: [
+          {
+            field: "custom_object_id",
+            condition: "=",
+            logicalConnectionWord: "AND",
+            value: `'${selectedObject?.id}'`,
+          },
+        ],
+      });
+      if (res.code === "200") {
+        setFormViewList(res?.data?.list || []);
+      }
+    } catch (error) {
+      message.error("获取表单视图失败，请检查");
+    } finally {
+      setLoading(false);
+    }
+  };
   // 添加字段
   const addField = () => {
     setFieldData([...fieldData, { fieldName: "", fieldType: "VARCHAR" }]);
@@ -256,7 +280,9 @@ const BusinessObjectConfig: React.FC = () => {
       },
     });
   };
-
+  useEffect(() => {
+    getFormViewList();
+  }, [selectedObject?.id]);
   return (
     <div>
       <Form
@@ -510,24 +536,31 @@ const BusinessObjectConfig: React.FC = () => {
                             }
                             onFinish={async (values) => {
                               const newForm = {
-                                createTime: "",
-                                updateTime: "",
-                                coFormViewName: "",
-                                status: "DRAFT",
-                                description: "",
-                                customObjectId: "",
-                                pcViewComponentList: [],
-                                mobileViewComponentList: [],
-                                pcViewComponentMappingFieldInfoList: [],
-                                mobileViewComponentMappingFieldInfoList: [],
-                                extendConfig: {},
-                                currentViewVersion: "1.0.0",
-                                coFormViewVersionList: [],
-                                coFormViewLogList: [],
-                                ...values,
+                                coFormView: {
+                                  createTime: "",
+                                  updateTime: "",
+                                  status: "ENABLED",
+                                  customObjectId: "",
+                                  pcViewComponentList: [],
+                                  mobileViewComponentList: [],
+                                  pcViewComponentMappingFieldInfoList: [],
+                                  mobileViewComponentMappingFieldInfoList: [],
+                                  extendConfig: {},
+                                  currentViewVersion: "1.0.0",
+                                  coFormViewVersionList: [],
+                                  ...values,
+                                },
+                                formViewRelatedCoId: selectedObject?.id,
                               };
-                              const res = await formApi.addForm(newForm);
-                              console.log(res);
+                              const res: any =
+                                await objectApi.addObjectViewToApplication(
+                                  newForm
+                                );
+                              if (res.code === "200") {
+                                message.success("添加视图成功");
+                                getFormViewList();
+                                return true;
+                              }
                             }}
                           >
                             <ProForm.Group>
@@ -551,7 +584,117 @@ const BusinessObjectConfig: React.FC = () => {
                         }
                       >
                         {FormViewList.length ? (
-                          <></>
+                          <>
+                            {FormViewList.map((item: any) => (
+                              <div className="flex items-center justify-between p-1 transition-all hover:bg-[#f5f5f5] cursor-pointer">
+                                {/* 表单视图名称 */}
+                                <div>
+                                  <p className="text-[14px] font-bold">
+                                    {item.coFormViewName}
+                                  </p>
+                                  <p className="text-[12px] text-[#666]">
+                                    {item.description}
+                                  </p>
+                                  <p className="text-[12px] text-[#666]">
+                                    版本：{item.currentViewVersion}
+                                  </p>
+                                  <p className="text-[12px] text-[#666]">
+                                    创建时间：{item.createTime}
+                                  </p>
+                                  <p className="text-[12px] text-[#666]">
+                                    更新时间：{item.updateTime}
+                                  </p>
+                                </div>
+                                {/* 操作 */}
+                                <div>
+                                  <Button
+                                    type="text"
+                                    color="blue"
+                                    onClick={() => {
+                                      window.open(
+                                        `/sys/formdesign?formViewId=${item.id}&objectId=${selectedObject?.id}&appId=${appId}`
+                                      );
+                                    }}
+                                  >
+                                    设计
+                                  </Button>
+                                  <ModalForm
+                                    title="编辑表单视图"
+                                    modalProps={{
+                                      destroyOnClose: true,
+                                      closable: false,
+                                    }}
+                                    trigger={<Button type="text">编辑</Button>}
+                                    onFinish={async (values) => {
+                                      const newForm = {
+                                        coFormView: {
+                                          ...item,
+                                          ...values,
+                                        },
+                                        formViewRelatedCoId: selectedObject?.id,
+                                      };
+                                      const res: any =
+                                        await objectApi.addObjectViewToApplication(
+                                          newForm
+                                        );
+                                      if (res.code === "200") {
+                                        message.success("编辑视图成功");
+                                        getFormViewList();
+                                        return true;
+                                      }
+                                    }}
+                                  >
+                                    <ProForm.Group>
+                                      <ProFormText
+                                        initialValue={item.coFormViewName}
+                                        width="md"
+                                        name="coFormViewName"
+                                        label="表单视图名称"
+                                        rules={[
+                                          {
+                                            required: true,
+                                            message: "请输入表单视图名称",
+                                          },
+                                        ]}
+                                      />
+                                    </ProForm.Group>
+                                    <ProFormTextArea
+                                      name="description"
+                                      label="表单视图描述"
+                                      initialValue={item.description}
+                                    />
+                                  </ModalForm>
+
+                                  <Button
+                                    type="text"
+                                    danger
+                                    onClick={() =>
+                                      Modal.confirm({
+                                        title: "确认删除吗？",
+                                        okText: "确认",
+                                        okType: "danger",
+                                        onOk: async () => {
+                                          const res: any =
+                                            await objectApi.deleteFormViewToApplication(
+                                              {
+                                                id: item.id,
+                                              }
+                                            );
+                                          if (res.code === "200") {
+                                            message.success("删除视图成功");
+                                            getFormViewList();
+                                          }
+                                        },
+                                      })
+                                    }
+                                  >
+                                    删除
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                            <div></div>
+                          </>
                         ) : (
                           <CustomEmpty
                             description={"暂无表单"}

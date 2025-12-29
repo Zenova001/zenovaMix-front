@@ -285,7 +285,7 @@ const ApplicationDetailPage = () => {
                   onSearch={handleSearch}
                 />
               </div>
-              {treeData.length ? (
+              {treeData.length && selectedObject?.id ? (
                 <DirectoryTree
                   icon={null}
                   showLine

@@ -38,8 +38,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         placeholder: "请输入……",
         isHide: false,
@@ -53,13 +52,13 @@ const createFormObj = (type: string) => {
         disabled: false,
         tooltip: "",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -84,8 +83,6 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
       componentSetting: {
         isHide: false,
         span: 12,
@@ -110,13 +107,13 @@ const createFormObj = (type: string) => {
           },
         ],
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -147,8 +144,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -179,13 +175,13 @@ const createFormObj = (type: string) => {
           },
         ],
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -210,8 +206,6 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
       componentSetting: {
         isHide: false,
         span: 12,
@@ -230,13 +224,13 @@ const createFormObj = (type: string) => {
         disabledDate: "none",
         placeholder: "请选择日期时间",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -261,8 +255,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -275,13 +268,13 @@ const createFormObj = (type: string) => {
         disabled: false,
         placeholder: "请输入……", // 提示文本（默认）
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -306,8 +299,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -322,13 +314,13 @@ const createFormObj = (type: string) => {
         minDate: "",
         maxDate: "",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -353,8 +345,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -373,13 +364,13 @@ const createFormObj = (type: string) => {
           { label: "解决中", value: "processing" },
         ],
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -404,8 +395,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -414,13 +404,13 @@ const createFormObj = (type: string) => {
         disabled: false,
         placeholder: "请选择组织架构",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -445,8 +435,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -509,13 +498,13 @@ const createFormObj = (type: string) => {
           },
         ],
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -539,8 +528,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -549,13 +537,13 @@ const createFormObj = (type: string) => {
         disabled: false,
         placeholder: "请输入密码",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -580,8 +568,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -590,13 +577,13 @@ const createFormObj = (type: string) => {
         disabled: false,
         placeholder: "请输入……",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -621,8 +608,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -633,13 +619,13 @@ const createFormObj = (type: string) => {
         min: 0,
         max: 1000000,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -664,8 +650,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -677,13 +662,13 @@ const createFormObj = (type: string) => {
         min: 0,
         max: 1000000,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -708,8 +693,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -719,13 +703,13 @@ const createFormObj = (type: string) => {
         count: 5,
         allowHalf: true,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -750,8 +734,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -762,13 +745,13 @@ const createFormObj = (type: string) => {
         unCheckedChildren: "",
         checkedChildren: "",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -793,8 +776,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -806,13 +788,13 @@ const createFormObj = (type: string) => {
         type: "default",
         label: "按钮",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -837,8 +819,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -855,13 +836,13 @@ const createFormObj = (type: string) => {
         type: "canvas",
         value: "https://ant.design/",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -886,8 +867,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -899,13 +879,13 @@ const createFormObj = (type: string) => {
         type: "CODE128",
         value: "https://ant.design/",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -930,8 +910,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 12,
@@ -946,13 +925,13 @@ const createFormObj = (type: string) => {
         step: 1,
         dots: false,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -977,8 +956,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1019,13 +997,13 @@ const createFormObj = (type: string) => {
           },
         },
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -1050,8 +1028,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1065,13 +1042,13 @@ const createFormObj = (type: string) => {
         name: "file",
         pastable: true,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -1096,8 +1073,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1123,13 +1099,13 @@ const createFormObj = (type: string) => {
           },
         ],
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -1154,8 +1130,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1164,13 +1139,13 @@ const createFormObj = (type: string) => {
         disabled: false,
         columns: [],
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -1195,8 +1170,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1209,13 +1183,13 @@ const createFormObj = (type: string) => {
         },
         zoom: 15,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -1240,8 +1214,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1255,13 +1228,13 @@ const createFormObj = (type: string) => {
         type: "horizontal",
         plain: true,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -1286,8 +1259,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1295,13 +1267,13 @@ const createFormObj = (type: string) => {
         isShowLabel: true,
         disabled: false,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -1326,8 +1298,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1335,13 +1306,13 @@ const createFormObj = (type: string) => {
         isShowLabel: true,
         disabled: false,
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
@@ -1366,8 +1337,7 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: new Date(),
-      updateTime: new Date(),
+
       componentSetting: {
         isHide: false,
         span: 24,
@@ -1378,13 +1348,13 @@ const createFormObj = (type: string) => {
         objectData: [],
         emtySelectTip: "尚未选择任何对象",
       },
-      creater: {
+      creator: {
         hrupId: null,
         hrupName: "",
         hrupType: "",
         hrupImg: "",
       },
-      modifiedBy: {
+      modifier: {
         hrupId: null,
         hrupName: "",
         hrupType: "",

@@ -94,7 +94,7 @@ const applicationApi = {
     );
   },
   /**
-   * 获取所有应用信息
+   * 获取所有应用信息(分页)
    */
   getApplicationInfoList: (params?: any) => {
     return fileAlovaInstance.Post(

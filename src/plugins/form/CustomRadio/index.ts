@@ -28,7 +28,6 @@ class CustomRadio extends BaseFieldComponent {
     this.radioOptionArrayOri_simpleDataset =
       options.extendAttributes.radioOptionArrayOri_simpleDataset;
     this.radioOptionArray = options.extendAttributes.radioOptionArray;
-
     // 单选按钮特有配置（默认值 + 传入覆盖）
     this.extendAttributes = {
       type: "primary", // 按钮样式：primary（默认）、success、warning等

@@ -12,7 +12,7 @@ const objectApi = {
     );
   },
   /**
-   * 新增对象视图
+   * 新增对象
    */
   addObjectToApplication: (params?: any) => {
     return fileAlovaInstance.Post(
@@ -30,7 +30,7 @@ const objectApi = {
     );
   },
   /**
-   * 删除对象视图接口
+   * 删除对象接口
    */
   deleteObjectToApplication: (params?: any) => {
     return fileAlovaInstance.Delete(
@@ -45,6 +45,50 @@ const objectApi = {
     return fileAlovaInstance.Post(
       "/api/restful/object/customObject/getCustomObjectPageInfoByFilterConditions",
       params
+    );
+  },
+  /**
+   * 新增对象视图接口
+   */
+  addObjectViewToApplication: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coFormView/couFormViewAfterCoCreatedByDesignerDTO",
+      params
+    );
+  },
+  /**
+   * 获取表单视图列表接口
+   */
+  getFormViewList: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coFormView/getCoFormViewPageInfoByFilterConditions",
+      params
+    );
+  },
+  /**
+   * 删除表单视图接口
+   */
+  deleteFormViewToApplication: (params?: any) => {
+    return fileAlovaInstance.Delete(
+      "/api/restful/object/coFormView/deleteCoFormViewById?id=" + params.id
+    );
+  },
+  /**
+   * 根据ID获取表单视图
+   */
+  getFormViewDetailById: (params?: any) => {
+    return fileAlovaInstance.Get(
+      "/api/restful/object/coFormView/selectCoFormViewById",
+      { params }
+    );
+  },
+  /**
+   * 根据ID获取对象详情接口
+   */
+  getObjectById: (params?: any) => {
+    return fileAlovaInstance.Post(
+      `/api/restful/object/customObject/getCustomObjectWithAssociatedDataById?coId=${params.coId}`,
+      params.body
     );
   },
 };

@@ -1,4 +1,5 @@
 import { applicationApi } from "@/api/methods/application";
+import objectApi from "@/api/methods/object";
 import DynamicComponent from "@/components/DynamicComponent/application";
 import MyIcon from "@/components/MyIcon";
 import {
@@ -62,7 +63,7 @@ const Dialog = ({ open, close, ...props }: any) => {
   // 目录树
   const [treeData, setTreeData]: any = useState<GithubIssueItem[]>([]);
   // 选中表单
-  const [selectFormInfo, setSelectFormInfo]: any = useState("");
+  const [selectedObject, setSelectedObject]: any = useState(null);
   // 选中的表单数据
   const [selectedForm, setSelectedForm]: any = useState<GithubIssueItem[]>();
   // 移动端表单数据
@@ -159,16 +160,26 @@ const Dialog = ({ open, close, ...props }: any) => {
   const Application = () => {
     const getAppInfo = async () => {
       if (!appId) return;
-      const res: any = await applicationApi.getApp({
-        appModuleId: appId,
+      const res: any = await applicationApi.getApplicationInfoById({
+        id: appId,
       });
-      setAppInfo(res.data);
-      setTreeData(formatTreeData(res.data?.objectGroupInfo || []));
-      setSideBarKey(res.data?.objectGroupInfo[0]?.id || "");
-      if (res.data?.objectGroupInfo[0]?.children?.length) {
-        setSelectedForm(res.data?.objectGroupInfo[0]?.children[0]);
-      } else {
-        setSelectedForm(res.data?.objectGroupInfo[0]);
+      setAppInfo(res?.data?.objInfo || {});
+      setTreeData(
+        formatTreeData(
+          res?.data?.objInfo?.customObjectCategoryTree ||
+            res?.data?.objInfo?.customObjectList ||
+            []
+        )
+      );
+      getObjectInfo(res?.data?.objInfo?.customObjectList?.[0]?.id || {});
+    };
+    // 根据ID获取表单信息
+    const getObjectInfo = async (id: string) => {
+      const res: any = await objectApi.getObjectDetailById({
+        id,
+      });
+      if (res.code === "200") {
+        setSelectedObject(res?.data?.objInfo || {});
       }
     };
     const [hoveredDataId, setHoveredDataId] = useState<string | null>(null);
@@ -248,7 +259,7 @@ const Dialog = ({ open, close, ...props }: any) => {
         // 1. 过滤掉 icon 字段，保留其他需要的字段（如 id, formName, isGroup, hover, children）
         const { icon, ...restNode } = node;
         return {
-          title: restNode.formName, // 显示文本
+          title: restNode?.objectName || "", // 显示文本
           key: restNode.id, // 唯一标识
           ...restNode, // 透传其他字段（isGroup, hover, children 等）
           // 3. 若有子节点，递归转换（提前兼容层级结构）
@@ -279,15 +290,15 @@ const Dialog = ({ open, close, ...props }: any) => {
       if (action.key === "edit" || action.key === "view") {
         getFormFieldAndComponent({
           id: selectedData?.id || "",
-          formFiledDataTableName: selectFormInfo?.formFieldDataTable || "",
-          formLayoutDataTableName: selectFormInfo?.formLayoutDataTable || "",
+          formFiledDataTableName: selectedObject?.formFieldDataTable || "",
+          formLayoutDataTableName: selectedObject?.formLayoutDataTable || "",
         });
         setActionVisible(false);
         swiperRef.current?.swipeTo(3);
       }
     };
     const handleAddBtn = () => {
-      getFormLayout(selectFormInfo?.id || "");
+      getFormLayout(selectedObject?.id || "");
       swiperRef.current?.swipeTo(2);
     };
     // 当数据变化时更新表单值
@@ -315,7 +326,7 @@ const Dialog = ({ open, close, ...props }: any) => {
           <div className="h-full w-full overflow-y-auto overflow-x-hidden">
             <div className="h-full overflow-hidden">
               <Layout style={{ height: "100%", minHeight: "auto" }}>
-                {appInfo?.applicationList?.length ? (
+                {appInfo?.customObjectList?.length ? (
                   <>
                     <Sider
                       width="18%"
@@ -325,13 +336,13 @@ const Dialog = ({ open, close, ...props }: any) => {
                         borderRight: "1px solid rgba(253, 253, 253, 0.12)",
                       }}
                     >
-                      {selectedForm?.id && (
+                      {selectedObject?.id && (
                         <DirectoryTree
                           showLine
                           icon={null}
-                          defaultSelectedKeys={[selectedForm?.id]}
+                          defaultSelectedKeys={[selectedObject?.id]}
                           fieldNames={{
-                            title: "formName",
+                            title: "objectName",
                             key: "id",
                             children: "children",
                           }}
@@ -340,7 +351,7 @@ const Dialog = ({ open, close, ...props }: any) => {
                               return (
                                 <div className="flex items-center gap-2">
                                   <MyIcon iconName="nova-Group" />
-                                  {node.formName}
+                                  {node?.objectName || ""}
                                 </div>
                               );
                             }
@@ -350,7 +361,7 @@ const Dialog = ({ open, close, ...props }: any) => {
                                 onClick={() => onTreeNodeClick(node)}
                               >
                                 <MyIcon iconName="nova-gform" />
-                                {node.formName}
+                                {node?.objectName || ""}
                               </div>
                             );
                           }}
@@ -377,7 +388,6 @@ const Dialog = ({ open, close, ...props }: any) => {
                             actionRef={actionRef}
                             cardBordered
                             request={async (params: any, sort, filter) => {
-                              // 处理默认过滤条件：如果 filter 为空，则使用初始值
                               const finalFilter = [
                                 {
                                   condition: "=",

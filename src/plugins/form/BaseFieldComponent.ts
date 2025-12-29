@@ -15,9 +15,9 @@ interface FeComponentEvent {
 
   updateTime: Date | any;
 
-  creater: HrupObjectBriefInfo;
+  creator: HrupObjectBriefInfo;
 
-  modifiedBy: HrupObjectBriefInfo;
+  modifier: HrupObjectBriefInfo;
 
   status: string;
 
@@ -51,8 +51,8 @@ class BaseFieldComponent {
   fieldValue: string | [];
   createTime: Date | any;
   updateTime: Date | any;
-  creater: HrupObjectBriefInfo;
-  modifiedBy: HrupObjectBriefInfo;
+  creator: HrupObjectBriefInfo;
+  modifier: HrupObjectBriefInfo;
   extendAttributes: object | any;
   componentSetting:
     | object
@@ -65,33 +65,11 @@ class BaseFieldComponent {
         isShowFieldNameSyncLabel: boolean;
         disabled: boolean;
       };
-  fieldInfo:
-    | object
-    | {
-        componentId: string;
-        creater: string;
-        modifiedBy: string;
-        createTime: string;
-        updateTime: string;
-        status: number;
-        fieldType: string;
-        isValueUnique: boolean;
-        isNotNull: boolean;
-        isUnsigned: boolean;
-        fieldLength: number;
-        fieldChooseOption: [];
-        digitsNumber: number;
-        decimalPlaces: number;
-        coreFieldName: string;
-        showFieldName: string;
-        fieldComment: string;
-        defaultValue: string;
-      };
   editAuthorityArray: Array<HrupObjectBriefInfo>;
   viewAuthorityArray: Array<HrupObjectBriefInfo>;
   constructor(options: BaseFieldComponent) {
     // 公共固定属性
-    this.isPreset = false; // 非预设组件
+    this.isPreset = true; // 非预设组件
     this.componentCategory = "field"; // 组件分类：字段类
     this.componentId = options.componentId; // 组件唯一ID（必传）
     this.componentType = options.componentType; // 组件类型（必传）
@@ -99,15 +77,15 @@ class BaseFieldComponent {
     this.componentIcon = options.componentIcon; // 组件图标（必传）
     this.componentName = options.componentName;
     this.fieldValue = options.fieldValue || ""; // 组件默认值（空）
-    this.createTime = new Date(); // 创建时间（默认当前时间）
-    this.updateTime = new Date(); // 更新时间（默认当前时间）
-    this.creater = {
+    // this.createTime = new Date(); // 创建时间（默认当前时间）
+    // this.updateTime = new Date(); // 更新时间（默认当前时间）
+    this.creator = {
       hrupId: null,
       hrupName: "",
       hrupType: "",
       hrupImg: "",
     }; // 创建人（默认空）
-    this.modifiedBy = {
+    this.modifier = {
       hrupId: null,
       hrupName: "",
       hrupType: "",
@@ -127,29 +105,6 @@ class BaseFieldComponent {
       isShowFieldNameSyncLabel: true, // 标签是否同步字段名（默认同步）
       disabled: false, // 是否禁用（默认启用）
       ...options.componentSetting, // 传入的setting覆盖默认值
-    };
-
-    // 字段元信息（默认值 + 传入覆盖）
-    this.fieldInfo = {
-      componentId: null,
-      creater: null,
-      modifiedBy: null,
-      createTime: null,
-      updateTime: null,
-      status: 1, // 字段状态：1=启用（默认）
-      fieldType: null,
-      isValueUnique: false, // 值是否唯一（默认否）
-      isNotNull: false, // 是否非空（默认否）
-      isUnsigned: false, // 是否无符号（默认否）
-      fieldLength: null,
-      fieldChooseOption: [], // 选项列表（默认空）
-      digitsNumber: null,
-      decimalPlaces: null,
-      coreFieldName: null,
-      showFieldName: null,
-      fieldComment: null,
-      defaultValue: null, // 默认值（默认空）
-      ...options.fieldInfo, // 传入的fieldInfo覆盖默认值
     };
 
     // 权限配置（默认空数组）

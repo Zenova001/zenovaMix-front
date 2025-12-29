@@ -11,7 +11,9 @@ import {
   ProForm,
   ProFormDigit,
   ProFormSelect,
+  ProFormSwitch,
   ProFormText,
+  ProFormTextArea,
 } from "@ant-design/pro-components";
 import { DragOverlay } from "@dnd-kit/core";
 import { useModel } from "@umijs/max";
@@ -25,6 +27,7 @@ import {
   Modal,
   Row,
   Tabs,
+  Tooltip,
 } from "antd";
 import { createContext, memo, useId, useMemo, useState } from "react"; // 新增 memo
 import { v4 as uuidv4 } from "uuid";
@@ -78,7 +81,27 @@ const Left = (props: any) => {
   const [selectedField, setSelectedField] = useState<any>(null);
   const [fieldDetailModal, setFieldDetailModal] = useState<boolean>(false);
   const history = formDesign === "pc" ? pcHistory : mobileHistory;
-  const { fields, addField, deleteField, updateField } = useModel("field");
+  const componentsList =
+    formDesign === "pc"
+      ? components.map((item: any) => ({
+          label: item.componentLabel,
+          value: item.componentId,
+        }))
+      : mobileComponents.map((item: any) => ({
+          label: item.componentLabel,
+          value: item.componentId,
+        }));
+  const {
+    fields,
+    addField,
+    deleteField,
+    updateField,
+    pcFieldsMapping,
+    mobileFieldsMapping,
+    setPcFieldsMapping,
+    setMobileFieldsMapping,
+  } = useModel("field");
+  const [fileType, setFileType] = useState<string>("JSONB");
   const activeHistory = useMemo(
     () => {
       const currentHistoryIndex = history?.getCurrentIndex() || 0;
@@ -204,7 +227,7 @@ const Left = (props: any) => {
                     setSelectedField(item);
                     setFieldDetailModal(true);
                   }}
-                  key={item.fieldName || item.id} // 用字段唯一标识作为 key
+                  key={item?.fieldName || item.id} // 用字段唯一标识作为 key
                 >
                   <div className="w-full flex items-center justify-between">
                     {item.fieldShowName}
@@ -221,6 +244,10 @@ const Left = (props: any) => {
                           okText: "确认",
                           okType: "danger",
                           onOk: async () => {
+                            if (item.preset) {
+                              message.error("系统字段不能删除");
+                              return;
+                            }
                             await deleteField(item.fieldId);
                             message.success("删除字段成功");
                           },
@@ -254,6 +281,7 @@ const Left = (props: any) => {
                 destroyOnHidden: true,
               }}
               onFinish={async (values: any) => {
+                const { mappingComponents, ...restValues } = values;
                 if (selectedField) {
                   if (
                     fields.find(
@@ -265,12 +293,16 @@ const Left = (props: any) => {
                     message.error("字段名已存在");
                     return;
                   }
+                  if (selectedField.preset) {
+                    message.error("系统字段不能编辑");
+                    return;
+                  }
                   // 编辑字段
                   await updateField({
                     ...selectedField,
-                    ...values,
+                    ...restValues,
+                    status: values.status ? "ENABLED" : "DISABLED",
                   });
-                  message.success("编辑字段成功");
                 } else {
                   if (
                     fields.find((f: any) => f.fieldName === values.fieldName)
@@ -280,10 +312,33 @@ const Left = (props: any) => {
                   }
                   // 添加字段
                   await addField({
-                    ...values,
-                    componentId: selectedField?.componentId,
+                    ...restValues,
+                    status: values.status ? "ENABLED" : "DISABLED",
                   });
-                  message.success("添加字段成功");
+                }
+
+                if (formDesign === "pc") {
+                  setPcFieldsMapping([
+                    ...pcFieldsMapping,
+                    ...values.mappingComponents.map((item: any) => ({
+                      componentId: item.value,
+                      componentName: item.label,
+                      fieldShowName: values.fieldShowName,
+                      fieldName: values.fieldName,
+                      fieldType: values.fieldType,
+                    })),
+                  ]);
+                } else {
+                  setMobileFieldsMapping([
+                    ...mobileFieldsMapping,
+                    ...values.mappingComponents.map((item: any) => ({
+                      componentId: item.value,
+                      componentName: item.label,
+                      fieldShowName: values.fieldShowName,
+                      fieldName: values.fieldName,
+                      fieldType: values.fieldType,
+                    })),
+                  ]);
                 }
                 setFieldDetailModal(false);
               }}
@@ -294,7 +349,8 @@ const Left = (props: any) => {
                   name="fieldShowName"
                   label="字段显示名称"
                   placeholder="请输入字段显示名称"
-                  fieldProps={{ defaultValue: selectedField?.fieldShowName }}
+                  initialValue={selectedField?.fieldShowName}
+                  disabled={selectedField?.preset}
                   rules={[{ required: true, message: "请输入字段显示名称" }]}
                 />
 
@@ -303,7 +359,8 @@ const Left = (props: any) => {
                   name="fieldName"
                   label="字段名"
                   placeholder="请输入字段名"
-                  fieldProps={{ defaultValue: selectedField?.fieldName }}
+                  initialValue={selectedField?.fieldName}
+                  disabled={selectedField?.preset}
                   rules={[{ required: true, message: "请输入字段名" }]}
                 />
               </ProForm.Group>
@@ -313,23 +370,123 @@ const Left = (props: any) => {
                   name="fieldType"
                   label="字段类型"
                   placeholder="请选择字段类型"
-                  fieldProps={{ defaultValue: selectedField?.fieldType }}
+                  initialValue={selectedField?.fieldType ?? "JSONB"}
+                  disabled={selectedField?.preset}
                   options={[
                     { label: "文本", value: "varchar" },
-                    { label: "JSON", value: "jsonb" },
+                    { label: "JSONB", value: "JSONB" },
+                    {
+                      label: "整数类型",
+                      value: "INT",
+                    },
+                    {
+                      label: "长整数类型",
+                      value: "BIGINT",
+                    },
+                    {
+                      label: "小数类型",
+                      value: "NUMERIC",
+                    },
+                    {
+                      label: "Boolean类型",
+                      value: "BOOLEAN",
+                    },
+                    {
+                      label: "日期类型",
+                      value: "DATE",
+                    },
                   ]}
+                  fieldProps={{
+                    onChange: (val: string) => setFileType(val),
+                  }}
                   rules={[{ required: true, message: "请选择字段类型" }]}
                 />
+                {fileType === "JSONB" && (
+                  <ProFormDigit
+                    label="字段最大长度"
+                    name="length"
+                    width="md"
+                    min={1}
+                    disabled={selectedField?.preset}
+                    initialValue={selectedField?.length ?? 255}
+                    fieldProps={{
+                      precision: 0,
+                    }}
+                  />
+                )}
+              </ProForm.Group>
+              <ProFormTextArea
+                label="字段描述"
+                name="comment"
+                initialValue={selectedField?.comment}
+                disabled={selectedField?.preset}
+              />
+              <ProFormText
+                label="字段默认值"
+                name="defaultValue"
+                initialValue={selectedField?.defaultValue}
+                disabled={selectedField?.preset}
+              />
+              <ProForm.Group>
                 <ProFormDigit
-                  label="字段最大长度"
-                  name="fieldMaxLength"
+                  label="精度"
+                  name="precision"
                   width="md"
-                  min={255}
-                  fieldProps={{
-                    precision: 0,
-                    defaultValue: selectedField?.fieldMaxLength ?? 255,
-                  }}
-                  rules={[{ required: true, message: "请输入字段最大长度" }]}
+                  initialValue={selectedField?.precision}
+                  disabled={selectedField?.preset}
+                />
+                <ProFormDigit
+                  label="小数位数"
+                  name="scale"
+                  width="md"
+                  initialValue={selectedField?.scale}
+                  disabled={selectedField?.preset}
+                />
+              </ProForm.Group>
+              <ProFormSelect
+                label="映射组件"
+                width="md"
+                initialValue={selectedField?.componentType}
+                disabled={selectedField?.preset}
+                options={componentsList}
+                name="mappingComponents"
+                fieldProps={{
+                  labelInValue: true,
+                  mode: "multiple",
+                  maxTagCount: "responsive",
+                  maxTagPlaceholder: (omittedValues) => (
+                    <Tooltip
+                      styles={{ root: { pointerEvents: "none" } }}
+                      title={omittedValues.map(({ label }) => label).join(", ")}
+                    >
+                      <span>+更多</span>
+                    </Tooltip>
+                  ),
+                }}
+              />
+              <ProForm.Group>
+                <ProFormSwitch
+                  label="是否唯一"
+                  name="isUnique"
+                  width="md"
+                  initialValue={selectedField?.isUnique}
+                  disabled={selectedField?.preset}
+                />
+                <ProFormSwitch
+                  label="是否启用"
+                  name="status"
+                  width="md"
+                  initialValue={
+                    selectedField?.status === "ENABLED" ? true : false
+                  }
+                  disabled={selectedField?.preset}
+                />
+                <ProFormSwitch
+                  label="是否自动递增"
+                  name="autoIncrement"
+                  width="md"
+                  initialValue={selectedField?.autoIncrement}
+                  disabled={selectedField?.preset}
                 />
               </ProForm.Group>
             </ModalForm>

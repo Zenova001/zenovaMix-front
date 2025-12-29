@@ -1,3 +1,4 @@
+import objectApi from "@/api/methods/object";
 import Droppable from "@/components/Droppable";
 import ApplicationDynamicComponent from "@/components/DynamicComponent/application";
 import DynamicComponent from "@/components/DynamicComponent/design";
@@ -20,7 +21,7 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { useModel } from "@umijs/max";
+import { useLocation, useModel } from "@umijs/max";
 import { Col, Layout, message, Modal, Tooltip } from "antd";
 import dayjs from "dayjs";
 import { useCallback, useEffect, useState } from "react";
@@ -59,15 +60,31 @@ const FormDesign = () => {
     setSynchronizeComponents,
     synchronize,
   } = useModel("form");
-  const { fields, addField } = useModel("field");
+  const { fields, addField, setFields } = useModel("field");
   const [activeComponent, setActiveComponent] = useState(null);
-
   const [sortEvent, setSortEvent]: any = useState(null);
-
   const [dragSort, setDragSort] = useState<boolean>(false);
-
   const [isDrop, setIsDrop] = useState<boolean>(false);
-
+  const { search } = useLocation();
+  const formViewId = new URLSearchParams(search).get("formViewId");
+  const objectId = new URLSearchParams(search).get("objectId");
+  // 初始化字段表单json结构
+  const getFormViewJson = useCallback(async () => {
+    const res: any = await objectApi.getFormViewDetailById({
+      id: formViewId,
+    });
+    const data: any = await objectApi.getObjectById({
+      coId: objectId,
+      body: ["CustomTable"],
+    });
+    if (data.code == "200") {
+      setFields(data?.data?.customTable.ctFieldList);
+    }
+    if (res.code === "200") {
+      setComponentsList(res?.data?.objInfo?.pcViewComponentList);
+      setMobileComponentsList(res?.data?.objInfo?.mobileViewComponentList);
+    }
+  }, [formViewId]);
   // 模式
   const [mode, setMode] = useState<string>("design");
   // 初始化快捷键
@@ -81,7 +98,9 @@ const FormDesign = () => {
       shortcutManager.destroy();
     };
   }, [formDesign]);
-
+  useEffect(() => {
+    getFormViewJson();
+  }, [formViewId]);
   useEffect(() => {
     setTitle("表单设计");
   }, []);

@@ -40,43 +40,76 @@ const MacUI = () => {
   const [visible, setVisible] = useState(false);
   const [currentCategory, setCurrentCategory]: any = useState({});
   const { initialState, setInitialState } = useModel("@@initialState");
+  const [total, setTotal]: any = useState(0);
   // 系统设置
   const [sysSettingVisible, setSysSettingVisible] = useState(false);
+  const calcPageBySpan = (
+    dataList: any[],
+    pageSize: number,
+    spanKey = "span"
+  ) => {
+    // 边界处理：空数组/非法size直接返回空
+    if (!Array.isArray(dataList) || dataList.length === 0 || pageSize <= 0) {
+      return [];
+    }
+    const result = []; // 最终分页结果
+    let currentPage = []; // 当前页/当前行的元素
+    let currentTotalSpan = 0; // 当前页/行已占用的总列数
+
+    for (const item of dataList) {
+      const itemSpan = item[spanKey] || 1; // 容错：无span属性则默认占1列
+      // 核心判断：当前元素加入后，是否超过每页总列数
+      if (currentTotalSpan + itemSpan <= pageSize) {
+        // 不超列数：加入当前页，累加占用列数
+        currentPage.push(item);
+        currentTotalSpan += itemSpan;
+      } else {
+        // 超列数：当前页封存，新建一页放入当前元素
+        result.push(currentPage);
+        currentPage = [item];
+        currentTotalSpan = itemSpan;
+      }
+    }
+
+    // 处理最后一页：如果有未封存的元素，补充到结果中
+    if (currentPage.length > 0) {
+      result.push(currentPage);
+    }
+    return result;
+  };
+
   const getAppList = async () => {
-    const res: any = await applicationApi.getApplicationInfo({
+    const res: any = await applicationApi.getApplicationInfoList({
       page: 1,
       size: 25,
-      hrupIdList: initialState?.userRBAC?.hrupIdArray,
-      filterConditionList: [
-        {
-          condition: "=",
-          field: "1",
-          logicalConnectionWord: "AND",
-          value: "1",
-        },
-        {
-          condition: "=",
-          field: "status",
-          logicalConnectionWord: "AND",
-          value: "1",
-        },
-      ],
+      filterConditionList: [],
     });
+    setTotal(res?.data?.total || 0);
     setAppList(
-      [{ categoryId: "time" }]
-        .concat(res?.list || [])
-        .concat(systemApp)
-        .concat([{ categoryId: "calendar" }]) || []
+      calcPageBySpan(
+        [
+          { id: "time", span: 2 },
+          { id: "calendar", span: 4 },
+        ]
+          .concat(
+            res?.data?.list.map((item: any) => ({
+              ...item,
+              span: 1,
+            })) || []
+          )
+          .concat(systemApp),
+        38
+      )
     );
   };
   const handleSystemAppClick = (item: any) => {
-    if (item.categoryId === "sysSetting") {
+    if (item.id === "sysSetting") {
       setInitialState({
         ...initialState,
         FrontSetting: true,
       });
     }
-    if (item.categoryId === "ai") {
+    if (item.id === "ai") {
       setInitialState({
         ...initialState,
         AI: true,
@@ -89,12 +122,8 @@ const MacUI = () => {
   const handleDragEnd = (event: any) => {
     const { active, over }: any = event;
     if (active.id !== over.id) {
-      const oldIndex = appList.findIndex(
-        (item: any) => item.categoryId === active.id
-      );
-      const newIndex = appList.findIndex(
-        (item: any) => item.categoryId === over.id
-      );
+      const oldIndex = appList.findIndex((item: any) => item.id === active.id);
+      const newIndex = appList.findIndex((item: any) => item.id === over.id);
       setAppList(arrayMove(appList, oldIndex, newIndex));
     }
   };
@@ -109,6 +138,13 @@ const MacUI = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+  // 处理应用点击事件
+  const handleAppClick = (item: any) => {
+    if (!initialState?.isMobile) {
+      return history.push(`/home/macui/app?appId=${item.id}`);
+    }
+    history.push(`/home/macui/mobile/form?appId=${item.id}`);
+  };
   return (
     <div className="relative h-full home-mac">
       <Swiper
@@ -132,119 +168,92 @@ const MacUI = () => {
         simulateTouch
         style={{ height: "100%" }}
       >
-        <SwiperSlide className="mx-auto p-2 pb-7 overflow-auto">
-          <DndContext onDragEnd={handleDragEnd} sensors={sensors}>
-            <SortableContext
-              items={appList.map((item: any) => item.categoryId)}
-            >
-              <div
-                className="grid p-2 place-content-center grid-flow-row-dense container md:mx-auto md:max-w-[80%] gap-x-8 gap-10 cursor-default"
-                style={{
-                  gridTemplateColumns: "repeat(auto-fill, 60px)",
-                  gridTemplateRows: "repeat(auto-fill, 60px)",
-                  gridAutoFlow: "dense",
-                  margin: "0 auto",
-                  placeContent: "center",
-                }}
-              >
-                {appList.map((item: any) => (
-                  <SortableItem
-                    id={item.categoryId}
-                    key={item.categoryId}
-                    className={`${
-                      item.categoryId === "time" ||
-                      /[0-9]+/.test(item.categoryId)
-                        ? "col-span-2 row-span-2 w-[150px] h-[160px]"
-                        : ""
-                    } swiper-no-swiping sort-item ${
-                      item.categoryId === "calendar" &&
-                      "col-span-4 row-span-4 w-full h-full"
-                    } ${item.categoryId === "ai" && "col-span-1"}`}
-                  >
-                    {item.categoryId === "time" && (
-                      <div className="col-span-2">
-                        <Time type="page" />
-                      </div>
-                    )}
-                    {item.categoryId === "calendar" && (
-                      <div>
-                        <div className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer">
-                          <Calendar />
+        {appList.map((array: any[]) => (
+          <SwiperSlide className="mx-auto p-2 pb-7 overflow-auto">
+            <DndContext onDragEnd={handleDragEnd} sensors={sensors}>
+              <SortableContext items={array.map((item: any) => item.id)}>
+                <div
+                  className="grid p-2 place-content-center grid-flow-row-dense container md:mx-auto md:max-w-[80%] gap-x-8 gap-10 cursor-default"
+                  style={{
+                    gridTemplateColumns: "repeat(auto-fill, 60px)",
+                    gridTemplateRows: "repeat(auto-fill, 60px)",
+                    gridAutoFlow: "dense",
+                    margin: "0 auto",
+                    placeContent: "center",
+                  }}
+                >
+                  {array.map((item: any) => (
+                    <SortableItem
+                      id={item.id}
+                      key={item.id}
+                      className={`${
+                        item.id === "time"
+                          ? "col-span-2 row-span-2 w-[150px] h-[160px]"
+                          : ""
+                      } swiper-no-swiping sort-item ${
+                        item.id === "calendar" &&
+                        "col-span-4 row-span-4 w-full h-full"
+                      } ${
+                        item.id === "ai" ||
+                        (/[0-9]+/.test(item.id) && "col-span-1")
+                      }`}
+                    >
+                      {item.id === "time" && (
+                        <div className="col-span-2">
+                          <Time type="page" />
                         </div>
-                        <p className="mt-1 text-center text-white text-xs font-bold">
-                          日历
-                        </p>
-                      </div>
-                    )}
-                    {/[0-9]+/.test(item.categoryId) && (
-                      <div className="h-full relative">
-                        <div
-                          className="p-1 h-full w-full gap-2 bg-[#0000006c] border border-white border-opacity-35 bg-opacity-50 rounded-md grid grid-flow-row-dense"
-                          style={{
-                            gridTemplateColumns: "repeat(5, 1fr)",
-                            gridTemplateRows: " repeat(5, 1fr)",
-                          }}
-                          onClick={() => {
-                            setCurrentCategory(item);
-                            setVisible(true);
-                          }}
-                        >
-                          {item.applicationModuleList.map((app: any) => (
-                            <div
-                              className="flex items-center justify-center"
-                              key={app.appModuleId}
-                            >
-                              <MyIcon
-                                iconName="nova-crmxitong"
-                                size={18}
-                                key={app?.appModuleId || ""}
-                              />
-                            </div>
-                          ))}
+                      )}
+                      {item.id === "calendar" && (
+                        <div>
+                          <div className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer">
+                            <Calendar />
+                          </div>
+                          <p className="mt-1 text-center text-white text-xs font-bold">
+                            日历
+                          </p>
                         </div>
-                        <p className="text-center text-white font-bold text-xs font-[sans-serif] absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[100%]">
-                          {item?.categoryName || ""}
-                        </p>
-                      </div>
-                    )}
-                    {systemApp.find(
-                      (app) => app.categoryId === item.categoryId
-                    ) && (
-                      <div className="flex flex-col items-center justify-center">
-                        <div
-                          className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer rounded-md overflow-hidden"
-                          onClick={() => handleSystemAppClick(item)}
-                        >
-                          <img
-                            src={require(`@/assets/img/${
-                              systemApp.find(
-                                (app) => app.categoryId === item.categoryId
-                              )?.icon || ""
-                            }`)}
-                            alt="Zenova AI"
-                            className={`w-12`}
-                          />
+                      )}
+                      {/[0-9]+/.test(item.id) && (
+                        <div className="flex flex-col items-center justify-center">
+                          <div
+                            className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer rounded-md overflow-hidden"
+                            onClick={() => handleAppClick(item)}
+                          >
+                            <img className={`w-12 h-12`} alt="" />
+                          </div>
+                          <p className="mt-1 text-white text-xs font-bold">
+                            {item?.applicationName || ""}
+                          </p>
                         </div>
-                        <p className="mt-1 text-white text-xs font-bold">
-                          {systemApp.find(
-                            (app) => app.categoryId === item.categoryId
-                          )?.name || ""}
-                        </p>
-                      </div>
-                    )}
-                  </SortableItem>
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
-        </SwiperSlide>
-        <SwiperSlide>
-          <div className="h-full">Slide 2</div>
-        </SwiperSlide>
-        <SwiperSlide>
-          <div className="h-full">Slide 3</div>
-        </SwiperSlide>
-        <SwiperSlide>Slide 4</SwiperSlide>
+                      )}
+                      {systemApp.find((app) => app.id === item.id) && (
+                        <div className="flex flex-col items-center justify-center">
+                          <div
+                            className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer rounded-md overflow-hidden"
+                            onClick={() => handleSystemAppClick(item)}
+                          >
+                            <img
+                              src={require(`@/assets/img/${
+                                systemApp.find((app) => app.id === item.id)
+                                  ?.icon || ""
+                              }`)}
+                              alt="Zenova AI"
+                              className={`w-12`}
+                            />
+                          </div>
+                          <p className="mt-1 text-white text-xs font-bold">
+                            {systemApp.find((app) => app.id === item.id)
+                              ?.name || ""}
+                          </p>
+                        </div>
+                      )}
+                    </SortableItem>
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
+          </SwiperSlide>
+        ))}
       </Swiper>
       {/* 应用分类弹窗 */}
       <Modal
@@ -273,22 +282,18 @@ const MacUI = () => {
           {currentCategory.applicationModuleList?.map((app: any) => (
             <div
               className="col-span-1 row-span-1 relative overflow-visible"
-              key={app.appModuleId}
+              key={app.id}
               onClick={() => {
                 if (!initialState?.isMobile) {
-                  return history.push(
-                    `/home/macui/app?appId=${app.appModuleId}`
-                  );
+                  return history.push(`/home/macui/app?appId=${app.id}`);
                 }
-                history.push(
-                  `/home/macui/mobile/form?appId=${app.appModuleId}`
-                );
+                history.push(`/home/macui/mobile/form?appId=${app.id}`);
               }}
             >
               <div className="md:hover:-translate-y-1 transition-all duration-300 relative cursor-pointer text-center">
                 <MyIcon iconName="nova-crmxitong" size={60} />
               </div>
-              <p className="mt-1 text-center text-xs">{app.appModuleName}</p>
+              <p className="mt-1 text-center text-xs">{app.applicationName}</p>
             </div>
           ))}
         </div>

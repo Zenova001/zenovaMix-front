@@ -12,7 +12,7 @@ import { unstableSetRender } from "antd-mobile";
 import "antd-mobile/es/global/global.css";
 import { useState } from "react";
 import { autoFixContext } from "react-activation";
-import { createRoot } from "react-dom/client";
+import { creatoroot } from "react-dom/client";
 import jsxDevRuntime from "react/jsx-dev-runtime";
 import jsxRuntime from "react/jsx-runtime";
 import defaultSettings from "../config/defaultSettings";
@@ -30,7 +30,7 @@ autoFixContext(
 const isDev = process.env.NODE_ENV === "development";
 const loginPath = "/login";
 unstableSetRender((node: any, container: any) => {
-  container._reactRoot ||= createRoot(container);
+  container._reactRoot ||= creatoroot(container);
   const root = container._reactRoot;
   root.render(node);
   return async () => {
