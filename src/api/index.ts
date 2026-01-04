@@ -91,7 +91,7 @@ export const fileAlovaInstance = createAlova({
     request.config.headers = {
       ...request.config.headers,
       Authorization:
-        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInBhc3N3b3JkIjoie2JjcnlwdH0kMmEkMTAkczg2WFR0WU9MbHNFVnl3ZC52dlVDLmxqUWJ6bDczQ3Q4VHFxOWhVcGIvdkl0WkRvUWx4TFMiLCJ0ZW5hbnRJZCI6MTIzNDU2NzgsImlhdCI6MTc2NjU2NjE5NiwiZXhwIjoxNzY2NjUyNTk2fQ.lE26xnMg_Kt-UzMxnpzHNa9veaixSbcntrIWwaCiByU",
+        "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJLbmlnaHQiLCJ1c2VybmFtZSI6IktuaWdodCIsInBhc3N3b3JkIjoie2JjcnlwdH0kMmEkMTAkczg2WFR0WU9MbHNFVnl3ZC52dlVDLmxqUWJ6bDczQ3Q4VHFxOWhVcGIvdkl0WkRvUWx4TFMiLCJ0ZW5hbnRJZCI6MTIzNDU2NzgsImlhdCI6MTc2NzE3MTg4MSwiZXhwIjoxNzY3MjU4MjgxfQ.fOXr1PuhbXDMl-cPLYbDezzcla3StqFHhkD-4ewQ9DY",
       tenantId: 12345678,
     };
   },

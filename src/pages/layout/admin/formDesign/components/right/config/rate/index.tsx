@@ -124,6 +124,20 @@ const RateConfig = (props: any) => {
                 }
               />
             </Form.Item>
+            <Form.Item label="搜索条件">
+              <Switch
+                defaultValue={component.componentSetting?.search}
+                onChange={(checked) =>
+                  updateComponent({
+                    ...component,
+                    componentSetting: {
+                      ...component.componentSetting,
+                      search: checked,
+                    },
+                  })
+                }
+              />
+            </Form.Item>
             <Form.Item label="隐藏组件">
               <Switch
                 defaultValue={component.componentSetting?.isShowComponent}

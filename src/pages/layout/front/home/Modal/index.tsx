@@ -1,7 +1,13 @@
 import { applicationApi } from "@/api/methods/application";
 import objectApi from "@/api/methods/object";
-import DynamicComponent from "@/components/DynamicComponent/application";
+import AppplictionComponent from "@/components/DynamicComponent/application";
 import MyIcon from "@/components/MyIcon";
+import {
+  filterObjKeepValidKeys,
+  setComponentValueMixKey,
+  showComponetValue,
+  showFieldValue,
+} from "@/utils/obj";
 import {
   CloseOutlined,
   DeleteOutlined,
@@ -10,7 +16,11 @@ import {
   SaveOutlined,
 } from "@ant-design/icons";
 import type { ActionType } from "@ant-design/pro-components";
-import { ProTable } from "@ant-design/pro-components";
+import {
+  DrawerForm,
+  ProDescriptions,
+  ProTable,
+} from "@ant-design/pro-components";
 import {
   history,
   Navigate,
@@ -21,12 +31,15 @@ import {
 import {
   Button,
   Col,
-  Drawer,
   Empty,
+  Input,
   Layout,
+  message,
   Modal,
   Row,
+  Select,
   Space,
+  Switch,
   Tree,
 } from "antd";
 import { Form as MobileForm } from "antd-mobile";
@@ -64,42 +77,48 @@ const Dialog = ({ open, close, ...props }: any) => {
   const [treeData, setTreeData]: any = useState<GithubIssueItem[]>([]);
   // 选中表单
   const [selectedObject, setSelectedObject]: any = useState(null);
-  // 选中的表单数据
-  const [selectedForm, setSelectedForm]: any = useState<GithubIssueItem[]>();
-  // 移动端表单数据
-  const [mobileFormDataList, setMobileFormDataList]: any = useState<
-    GithubIssueItem[]
-  >([]);
-  // 移动端分页
-  const [mobilePage, setMobilePage]: any = useState(1);
-  // 活动面板
-  const [actionVisible, setActionVisible]: any = useState(false);
   // total 总数
   const [total, setTotal]: any = useState(0);
   // 详情/新增
-  const [actionType, setActionType]: any = useState<"detail" | "add">("detail");
-  // 获取表单数据
-  const getFormData = async (params: any) => {
-    const res = await getFormDataList({
-      page: mobilePage,
-      size: 10,
-      tableName: params.tableName,
-      filterConditionList: params.filterConditionList,
-    });
-    setMobileFormDataList(res.list);
-  };
-
-  const getFormDataList = async (sendData: any) => {
+  const [actionType, setActionType]: any = useState<"detail" | "add" | "">("");
+  //
+  const [actionOpen, setActionOpen]: any = useState(false);
+  // 对象表单视图信息以及字段信息
+  const [formViewAndField, setFormViewAndField]: any = useState<
+    GithubIssueItem[]
+  >([]);
+  // 新增选中的表单视图
+  const [selectedFormView, setSelectedFormView]: any = useState("");
+  // 当前过滤的表单视图
+  const [filterFormView, setFilterFormView]: any = useState([]);
+  // 边框
+  const [FormBorder, setFormBorder]: any = useState(true);
+  const getObjectDataList = async (sendData: any) => {
     // 点击目录树节点，获取表单数据
-    const res: any = await applicationApi.getFormData(sendData);
+    const res: any = await objectApi.getObjectInstancePage(sendData);
     setTotal(res?.total || 0);
     return res;
   };
   // 目录树点击事件
-  const onTreeNodeClick = (node: any) => {
-    setSelectedForm(node);
+  const onTreeNodeClick = async (node: any) => {
+    setSelectedObject(node);
     actionRef.current?.reload();
   };
+  // 获取表单结构信息以及字段信息
+  const getFormFieldAndComponent = async () => {
+    const res: any = await objectApi.getObjectById({
+      coId: selectedObject?.id || "",
+      body: ["CoFormView", "CustomTable"],
+    });
+    setFormViewAndField(res?.data || {});
+    setSelectedFormView(res?.data?.coFormViewList?.[0] || {});
+    setFilterFormView(res?.data?.coFormViewList?.[0] || []);
+  };
+  useEffect(() => {
+    if (selectedObject?.id) {
+      getFormFieldAndComponent();
+    }
+  }, [selectedObject]);
   const header = () => (
     <div className="px-2 py-1 shadow-md">
       <Row>
@@ -123,7 +142,9 @@ const Dialog = ({ open, close, ...props }: any) => {
           </div>
         </Col>
         <Col span={8}>
-          <p className="text-center text-xs">{appInfo?.appModuleName || ""}</p>
+          <p className="text-center text-xs">
+            {appInfo?.applicationName || ""}
+          </p>
         </Col>
         <Col span={8}>
           {/* 头部右侧 */}
@@ -184,41 +205,37 @@ const Dialog = ({ open, close, ...props }: any) => {
     };
     const [hoveredDataId, setHoveredDataId] = useState<string | null>(null);
     const [clickedDataId, setClickedDataId] = useState<string | null>(null);
-    const swiperRef: any = useRef(null);
-    const scrollRef: any = useRef(null);
-    const [sideBarKey, setSideBarKey] = useState<string | null>(null);
-    const [formLayout, setFormLayout]: any = useState([]);
     const [editForm] = MobileForm.useForm();
     // 选中的卡片数据
     const [selectedData, setSelectedData]: any = useState("");
     // 表单字段以及组件信息
     const [formFieldAndComponent, setFormFieldAndComponent]: any = useState({});
-    // 搜索框
-    const [searchText, setSearchText]: any = useState("");
-    // 过滤条件
-    const [filterConditionList, setFilterConditionList]: any = useState([]);
-    // 加载状态
-    const [loading, setLoading]: any = useState(false);
-    // 操作key
-    const [activeKey, setActiveKey] = useState<string | null>(null);
-    // 过滤弹窗Ref
-    const filterDropdownRef: any = useRef(null);
-
     // 详情弹窗
     const [detailItem, setDetailItem] = useState<any>(null);
     useEffect(() => {
       getAppInfo();
     }, [appId]);
     // 处理表格列
-    const handleColumns = (formFields: any) => {
+    const handleColumns = () => {
       return (
-        formFields?.map((item: any) => ({
-          title: item.fieldShowName,
-          dataIndex: item.fieldName,
-          key: item.id,
+        filterFormView?.pcViewComponentList?.map((item: any) => ({
+          title: item?.componentLabel || "",
+          dataIndex:
+            filterFormView?.pcViewComponentMappingFieldInfoList?.find(
+              (field: any) => field?.componentId === item?.componentId
+            )?.fieldName || "",
+          key:
+            filterFormView?.pcViewComponentMappingFieldInfoList?.find(
+              (field: any) => field?.componentId === item?.componentId
+            )?.fieldName || "",
           disable: item.isDisabled,
           width: 200,
           minWidth: 200,
+          formItemProps: {
+            ...item?.componentSetting,
+            label: "",
+          },
+          search: item?.componentSetting?.search,
           render: (_: any, record: any) => (
             <div
               className="w-full h-full justify-between items-center flex"
@@ -226,15 +243,35 @@ const Dialog = ({ open, close, ...props }: any) => {
               onMouseLeave={() => setHoveredDataId(null)}
             >
               {item.id + record.id === clickedDataId ? (
-                <DynamicComponent
+                <AppplictionComponent
                   type={item.componentType}
-                  componentInfo={item.componentInfo}
-                  value={record[item.fieldName]}
+                  component={item}
                   label={false}
-                  onBlur={() => setClickedDataId(null)}
                 />
               ) : (
-                record[item.fieldName]
+                <>
+                  {record.dynamicFieldValues[
+                    filterFormView?.pcViewComponentMappingFieldInfoList?.find(
+                      (field: any) => field?.componentId === item?.componentId
+                    )?.fieldName || ""
+                  ]
+                    ? showFieldValue(
+                        record.dynamicFieldValues[
+                          filterFormView?.pcViewComponentMappingFieldInfoList?.find(
+                            (field: any) =>
+                              field?.componentId === item?.componentId
+                          )?.fieldName || ""
+                        ],
+                        record.coFormView.pcViewComponentList.filter(
+                          (comp: any) => comp.componentId === item.componentId
+                        )[0]
+                      )
+                    : showComponetValue(
+                        record.coFormView.pcViewComponentList.filter(
+                          (comp: any) => comp.componentId === item.componentId
+                        )[0]
+                      )}
+                </>
               )}
               {item.id + record.id === hoveredDataId && (
                 <div
@@ -249,9 +286,17 @@ const Dialog = ({ open, close, ...props }: any) => {
               )}
             </div>
           ),
+          renderFormItem: (value: any, record: any) => (
+            <AppplictionComponent
+              type={item.componentType}
+              component={item}
+              label={false}
+            />
+          ),
         })) || []
       );
     };
+
     // 递归处理树形结构，转换为 DirectoryTree 组件需要的格式
     const formatTreeData = (rawData = []) => {
       // 递归处理（支持未来可能出现的子节点 children）
@@ -272,34 +317,28 @@ const Dialog = ({ open, close, ...props }: any) => {
       // 对原始数据数组的每个节点执行转换
       return rawData.map(transformNode);
     };
-    // 获取表单布局信息
-    const getFormLayout = async (formId: string) => {
-      const res: any = await applicationApi.getFormLayout({
-        relatedFormId: formId,
+
+    // 删除数据
+    const handleDelete = async (id: string) => {
+      Modal.confirm({
+        title: "确认删除吗？",
+        okText: "确认",
+        okType: "danger",
+        onOk: async () => {
+          if (detailItem) {
+            const res: any = await objectApi.deleteObjectInstance({
+              tableName: selectedObject?.tableName,
+              id: id,
+            });
+            if (res?.code === "200") {
+              message.success("删除成功");
+              setDetailItem(null);
+              setActionOpen(false);
+              actionRef.current?.reload();
+            }
+          }
+        },
       });
-      setFormLayout(res?.data ?? []);
-    };
-    // 获取表单字段以及组件信息
-    const getFormFieldAndComponent = async (params?: any) => {
-      const res: any = await applicationApi.getFormFieldAndComponent(params);
-      setFormFieldAndComponent(res.formFiledData ?? {});
-    };
-    // 活动面板触发
-    const handleAction = async (action: any) => {
-      setActiveKey(action.key);
-      if (action.key === "edit" || action.key === "view") {
-        getFormFieldAndComponent({
-          id: selectedData?.id || "",
-          formFiledDataTableName: selectedObject?.formFieldDataTable || "",
-          formLayoutDataTableName: selectedObject?.formLayoutDataTable || "",
-        });
-        setActionVisible(false);
-        swiperRef.current?.swipeTo(3);
-      }
-    };
-    const handleAddBtn = () => {
-      getFormLayout(selectedObject?.id || "");
-      swiperRef.current?.swipeTo(2);
     };
     // 当数据变化时更新表单值
     useEffect(() => {
@@ -337,38 +376,48 @@ const Dialog = ({ open, close, ...props }: any) => {
                       }}
                     >
                       {selectedObject?.id && (
-                        <DirectoryTree
-                          showLine
-                          icon={null}
-                          defaultSelectedKeys={[selectedObject?.id]}
-                          fieldNames={{
-                            title: "objectName",
-                            key: "id",
-                            children: "children",
-                          }}
-                          titleRender={(node: any) => {
-                            if (node.isGroup) {
-                              return (
-                                <div className="flex items-center gap-2">
-                                  <MyIcon iconName="nova-Group" />
-                                  {node?.objectName || ""}
-                                </div>
-                              );
-                            }
-                            return (
-                              <div
-                                className="flex items-center gap-2"
-                                onClick={() => onTreeNodeClick(node)}
-                              >
-                                <MyIcon iconName="nova-gform" />
-                                {node?.objectName || ""}
-                              </div>
-                            );
-                          }}
-                          draggable
-                          defaultExpandAll
-                          treeData={treeData}
-                        />
+                        <>
+                          <div className="w-full h-full bg-white p-1 rounded-md">
+                            <div className="mb-2">
+                              <Input.Search
+                                name="search"
+                                placeholder="请输入表单/分组名称"
+                                enterButton
+                              />
+                            </div>
+                            <DirectoryTree
+                              icon={null}
+                              defaultSelectedKeys={[selectedObject?.id]}
+                              fieldNames={{
+                                title: "objectName",
+                                key: "id",
+                                children: "children",
+                              }}
+                              titleRender={(node: any) => {
+                                if (node.isGroup) {
+                                  return (
+                                    <div className="flex items-center gap-2">
+                                      <MyIcon iconName="nova-Group" />
+                                      {node?.objectName || ""}
+                                    </div>
+                                  );
+                                }
+                                return (
+                                  <div
+                                    className="flex items-center gap-2"
+                                    onClick={() => onTreeNodeClick(node)}
+                                  >
+                                    <MyIcon iconName="nova-gform" />
+                                    {node?.objectName || ""}
+                                  </div>
+                                );
+                              }}
+                              draggable
+                              defaultExpandAll
+                              treeData={treeData}
+                            />
+                          </div>
+                        </>
                       )}
                     </Sider>
                     <Layout>
@@ -379,12 +428,10 @@ const Dialog = ({ open, close, ...props }: any) => {
                           overflowY: "auto",
                         }}
                       >
-                        {selectedForm ? (
+                        {selectedObject ? (
                           <ProTable<GithubIssueItem>
                             tableClassName="app-data-table"
-                            columns={handleColumns(
-                              selectedForm?.customFormFieldList || []
-                            )}
+                            columns={handleColumns()}
                             actionRef={actionRef}
                             cardBordered
                             request={async (params: any, sort, filter) => {
@@ -396,16 +443,17 @@ const Dialog = ({ open, close, ...props }: any) => {
                                   value: "1",
                                 },
                               ];
-                              const msg: any = await getFormDataList({
+                              const res: any = await getObjectDataList({
                                 page: params.current,
                                 size: params.pageSize,
-                                tableName: selectedForm?.formFieldDataTable,
+                                tableName: selectedObject?.tableName,
                                 filterConditionList: finalFilter,
                               });
+
                               return {
-                                data: msg.list,
+                                data: res?.data?.list || [],
                                 success: true,
-                                total: msg.total,
+                                total: res?.data?.total || 0,
                               };
                             }}
                             scroll={{ x: 200 * 5, y: `calc(100vh - 400px)` }}
@@ -442,15 +490,35 @@ const Dialog = ({ open, close, ...props }: any) => {
                               },
                             }}
                             dateFormatter="string"
-                            headerTitle={selectedForm?.formName || "高级表格"}
+                            headerTitle={
+                              selectedObject?.objectName || "高级表格"
+                            }
                             toolBarRender={() => [
+                              <Select
+                                key="select"
+                                style={{ width: 160 }}
+                                value={filterFormView?.id || ""}
+                                onChange={(value: any) => {
+                                  setFilterFormView(
+                                    formViewAndField?.coFormViewList?.find(
+                                      (item: any) => item?.id === value
+                                    )
+                                  );
+                                }}
+                                options={formViewAndField?.coFormViewList?.map(
+                                  (item: any) => ({
+                                    label: item?.coFormViewName || "",
+                                    value: item?.id || "",
+                                  })
+                                )}
+                              />,
                               <Button
                                 key="button"
                                 type="primary"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setDetailItem({});
                                   setActionType("add");
+                                  setActionOpen(true);
                                 }}
                               >
                                 新建
@@ -460,6 +528,7 @@ const Dialog = ({ open, close, ...props }: any) => {
                               onDoubleClick: () => {
                                 setDetailItem(record);
                                 setActionType("detail");
+                                setActionOpen(true);
                               },
                             })}
                           />
@@ -467,27 +536,42 @@ const Dialog = ({ open, close, ...props }: any) => {
                           <Empty description="暂无数据" />
                         )}
                         {/* 新增/编辑抽屉 */}
-                        <Drawer
+                        <DrawerForm
                           title={
                             <div className="flex justify-between items-center">
                               <h3>
                                 {detailItem?.data_name ??
-                                  `${selectedForm?.title}新增`}
+                                  `${selectedObject?.objectName}${
+                                    actionType === "add" ? "新增" : "编辑/详情"
+                                  }`}
                               </h3>
                               <Space>
-                                {(actionType === "add" ||
-                                  actionType === "edit") && (
-                                  <Button
-                                    type="primary"
-                                    size="small"
-                                    onClick={() => {
-                                      console.log(selectedForm);
-                                    }}
-                                  >
-                                    <SaveOutlined />
-                                    保存
-                                  </Button>
-                                )}
+                                <Switch
+                                  unCheckedChildren="无边框"
+                                  checkedChildren="边框"
+                                  value={FormBorder}
+                                  onChange={(value: any) => {
+                                    setFormBorder(value);
+                                  }}
+                                />
+                                <Select
+                                  size="small"
+                                  style={{ width: 120 }}
+                                  value={selectedFormView?.id || ""}
+                                  onChange={(value: any) => {
+                                    setSelectedFormView(
+                                      formViewAndField?.coFormViewList?.find(
+                                        (item: any) => item?.id === value
+                                      )
+                                    );
+                                  }}
+                                  options={formViewAndField?.coFormViewList?.map(
+                                    (item: any) => ({
+                                      label: item.coFormViewName,
+                                      value: item.id,
+                                    })
+                                  )}
+                                />
                                 {(actionType === "detail" ||
                                   actionType === "edit") && (
                                   <>
@@ -495,6 +579,9 @@ const Dialog = ({ open, close, ...props }: any) => {
                                       danger
                                       size="small"
                                       variant="filled"
+                                      onClick={() =>
+                                        handleDelete(detailItem?.id)
+                                      }
                                     >
                                       <DeleteOutlined />
                                       删除
@@ -508,7 +595,6 @@ const Dialog = ({ open, close, ...props }: any) => {
                                         size="small"
                                         color="cyan"
                                         onClick={() => {
-                                          console.log(selectedForm);
                                           setActionType("detail");
                                         }}
                                       >
@@ -520,7 +606,6 @@ const Dialog = ({ open, close, ...props }: any) => {
                                         type="primary"
                                         size="small"
                                         onClick={() => {
-                                          console.log(selectedForm);
                                           setActionType("edit");
                                         }}
                                       >
@@ -533,7 +618,7 @@ const Dialog = ({ open, close, ...props }: any) => {
 
                                 <Button
                                   size="small"
-                                  onClick={() => setDetailItem(null)}
+                                  onClick={() => setActionOpen(false)}
                                 >
                                   <CloseOutlined />
                                   关闭
@@ -541,16 +626,329 @@ const Dialog = ({ open, close, ...props }: any) => {
                               </Space>
                             </div>
                           }
-                          onClose={() => setDetailItem(null)}
-                          getContainer={false}
-                          maskClosable={false}
-                          closable={false}
-                          open={detailItem !== null}
-                          width={"50%"}
-                          destroyOnHidden
+                          drawerProps={{
+                            destroyOnHidden: true,
+                            onClose: () => setActionOpen(false),
+                            getContainer: false,
+                            maskClosable: false,
+                            closable: false,
+                            footer: null,
+                          }}
+                          grid
+                          width={"60%"}
+                          trigger={null}
+                          open={actionOpen}
+                          onFinish={async (values: any) => {
+                            if (actionType === "add") {
+                              const res: any =
+                                await objectApi.addObjectInstance({
+                                  coId: selectedObject?.id,
+                                  coFormViewId: selectedFormView?.id,
+                                  tableName: selectedObject?.tableName,
+                                  entity: {
+                                    coFormView: {
+                                      ...selectedFormView,
+                                      pcViewComponentList:
+                                        setComponentValueMixKey(
+                                          selectedFormView?.pcViewComponentList ||
+                                            [],
+                                          selectedFormView?.pcViewComponentMappingFieldInfoList ||
+                                            [],
+                                          values
+                                        ),
+                                    },
+                                    dynamicFields: filterObjKeepValidKeys(
+                                      values,
+                                      selectedFormView?.pcViewComponentMappingFieldInfoList?.map(
+                                        (item: any) => item.fieldName
+                                      )
+                                    ),
+                                  },
+                                });
+                              if (res.code === "200") {
+                                message.success(res.msg || "保存成功");
+                                setDetailItem(null);
+                                actionRef.current?.reload();
+                              }
+                            } else {
+                              const res: any =
+                                await objectApi.updateObjectInstance({
+                                  coId: selectedObject?.id,
+                                  coFormViewId: selectedFormView?.id,
+                                  tableName: selectedObject?.tableName,
+                                  entity: {
+                                    id: detailItem?.id,
+                                    coFormView: {
+                                      ...selectedFormView,
+                                      pcViewComponentList:
+                                        setComponentValueMixKey(
+                                          selectedFormView?.pcViewComponentList ||
+                                            [],
+                                          selectedFormView?.pcViewComponentMappingFieldInfoList ||
+                                            [],
+                                          values
+                                        ),
+                                    },
+                                    dynamicFields: filterObjKeepValidKeys(
+                                      values,
+                                      selectedFormView?.pcViewComponentMappingFieldInfoList?.map(
+                                        (item: any) => item.fieldName
+                                      )
+                                    ),
+                                  },
+                                });
+                              if (res.code === "200") {
+                                message.success(res.msg || "保存成功");
+                                setDetailItem(null);
+                                setActionOpen(false);
+                                actionRef.current?.reload();
+                              }
+                            }
+                          }}
+                          submitTimeout={2000}
+                          submitter={{
+                            render: (props: any) => (
+                              <>
+                                {actionType !== "detail" && (
+                                  <Button type="primary" onClick={props.submit}>
+                                    <SaveOutlined />
+                                    保存
+                                  </Button>
+                                )}
+                              </>
+                            ),
+                          }}
                         >
-                          {JSON.stringify(selectedForm)}
-                        </Drawer>
+                          {FormBorder ? (
+                            <>
+                              {actionType === "add" ? (
+                                <ProDescriptions
+                                  bordered
+                                  className="w-full"
+                                  column={24}
+                                  columns={selectedFormView.pcViewComponentList
+                                    ?.filter(
+                                      (item: any) =>
+                                        item.componentType !==
+                                        "custom_detailedTable"
+                                    )
+                                    .map((item: any) => ({
+                                      title: item?.componentLabel ?? "",
+                                      key: formViewAndField?.customTable?.ctFieldList?.find(
+                                        (field: any) =>
+                                          field.componentId === item.componentId
+                                      )?.fieldName,
+                                      span: item?.componentSetting?.span ?? 24,
+                                      dataIndex:
+                                        formViewAndField?.customTable?.ctFieldList?.find(
+                                          (field: any) =>
+                                            field.componentId ===
+                                            item.componentId
+                                        )?.fieldName,
+                                      copyable: true,
+                                      ellipsis: true,
+                                      render: (text: any) => (
+                                        <AppplictionComponent
+                                          type={item.componentType}
+                                          name={
+                                            selectedFormView?.pcViewComponentMappingFieldInfoList?.find(
+                                              (field: any) =>
+                                                field.componentId ===
+                                                item.componentId
+                                            )?.fieldName ?? item?.componentId
+                                          }
+                                          component={{
+                                            ...item,
+                                            componentSetting: {
+                                              ...item.componentSetting,
+                                              isShowLabel: false,
+                                            },
+                                          }}
+                                        />
+                                      ),
+                                    }))}
+                                />
+                              ) : (
+                                <ProDescriptions
+                                  bordered
+                                  className="w-full"
+                                  column={24}
+                                  columns={detailItem?.coFormView?.pcViewComponentList
+                                    ?.filter(
+                                      (item: any) =>
+                                        item.componentType !==
+                                        "custom_detailedTable"
+                                    )
+                                    .map((item: any) => ({
+                                      title: item?.componentLabel ?? "",
+                                      key: formViewAndField?.customTable?.ctFieldList?.find(
+                                        (field: any) =>
+                                          field.componentId === item.componentId
+                                      )?.fieldName,
+                                      span: item?.componentSetting?.span ?? 24,
+                                      dataIndex:
+                                        formViewAndField?.customTable?.ctFieldList?.find(
+                                          (field: any) =>
+                                            field.componentId ===
+                                            item.componentId
+                                        )?.fieldName,
+                                      copyable: true,
+                                      ellipsis: true,
+                                      render: (text: any) => (
+                                        <>
+                                          {actionType === "edit" ? (
+                                            <AppplictionComponent
+                                              type={item.componentType}
+                                              name={
+                                                selectedFormView?.pcViewComponentMappingFieldInfoList?.find(
+                                                  (field: any) =>
+                                                    field.componentId ===
+                                                    item.componentId
+                                                )?.fieldName ??
+                                                item?.componentId
+                                              }
+                                              component={{
+                                                ...item,
+                                                componentSetting: {
+                                                  ...item.componentSetting,
+                                                  isShowLabel: false,
+                                                },
+                                              }}
+                                            />
+                                          ) : (
+                                            showComponetValue(item)
+                                          )}
+                                        </>
+                                      ),
+                                    }))}
+                                />
+                              )}
+
+                              {selectedFormView.pcViewComponentList
+                                ?.filter(
+                                  (item: any) =>
+                                    item.componentType ===
+                                    "custom_detailedTable"
+                                )
+                                .map((item: any) => (
+                                  <Col
+                                    span={item?.componentSetting?.span ?? 24}
+                                    style={{
+                                      padding: 0,
+                                      marginTop: "12px",
+                                    }}
+                                  >
+                                    <AppplictionComponent
+                                      type={item.componentType}
+                                      component={item}
+                                      name={
+                                        selectedFormView?.pcViewComponentMappingFieldInfoList?.find(
+                                          (field: any) =>
+                                            field.componentId ===
+                                            item.componentId
+                                        )?.fieldName ?? item.componentId
+                                      }
+                                    />
+                                  </Col>
+                                ))}
+                            </>
+                          ) : (
+                            <>
+                              {actionType === "add" ? (
+                                <>
+                                  {selectedFormView?.pcViewComponentList?.map(
+                                    (item: any) => (
+                                      <Col
+                                        span={
+                                          item?.componentSetting?.span ?? 24
+                                        }
+                                        key={item?.componentId}
+                                      >
+                                        <AppplictionComponent
+                                          type={item?.componentType}
+                                          component={item}
+                                          name={
+                                            selectedFormView?.pcViewComponentMappingFieldInfoList?.find(
+                                              (field: any) =>
+                                                field.componentId ===
+                                                item.componentId
+                                            )?.fieldName ?? item?.componentId
+                                          }
+                                        />
+                                      </Col>
+                                    )
+                                  )}
+                                </>
+                              ) : (
+                                <>
+                                  {detailItem?.coFormView?.pcViewComponentList
+                                    ?.filter(
+                                      (item: any) =>
+                                        item.componentType !==
+                                        "custom_detailedTable"
+                                    )
+                                    ?.map((item: any) => (
+                                      <Col
+                                        span={
+                                          item?.componentSetting?.span ?? 24
+                                        }
+                                        key={item?.componentId}
+                                      >
+                                        {actionType === "edit" ? (
+                                          <AppplictionComponent
+                                            type={item?.componentType}
+                                            component={item}
+                                            name={
+                                              selectedFormView?.pcViewComponentMappingFieldInfoList?.find(
+                                                (field: any) =>
+                                                  field.componentId ===
+                                                  item.componentId
+                                              )?.fieldName ?? item?.componentId
+                                            }
+                                          />
+                                        ) : (
+                                          <div className="mb-2">
+                                            <p>
+                                              {item?.componentLabel}：
+                                              <span>
+                                                {showComponetValue(item)}
+                                              </span>
+                                            </p>
+                                          </div>
+                                        )}
+                                      </Col>
+                                    ))}
+                                  {detailItem?.coFormView?.pcViewComponentList
+                                    ?.filter(
+                                      (item: any) =>
+                                        item.componentType ===
+                                        "custom_detailedTable"
+                                    )
+                                    ?.map((item: any) => (
+                                      <Col
+                                        span={
+                                          item?.componentSetting?.span ?? 24
+                                        }
+                                        key={item?.componentId}
+                                      >
+                                        <AppplictionComponent
+                                          type={item?.componentType}
+                                          component={item}
+                                          name={
+                                            selectedFormView?.pcViewComponentMappingFieldInfoList?.find(
+                                              (field: any) =>
+                                                field.componentId ===
+                                                item.componentId
+                                            )?.fieldName ?? item?.componentId
+                                          }
+                                        />
+                                      </Col>
+                                    ))}
+                                </>
+                              )}
+                            </>
+                          )}
+                        </DrawerForm>
                       </Content>
                     </Layout>
                   </>

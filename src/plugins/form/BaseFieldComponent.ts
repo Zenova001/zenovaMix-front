@@ -64,6 +64,7 @@ class BaseFieldComponent {
         isShowLabel: boolean;
         isShowFieldNameSyncLabel: boolean;
         disabled: boolean;
+        search: boolean;
       };
   editAuthorityArray: Array<HrupObjectBriefInfo>;
   viewAuthorityArray: Array<HrupObjectBriefInfo>;
@@ -91,18 +92,17 @@ class BaseFieldComponent {
       hrupType: "",
       hrupImg: "",
     }; // 修改人（默认空）
-    this.extendAttributes = {}; // 扩展数据（默认空对象）
+    this.extendAttributes = {};
     this.componentValue = ""; // 组件默认值（空）
     this.componentEvents = []; // 组件事件绑定（默认无）
     this.componentStyles = options.componentStyles || ""; // 组件自定义样式（默认空）
     // 组件配置（默认值 + 传入覆盖）
     this.componentSetting = {
-      isHide: false, // 是否隐藏（默认显示）
       span: 12, // 布局占比（默认12/24）
       offset: 0, // 布局偏移（默认0）
       size: "default", // 组件尺寸（默认中等）
       isShowLabel: true, // 是否显示标签（默认显示）
-      isShowFieldNameSyncLabel: true, // 标签是否同步字段名（默认同步）
+      search: false, // 是否搜索（默认不搜索）
       disabled: false, // 是否禁用（默认启用）
       ...options.componentSetting, // 传入的setting覆盖默认值
     };

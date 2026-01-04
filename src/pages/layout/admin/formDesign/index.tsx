@@ -60,7 +60,13 @@ const FormDesign = () => {
     setSynchronizeComponents,
     synchronize,
   } = useModel("form");
-  const { fields, addField, setFields } = useModel("field");
+  const {
+    fields,
+    addField,
+    setFields,
+    setPcFieldsMapping,
+    setMobileFieldsMapping,
+  } = useModel("field");
   const [activeComponent, setActiveComponent] = useState(null);
   const [sortEvent, setSortEvent]: any = useState(null);
   const [dragSort, setDragSort] = useState<boolean>(false);
@@ -79,10 +85,14 @@ const FormDesign = () => {
     });
     if (data.code == "200") {
       setFields(data?.data?.customTable.ctFieldList);
-    }
-    if (res.code === "200") {
       setComponentsList(res?.data?.objInfo?.pcViewComponentList);
       setMobileComponentsList(res?.data?.objInfo?.mobileViewComponentList);
+      setPcFieldsMapping(
+        res?.data?.objInfo?.pcViewComponentMappingFieldInfoList
+      );
+      setMobileFieldsMapping(
+        res?.data?.objInfo?.mobileViewComponentMappingFieldInfoList
+      );
     }
   }, [formViewId]);
   // 模式

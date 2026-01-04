@@ -345,7 +345,6 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-
       componentSetting: {
         isHide: false,
         span: 12,

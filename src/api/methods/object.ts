@@ -91,5 +91,43 @@ const objectApi = {
       params.body
     );
   },
+  /**
+   * 获取对象实例接口
+   */
+  getObjectInstancePage: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coBaseInstance/getCbiPageInfoByFilterConditions",
+      params
+    );
+  },
+  /**
+   * 新增对象实例接口
+   */
+  addObjectInstance: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coBaseInstance/insertCoBaseInstance",
+      params
+    );
+  },
+  /**
+   * 更新对象实例接口
+   */
+  updateObjectInstance: (params?: any) => {
+    return fileAlovaInstance.Put(
+      "/api/restful/object/coBaseInstance/updateCoBaseInstance",
+      params
+    );
+  },
+  /**
+   * 删除对象实例接口
+   */
+  deleteObjectInstance: (params?: any) => {
+    return fileAlovaInstance.Delete(
+      "/api/restful/object/coBaseInstance/deleteCbiById?tableName=" +
+        params.tableName +
+        "&id=" +
+        params.id
+    );
+  },
 };
 export default objectApi;

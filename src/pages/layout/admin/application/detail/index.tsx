@@ -350,7 +350,7 @@ const ApplicationDetailPage = () => {
             style={{ flex: "1 1 auto", minHeight: "auto", overflow: "hidden" }}
           >
             <Content className="h-full">
-              {selectedObject ? (
+              {selectedObject?.id ? (
                 <PageContainer
                   tabList={[
                     {

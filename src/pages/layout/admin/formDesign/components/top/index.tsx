@@ -51,18 +51,6 @@ const Top = (props: TopProps) => {
         formViewRelatedCoId: objectId,
         formViewRelatedCtFieldList: fields,
       });
-      console.log({
-        coFormView: {
-          id: formViewId,
-          pcViewComponentList: components,
-          mobileViewComponentList: mobileComponents,
-          pcViewComponentMappingFieldInfoList: pcFieldsMapping,
-          mobileViewComponentMappingFieldInfoList: mobileFieldsMapping,
-        },
-        formViewRelatedCoId: objectId,
-        formViewRelatedCtFieldList: fields,
-      });
-
       if (res.code === "200") {
         message.success(res.msg || "保存组件成功");
       }

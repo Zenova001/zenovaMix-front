@@ -10,13 +10,11 @@ const fieldModel = () => {
   };
   // 删除字段
   const deleteField = (fieldId: string) => {
-    setFields(fields.filter((item: any) => item?.fieldId !== fieldId));
+    setFields(fields.filter((item: any) => item?.id !== fieldId));
   };
   // 更新字段
   const updateField = (field: any) => {
-    setFields(
-      fields.map((item: any) => (item.fieldId === field.fieldId ? field : item))
-    );
+    setFields(fields.map((item: any) => (item.id === field.id ? field : item)));
   };
   return {
     fields,

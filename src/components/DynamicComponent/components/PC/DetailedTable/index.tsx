@@ -50,22 +50,6 @@ const DetailedTable = (props: any) => {
           ),
         },
       });
-      // setDetailComponent({
-      //   ...detailComponent,
-      //   componentSetting: {
-      //     ...detailComponent.componentSetting,
-      //     isShowLabel: false,
-      //     columns: [...detailComponent.componentSetting?.columns, item].map(
-      //       (item: any) => ({
-      //         ...item,
-      //         componentSetting: {
-      //           ...item.componentSetting,
-      //           isShowLabel: false,
-      //         },
-      //       })
-      //     ),
-      //   },
-      // });
     }
   };
   const dragSortEnd = (result: any) => {

@@ -218,6 +218,20 @@ const TextareaConfig = (props: any) => {
                 }
               />
             </Form.Item>
+            <Form.Item label="搜索条件">
+              <Switch
+                defaultValue={component.componentSetting?.search}
+                onChange={(checked) =>
+                  updateComponent({
+                    ...component,
+                    componentSetting: {
+                      ...component.componentSetting,
+                      search: checked,
+                    },
+                  })
+                }
+              />
+            </Form.Item>
             <AddressBook
               label="查看权限"
               labelCol={{ span: 24 }}

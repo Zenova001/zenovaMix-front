@@ -12,8 +12,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:01:41.443Z",
-      updateTime: "2025-11-13T09:01:41.443Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
@@ -62,8 +61,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:06:58.745Z",
-      updateTime: "2025-11-13T09:06:58.745Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
@@ -124,8 +122,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:07:01.144Z",
-      updateTime: "2025-11-13T09:07:01.144Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
@@ -186,8 +183,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:07:37.255Z",
-      updateTime: "2025-11-13T09:07:37.255Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -259,8 +254,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:08:01.150Z",
-      updateTime: "2025-11-13T09:08:01.150Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -329,8 +322,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:08:23.733Z",
-      updateTime: "2025-11-13T09:08:23.733Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -399,8 +390,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:08:50.374Z",
-      updateTime: "2025-11-13T09:08:50.374Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -469,8 +458,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:09:08.585Z",
-      updateTime: "2025-11-13T09:09:08.585Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -539,8 +526,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:09:26.503Z",
-      updateTime: "2025-11-13T09:09:26.503Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -609,8 +594,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:09:50.701Z",
-      updateTime: "2025-11-13T09:09:50.701Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -679,8 +662,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:11:04.314Z",
-      updateTime: "2025-11-13T09:11:04.314Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
@@ -749,8 +731,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:11:40.321Z",
-      updateTime: "2025-11-13T09:11:40.321Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
@@ -819,8 +800,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:12:30.639Z",
-      updateTime: "2025-11-13T09:12:30.639Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -889,8 +868,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:11:51.769Z",
-      updateTime: "2025-11-13T09:11:51.769Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
@@ -959,8 +937,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:12:43.544Z",
-      updateTime: "2025-11-13T09:12:43.544Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1019,8 +995,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:12:53.402Z",
-      updateTime: "2025-11-13T09:12:53.402Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1104,8 +1078,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:13:39.878Z",
-      updateTime: "2025-11-13T09:13:39.878Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1174,8 +1146,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:13:56.390Z",
-      updateTime: "2025-11-13T09:13:56.390Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1253,8 +1223,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:14:16.769Z",
-      updateTime: "2025-11-13T09:14:16.769Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1323,8 +1291,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:14:16.769Z",
-      updateTime: "2025-11-13T09:14:16.769Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1393,8 +1359,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:14:49.380Z",
-      updateTime: "2025-11-13T09:14:49.380Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1472,8 +1436,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:15:36.959Z",
-      updateTime: "2025-11-13T09:15:36.959Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1557,8 +1519,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:15:55.700Z",
-      updateTime: "2025-11-13T09:15:55.700Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1636,8 +1596,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:16:19.910Z",
-      updateTime: "2025-11-13T09:16:19.910Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1715,8 +1673,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:16:09.651Z",
-      updateTime: "2025-11-13T09:16:09.651Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1794,8 +1750,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:16:30.436Z",
-      updateTime: "2025-11-13T09:16:30.436Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1858,8 +1812,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:17:10.769Z",
-      updateTime: "2025-11-13T09:17:10.769Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1928,8 +1880,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:17:10.769Z",
-      updateTime: "2025-11-13T09:17:10.769Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -1998,8 +1948,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:18:07.827Z",
-      updateTime: "2025-11-13T09:18:07.827Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2068,8 +2016,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:18:33.726Z",
-      updateTime: "2025-11-13T09:18:33.726Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2153,8 +2099,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:18:59.184Z",
-      updateTime: "2025-11-13T09:18:59.184Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2223,8 +2167,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:19:36.879Z",
-      updateTime: "2025-11-13T09:19:36.879Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2293,8 +2236,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-13T09:19:18.655Z",
-      updateTime: "2025-11-13T09:19:18.655Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2365,8 +2307,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:59:18.992Z",
-      updateTime: "2025-11-20T06:59:18.992Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2429,8 +2369,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:56:48.490Z",
-      updateTime: "2025-11-20T06:56:48.490Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2499,8 +2437,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:57:31.221Z",
-      updateTime: "2025-11-20T06:57:31.221Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2569,8 +2505,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:57:46.240Z",
-      updateTime: "2025-11-20T06:57:46.240Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2639,8 +2573,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:57:54.884Z",
-      updateTime: "2025-11-20T06:57:54.884Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2709,8 +2641,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:58:05.583Z",
-      updateTime: "2025-11-20T06:58:05.583Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2782,8 +2712,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:58:20.756Z",
-      updateTime: "2025-11-20T06:58:20.756Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2852,8 +2780,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:58:36.003Z",
-      updateTime: "2025-11-20T06:58:36.003Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2925,8 +2851,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:58:41.125Z",
-      updateTime: "2025-11-20T06:58:41.125Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -2998,8 +2922,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:58:53.257Z",
-      updateTime: "2025-11-20T06:58:53.257Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3068,8 +2990,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:59:02.560Z",
-      updateTime: "2025-11-20T06:59:02.560Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3128,8 +3048,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T06:59:34.654Z",
-      updateTime: "2025-11-20T06:59:34.654Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3192,8 +3110,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T07:00:01.410Z",
-      updateTime: "2025-11-20T07:00:01.410Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3284,8 +3200,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T07:03:11.123Z",
-      updateTime: "2025-11-20T07:03:11.123Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3354,8 +3268,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T07:03:33.268Z",
-      updateTime: "2025-11-20T07:03:33.268Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3424,8 +3336,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T07:03:37.712Z",
-      updateTime: "2025-11-20T07:03:37.712Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3494,8 +3404,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T07:03:45.527Z",
-      updateTime: "2025-11-20T07:03:45.527Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3564,8 +3472,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T07:03:59.568Z",
-      updateTime: "2025-11-20T07:03:59.568Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3634,8 +3540,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T07:04:11.779Z",
-      updateTime: "2025-11-20T07:04:11.779Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3713,8 +3617,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-20T07:04:21.572Z",
-      updateTime: "2025-11-20T07:04:21.572Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3780,8 +3682,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:10:07.905Z",
-      updateTime: "2025-11-21T07:10:07.905Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3850,8 +3750,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:10:24.910Z",
-      updateTime: "2025-11-21T07:10:24.910Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3920,8 +3818,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:10:31.532Z",
-      updateTime: "2025-11-21T07:10:31.532Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -3990,8 +3886,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:10:49.880Z",
-      updateTime: "2025-11-21T07:10:49.880Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4060,8 +3954,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:38:04.164Z",
-      updateTime: "2025-11-21T07:38:04.164Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4133,8 +4025,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:38:16.751Z",
-      updateTime: "2025-11-21T07:38:16.751Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4203,8 +4093,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:40:02.449Z",
-      updateTime: "2025-11-21T07:40:02.449Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4273,8 +4161,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:39:53.292Z",
-      updateTime: "2025-11-21T07:39:53.292Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4336,8 +4222,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:40:23.710Z",
-      updateTime: "2025-11-21T07:40:23.710Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4406,8 +4290,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:40:38.995Z",
-      updateTime: "2025-11-21T07:40:38.995Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4491,8 +4373,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:41:11.609Z",
-      updateTime: "2025-11-21T07:41:11.609Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4555,8 +4435,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:41:18.588Z",
-      updateTime: "2025-11-21T07:41:18.588Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -4592,8 +4470,6 @@ const ModuleMap: Record<string, any[]> = {
             componentEvents: [],
             componentStyles: "",
             fieldValue: "",
-            createTime: "2025-11-21T07:41:35.256Z",
-            updateTime: "2025-11-21T07:41:35.256Z",
             creator: {
               hrupId: null,
               hrupName: "",
@@ -4677,8 +4553,6 @@ const ModuleMap: Record<string, any[]> = {
             componentEvents: [],
             componentStyles: "",
             fieldValue: "",
-            createTime: "2025-11-21T07:41:46.192Z",
-            updateTime: "2025-11-21T07:41:46.192Z",
             creator: {
               hrupId: null,
               hrupName: "",
@@ -4750,8 +4624,6 @@ const ModuleMap: Record<string, any[]> = {
             componentEvents: [],
             componentStyles: "",
             fieldValue: "",
-            createTime: "2025-11-21T07:41:53.323Z",
-            updateTime: "2025-11-21T07:41:53.323Z",
             creator: {
               hrupId: null,
               hrupName: "",
@@ -4823,8 +4695,6 @@ const ModuleMap: Record<string, any[]> = {
             componentEvents: [],
             componentStyles: "",
             fieldValue: "",
-            createTime: "2025-11-21T07:42:07.869Z",
-            updateTime: "2025-11-21T07:42:07.869Z",
             creator: {
               hrupId: null,
               hrupName: "",
@@ -4885,8 +4755,6 @@ const ModuleMap: Record<string, any[]> = {
             componentEvents: [],
             componentStyles: "",
             fieldValue: "",
-            createTime: "2025-11-21T07:42:30.083Z",
-            updateTime: "2025-11-21T07:42:30.083Z",
             creator: {
               hrupId: null,
               hrupName: "",
@@ -5004,8 +4872,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:43:02.429Z",
-      updateTime: "2025-11-21T07:43:02.429Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -5067,8 +4933,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:43:02.429Z",
-      updateTime: "2025-11-21T07:43:02.429Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -5130,8 +4994,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:43:02.429Z",
-      updateTime: "2025-11-21T07:43:02.429Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -5193,8 +5055,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:43:02.429Z",
-      updateTime: "2025-11-21T07:43:02.429Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -5256,8 +5116,6 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:43:02.429Z",
-      updateTime: "2025-11-21T07:43:02.429Z",
       creator: {
         hrupId: null,
         hrupName: "",
@@ -5319,8 +5177,7 @@ const ModuleMap: Record<string, any[]> = {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-      createTime: "2025-11-21T07:44:01.739Z",
-      updateTime: "2025-11-21T07:44:01.739Z",
+
       creator: {
         hrupId: null,
         hrupName: "",
