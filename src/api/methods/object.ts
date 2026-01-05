@@ -83,7 +83,7 @@ const objectApi = {
     );
   },
   /**
-   * 根据ID获取对象详情接口
+   * 根据ID获取对象数据列表接口
    */
   getObjectById: (params?: any) => {
     return fileAlovaInstance.Post(
@@ -127,6 +127,15 @@ const objectApi = {
         params.tableName +
         "&id=" +
         params.id
+    );
+  },
+  /**
+   * 根据id查找实例详细信息接口
+   */
+  getObjectInstanceDetailById: (params?: any) => {
+    return fileAlovaInstance.Get(
+      "/api/restful/object/coBaseInstance/selectCbiById",
+      { params }
     );
   },
 };

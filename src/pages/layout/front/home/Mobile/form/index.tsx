@@ -7,14 +7,11 @@ import "./index.less";
 // 类型定义规范化（避免 any 泛滥）
 interface ObjectGroupNode {
   id: string | number;
-  formName: string;
-  formFieldDataTable?: string;
-  isGroup?: boolean;
-  hover?: boolean;
-  children?: ObjectGroupNode[];
+  objectName: string;
+  objectType: string;
   icon?: string;
-  title?: string;
-  key?: string | number;
+  tableName?: string;
+  children?: ObjectGroupNode[];
 }
 
 interface AppInfo {
@@ -38,19 +35,18 @@ const MobileHome = () => {
 
   // 3. 树形数据格式化（使用 useMemo 缓存转换结果，避免重复计算）
   const formatTreeData = useMemo(
-    () =>
-      (rawData: ObjectGroupNode[] = []) => {
-        const transformNode = (node: ObjectGroupNode): ObjectGroupNode => {
-          const { icon, ...restNode } = node;
-          return {
-            title: restNode?.formName,
-            key: restNode.id,
-            ...restNode,
-            children: restNode.children?.map(transformNode) || [],
-          };
+    () => (rawData: any) => {
+      const transformNode = (node: ObjectGroupNode): any => {
+        const { icon, ...restNode } = node;
+        return {
+          title: restNode?.objectName,
+          key: restNode.id,
+          ...restNode,
+          children: restNode?.children?.map(transformNode) ?? [restNode],
         };
-        return rawData.map(transformNode);
-      },
+      };
+      return rawData.map(transformNode);
+    },
     []
   );
 
@@ -58,9 +54,13 @@ const MobileHome = () => {
   const getAppInfo = async () => {
     if (!appId) return;
     try {
-      const res: any = await applicationApi.getApp({ appModuleId: appId });
-      setAppInfo(res?.data || {});
-      const formattedData = formatTreeData(res?.data?.objectGroupInfo || []);
+      const res: any = await applicationApi.getApplicationInfoById({
+        id: appId,
+      });
+      setAppInfo(res?.data?.objInfo || {});
+      const formattedData = formatTreeData(
+        res?.data?.objInfo?.customObjectList || []
+      );
       setTreeData(formattedData);
       // 首次加载默认选中第一个节点
       if (formattedData.length && !sideBarKey) {
@@ -98,7 +98,7 @@ const MobileHome = () => {
           onChange={(key) => setSideBarKey(key as string)}
         >
           {treeData.map((item) => (
-            <SideBar.Item key={item.id} title={item.formName} />
+            <SideBar.Item key={item?.id} title={item?.objectName} />
           ))}
         </SideBar>
       </div>
@@ -110,14 +110,13 @@ const MobileHome = () => {
             {activeSideBarItem.children?.length ? (
               <TreeSelect
                 fieldNames={{
-                  label: "formName",
+                  label: "objectName",
                   value: "id",
                   children: "children",
                 }}
                 onChange={(value, ext) => {
-                  if (!value || !ext?.options?.[0]?.formFieldDataTable) return;
                   history.push(
-                    `/home/${uiType}/mobile/data?appId=${appId}&formId=${value}&tableName=${ext.options[0].formFieldDataTable}`
+                    `/home/${uiType}/mobile/data?appId=${appId}&objectId=${ext?.options?.[0]?.id}&tableName=${ext?.options?.[0]?.tableName}`
                   );
                 }}
                 options={activeSideBarItem.children}

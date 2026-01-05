@@ -1,26 +1,27 @@
-import { applicationApi } from "@/api/methods/application";
+import objectApi from "@/api/methods/object";
 import MyIcon from "@/components/MyIcon";
+import { showComponetValue } from "@/utils/obj";
 import { history, useLocation, useParams } from "@umijs/max";
-import { Spin } from "antd";
+import { Card, Spin } from "antd";
 import {
   ActionSheet,
-  Card,
   ErrorBlock,
   Grid,
+  JumboTabs,
   Button as MobileButton,
   Dropdown as MobileDropdown,
   Modal as MobileModal,
-  Tag as MobileTag,
   SearchBar,
   Selector,
+  Toast,
 } from "antd-mobile";
 import { useEffect, useRef, useState } from "react";
-
+import "./index.less";
 const MobileData = () => {
   const { uiType } = useParams();
   const { search } = useLocation();
   const tableName = new URLSearchParams(search).get("tableName");
-  const formId = new URLSearchParams(search).get("formId");
+  const objectId = new URLSearchParams(search).get("objectId");
   const filterDropdownRef = useRef<any>(null);
   const [total, setTotal] = useState(0);
   const scrollRef = useRef<any>(null);
@@ -29,24 +30,36 @@ const MobileData = () => {
   const [actionVisible, setActionVisible] = useState<boolean>(false);
   const [selectedData, setSelectedData] = useState<any>({});
   const [allFieldDatabaseInfo, setAllFieldDatabaseInfo] = useState<any>([]);
+  // 当前表单视图
+  const [currentFormView, setCurrentFormView] = useState<any>({});
+  // 对象关联信息
+  const [objectAssociatedInfo, setObjectAssociatedInfo] = useState<any>([]);
   // 移动端分页
   const [mobilePage, setMobilePage]: any = useState(1);
   // 获取表单数据
   const getFormDataList = async (params: any) => {
-    const res: any = await applicationApi.getFormData(params);
-    setTotal(res?.total || 0);
-    setMobileFormDataList([...mobileFormDataList, ...(res?.list || [])]);
+    setLoading(true);
+    const res: any = await objectApi.getObjectInstancePage(params);
+    setTotal(res?.data?.total || 0);
+
+    setMobileFormDataList((prev: any) => [...prev, ...(res?.data?.list || [])]);
+    setLoading(false);
   };
-  // 获取表单布局信息
-  const getFormLayout = async (formId: string) => {
-    const res: any = await applicationApi.getFormLayout({
-      relatedFormId: formId,
+  // 获取对象关联信息
+  const getObjectAssociatedInfo = async () => {
+    const res: any = await objectApi.getObjectById({
+      coId: objectId,
+      body: ["CoFormView", "CustomTable"],
     });
-    setAllFieldDatabaseInfo(
-      JSON.parse(res?.data[0]?.layoutInfo)?.allFieldDatabaseInfo || []
-    );
+    setObjectAssociatedInfo(res?.data || null);
+    setCurrentFormView(res?.data?.coFormViewList?.[0] || {});
   };
   useEffect(() => {
+    getObjectAssociatedInfo();
+  }, [objectId]);
+  useEffect(() => {
+    if (!currentFormView?.id) return;
+    setMobileFormDataList([]);
     getFormDataList({
       page: mobilePage,
       size: 10,
@@ -58,13 +71,18 @@ const MobileData = () => {
           logicalConnectionWord: "AND",
           value: "1",
         },
+        {
+          condition: "=",
+          field: "co_form_view_id",
+          logicalConnectionWord: "AND",
+          value: currentFormView?.id || "''",
+        },
       ],
     });
-    getFormLayout(formId || "");
-  }, [tableName]);
+  }, [currentFormView]);
   return (
-    <div className="h-full flex flex-col overflow-x-hidden">
-      <div className="sticky flex justify-between top-0 bg-white p-2 gap-2 items-center">
+    <div className="h-full flex flex-col overflow-x-hidden mobile-form-data-box">
+      <div className="flex sticky top-0 justify-between bg-white p-2 gap-2 items-center z-10">
         <SearchBar placeholder="请输入内容" className="flex-1" />
         <MobileDropdown ref={filterDropdownRef}>
           <MobileDropdown.Item
@@ -138,134 +156,181 @@ const MobileData = () => {
           </MobileDropdown.Item>
         </MobileDropdown>
       </div>
-      {/* 数据列表 */}
-      <div
-        className="p-2 flex-1 bg-gray-100 space-y-2 overflow-x-hidden relative"
-        ref={scrollRef}
-        onScroll={async () => {
-          if (total === mobileFormDataList?.length) return;
-          if (
-            scrollRef.current?.scrollTop +
-              scrollRef.current?.clientHeight +
-              50 >=
-            scrollRef.current?.scrollHeight
-          ) {
-            setLoading(true);
-            await getFormDataList({
-              page: mobilePage + 1,
-              size: 10,
-              tableName: tableName || "",
-              filterConditionList: [
-                {
-                  condition: "=",
-                  field: "1",
-                  logicalConnectionWord: "AND",
-                  value: "1",
-                },
-              ],
-            });
-            setMobilePage(mobilePage + 1);
-            setLoading(false);
-          }
-        }}
-      >
-        {mobileFormDataList?.length === 0 && (
-          <div>
-            <ErrorBlock
-              status="empty"
-              style={{
-                width: "100%",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              fullPage
-            />
-          </div>
-        )}
-        {mobileFormDataList?.map((data: any) => (
-          <Card
-            title={
-              <div className="flex items-center gap-2">
-                <span className="text-stone-800">{data?.data_name ?? ""}</span>
-                <MobileTag color={data?.status === "1" ? "success" : "warning"}>
-                  {data?.status === "1" ? "有效" : "无效"}
-                </MobileTag>
-              </div>
-            }
-            key={data.id}
-            onClick={() => {
-              setActionVisible(true);
-              setSelectedData(data);
+      <div className="flex-1 overflow-auto">
+        {currentFormView?.id && (
+          <JumboTabs
+            activeKey={currentFormView?.id}
+            onChange={(key: string) => {
+              setCurrentFormView(
+                objectAssociatedInfo?.coFormViewList?.find(
+                  (item: any) => item?.id === key
+                ) || {}
+              );
             }}
           >
-            <Grid columns={2} gap={8}>
-              {allFieldDatabaseInfo?.map((item: any) => (
-                <Grid.Item span={1} key={item?.coreFieldName}>
-                  <div>
-                    <span className="text-stone-800">
-                      {item?.showFieldName ?? ""}：
-                    </span>
-                    <span className="text-black">
-                      {data[item?.coreFieldName ?? ""]}
-                    </span>
-                  </div>
-                </Grid.Item>
-              ))}
-            </Grid>
-          </Card>
-        ))}
-        <ActionSheet
-          visible={actionVisible}
-          actions={[
-            {
-              text: "查看",
-              key: "view",
-              onClick: () =>
-                history.push(
-                  `/home/${uiType}/mobile/detail?formId=${formId}&tableName=${tableName}&id=${selectedData.id}`
-                ),
-            },
-            {
-              text: "修改",
-              key: "edit",
-              onClick: () =>
-                history.push(
-                  `/home/${uiType}/mobile/edit?formId=${formId}&tableName=${tableName}&id=${selectedData.id}`
-                ),
-            },
-            {
-              text: "删除",
-              key: "delete",
-              danger: true,
-              onClick: () =>
-                MobileModal.confirm({
-                  content: (
-                    <p className="text-center">
-                      是否删除
-                      <span className="text-red-500">
-                        {/* {selectedData?.data_name} */}
-                      </span>
-                      这条数据
-                    </p>
-                  ),
-                  onConfirm: async () => {
-                    console.log(1);
-                  },
-                }),
-            },
-          ]}
-          onClose={() => setActionVisible(false)}
-        />
+            {objectAssociatedInfo?.coFormViewList?.map((item: any) => (
+              <JumboTabs.Tab
+                title={item?.coFormViewName ?? ""}
+                description={""}
+                key={item?.id ?? ""}
+              >
+                {/* 数据列表 */}
+                <div
+                  className="p-2 bg-gray-100 h-full space-y-2 relative overflow-auto"
+                  ref={scrollRef}
+                  onScroll={async () => {
+                    if (total === mobileFormDataList?.length) return;
+                    if (
+                      scrollRef.current?.scrollTop +
+                        scrollRef.current?.clientHeight +
+                        50 >=
+                      scrollRef.current?.scrollHeight
+                    ) {
+                      setLoading(true);
+                      await getFormDataList({
+                        page: mobilePage + 1,
+                        size: 10,
+                        tableName: tableName || "",
+                        filterConditionList: [
+                          {
+                            condition: "=",
+                            field: "1",
+                            logicalConnectionWord: "AND",
+                            value: "1",
+                          },
+                        ],
+                      });
+                      setMobilePage(mobilePage + 1);
+                      setLoading(false);
+                    }
+                  }}
+                >
+                  {mobileFormDataList?.length === 0 && (
+                    <div>
+                      <ErrorBlock
+                        status="empty"
+                        style={{
+                          width: "100%",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                        fullPage
+                      />
+                    </div>
+                  )}
+                  {mobileFormDataList?.map((data: any, index: number) => (
+                    <Card
+                      title={
+                        <div className="flex items-center gap-2">
+                          <span className="text-stone-800">
+                            {data?.dataName ?? ""}
+                          </span>
+                        </div>
+                      }
+                      key={index}
+                      onClick={() => {
+                        setActionVisible(true);
+                        setSelectedData(data);
+                      }}
+                    >
+                      <Grid columns={2} gap={8}>
+                        {currentFormView?.mobileViewComponentList?.map(
+                          (item: any) => (
+                            <Grid.Item span={1} key={item?.componentId}>
+                              <div>
+                                <span className="text-stone-800">
+                                  {item?.componentLabel ?? ""}：
+                                </span>
+                                <span className="text-black">
+                                  {showComponetValue(
+                                    data?.coFormView?.mobileViewComponentList?.filter(
+                                      (comp: any) =>
+                                        comp?.componentId === item?.componentId
+                                    )?.[0]
+                                  )}
+                                </span>
+                              </div>
+                            </Grid.Item>
+                          )
+                        )}
+                      </Grid>
+                    </Card>
+                  ))}
+                  <ActionSheet
+                    visible={actionVisible}
+                    actions={[
+                      {
+                        text: "查看",
+                        key: "view",
+                        onClick: () =>
+                          history.push(
+                            `/home/${uiType}/mobile/detail?objectId=${objectId}&tableName=${tableName}&id=${selectedData.id}`
+                          ),
+                      },
+                      {
+                        text: "修改",
+                        key: "edit",
+                        onClick: () =>
+                          history.push(
+                            `/home/${uiType}/mobile/edit?objectId=${objectId}&tableName=${tableName}&id=${selectedData.id}`
+                          ),
+                      },
+                      {
+                        text: "删除",
+                        key: "delete",
+                        danger: true,
+                        onClick: () => {
+                          MobileModal.confirm({
+                            content: (
+                              <p className="text-center">
+                                是否删除
+                                <span className="text-red-500"></span>
+                                这条数据
+                              </p>
+                            ),
+                            onConfirm: async () => {
+                              const res: any =
+                                await objectApi.deleteObjectInstance({
+                                  tableName: tableName,
+                                  id: selectedData.id,
+                                });
+                              if (res?.code === "200") {
+                                Toast.show({
+                                  icon: "success",
+                                  duration: 8500,
+                                  maskClickable: false,
+                                  content: "删除成功",
+                                });
+                                setActionVisible(false);
+                                setMobileFormDataList(
+                                  mobileFormDataList?.filter(
+                                    (item: any) => item.id !== selectedData.id
+                                  )
+                                );
+                              }
+                            },
+                          });
+                        },
+                      },
+                    ]}
+                    onAction={() => setActionVisible(false)}
+                    onClose={() => setActionVisible(false)}
+                  />
+                </div>
+              </JumboTabs.Tab>
+            ))}
+          </JumboTabs>
+        )}
       </div>
 
-      <div className="sticky flex items-center justify-center bottom-0 p-2 bg-white">
+      <div className=" flex items-center justify-center bottom-0 p-2 bg-white">
         <MobileButton
           block
           color="primary"
           onClick={() =>
-            history.push(`/home/${uiType}/mobile/add?formId=${formId}`)
+            history.push(`/home/${uiType}/mobile/add?objectId=${objectId}`)
           }
         >
           新增

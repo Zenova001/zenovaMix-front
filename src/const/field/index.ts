@@ -15,4 +15,11 @@ const defaultField = [
   "modifier",
   "invisible_peoples",
 ];
+export const showField = [
+  "create_time",
+  "update_time",
+  "creator",
+  "modifier",
+  "invisible_peoples",
+];
 export default defaultField;

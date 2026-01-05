@@ -574,6 +574,7 @@ const componentMapMobile: Record<string, any> = {
     const [visible, setVisible] = useState(false);
     return (
       <MobileForm.Item
+        name={props.name}
         label={
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props.componentInfo?.componentLabel
@@ -606,10 +607,12 @@ const componentMapMobile: Record<string, any> = {
   },
   custom_inputNumber: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props.componentInfo?.componentLabel
       }
+      initialValue={props?.componentInfo?.componentValue}
     >
       <MobileInput
         {...props?.componentInfo?.componentSetting}
@@ -622,10 +625,12 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_inputTextarea: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props.componentInfo?.componentLabel
       }
+      initialValue={props?.componentInfo?.componentValue}
     >
       <MobileTextArea
         {...props?.componentInfo?.componentSetting}
@@ -637,10 +642,12 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_inputMoney: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props.componentInfo?.componentLabel
       }
+      initialValue={props?.componentInfo?.componentValue}
     >
       <div className="flex items-center justify-center">
         <span className="text-[14px] text-[#666] mr-2">
@@ -682,10 +689,12 @@ const componentMapMobile: Record<string, any> = {
 
     return (
       <MobileForm.Item
+        name={props.name}
         label={
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props.componentInfo?.componentLabel
         }
+        initialValue={props?.componentInfo?.componentValue}
       >
         <MobileCheckbox.Group
           defaultValue={props?.componentInfo?.componentSetting.defaultValue}
@@ -704,10 +713,12 @@ const componentMapMobile: Record<string, any> = {
   custom_radio: (props: any) => {
     return (
       <MobileForm.Item
+        name={props.name}
         label={
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props.componentInfo?.componentLabel
         }
+        initialValue={props?.componentInfo?.componentValue}
       >
         <MobileCheckList
           defaultValue={props?.componentInfo?.componentSetting.defaultValue}
@@ -734,6 +745,7 @@ const componentMapMobile: Record<string, any> = {
     const [searchText, setSearchText] = useState("");
     return (
       <MobileForm.Item
+        name={props.name}
         label={
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props.componentInfo?.componentLabel
@@ -859,6 +871,7 @@ const componentMapMobile: Record<string, any> = {
 
     return (
       <MobileForm.Item
+        name={props.name}
         label={
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props.componentInfo.componentLabel
@@ -909,6 +922,7 @@ const componentMapMobile: Record<string, any> = {
     }, []);
     return (
       <MobileForm.Item
+        name={props.name}
         label={
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props?.componentInfo?.componentLabel
@@ -980,6 +994,7 @@ const componentMapMobile: Record<string, any> = {
   },
   custom_addressBook: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props?.componentInfo?.componentLabel
@@ -991,6 +1006,7 @@ const componentMapMobile: Record<string, any> = {
   custom_text: (props: any) => <div>{props.value}</div>,
   custom_rate: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props?.componentInfo?.componentLabel
@@ -1009,6 +1025,7 @@ const componentMapMobile: Record<string, any> = {
     const [value, setValue] = useState(props.value);
     return (
       <MobileForm.Item
+        name={props.name}
         label={
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props?.componentInfo?.componentLabel
@@ -1039,6 +1056,7 @@ const componentMapMobile: Record<string, any> = {
   custom_qrcode: (props: any) => {
     return (
       <MobileForm.Item
+        name={props.name}
         label={
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props?.componentInfo?.componentLabel
@@ -1052,6 +1070,7 @@ const componentMapMobile: Record<string, any> = {
   },
   custom_barcode: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props?.componentInfo?.componentLabel
@@ -1066,6 +1085,7 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_detailedTable: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props?.componentInfo?.componentLabel
@@ -1080,6 +1100,7 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_slider: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props?.componentInfo?.componentLabel
@@ -1094,6 +1115,7 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_steps: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props?.componentInfo?.componentLabel
@@ -1108,6 +1130,7 @@ const componentMapMobile: Record<string, any> = {
   ),
   custom_editor: (props: any) => (
     <MobileForm.Item
+      name={props.name}
       label={
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props?.componentInfo?.componentLabel

@@ -197,12 +197,14 @@ export const setComponentValueMixKey = (
 
 // 显示组件值
 export const showComponetValue = (component: any) => {
+  if (!component) return "";
+
   if (
     component.componentType === "custom_input" ||
     component.componentType === "custom_inputMoney" ||
     component.componentType === "custom_inputPassword"
   ) {
-    return component.componentValue;
+    return component?.componentValue;
   }
   if (
     component.componentType === "custom_select" ||
@@ -210,18 +212,19 @@ export const showComponetValue = (component: any) => {
     component.componentType === "custom_checkbox"
   ) {
     return component.componentSetting.options
-      ?.filter((item: any) => component.componentValue.includes(item.value))
+      ?.filter((item: any) => component?.componentValue?.includes(item.value))
       ?.map((item: any) => item.label);
   }
 };
 // 显示字段值
 export const showFieldValue = (value: any, component: any) => {
+  if (!value || !component) return "";
   if (
     component.componentType === "custom_input" ||
     component.componentType === "custom_inputMoney" ||
     component.componentType === "custom_inputPassword"
   ) {
-    return value.trim();
+    return value?.trim() || "";
   }
   if (
     component.componentType === "custom_select" ||
@@ -229,7 +232,7 @@ export const showFieldValue = (value: any, component: any) => {
     component.componentType === "custom_checkbox"
   ) {
     return component.componentSetting.options
-      ?.filter((item: any) => value.includes(item.value))
+      ?.filter((item: any) => value?.includes(item.value))
       ?.map((item: any) => item.label);
   }
 };
