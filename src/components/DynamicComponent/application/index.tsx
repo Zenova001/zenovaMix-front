@@ -561,6 +561,7 @@ const componentMapMobile: Record<string, any> = {
           props?.componentInfo?.componentSetting?.isShowLabel &&
           props.componentInfo?.componentLabel
         }
+        initialValue={props?.componentInfo?.componentValue}
       >
         <MobileInput
           {...props?.componentInfo?.componentSetting}
@@ -594,6 +595,7 @@ const componentMapMobile: Record<string, any> = {
             )}
           </div>
         }
+        initialValue={props?.componentInfo?.componentValue}
       >
         <MobileInput
           {...props?.componentInfo?.componentSetting}

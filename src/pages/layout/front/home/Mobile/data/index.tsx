@@ -198,6 +198,12 @@ const MobileData = () => {
                             logicalConnectionWord: "AND",
                             value: "1",
                           },
+                          {
+                            condition: "=",
+                            field: "co_form_view_id",
+                            logicalConnectionWord: "AND",
+                            value: currentFormView?.id || "''",
+                          },
                         ],
                       });
                       setMobilePage(mobilePage + 1);

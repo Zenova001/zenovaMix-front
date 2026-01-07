@@ -20,7 +20,6 @@ import versionApi from "./api/methods/versionApi";
 import Chat from "./components/Chat";
 import MyIcon from "./components/MyIcon";
 import { errorConfig } from "./requestErrorConfig";
-import { decryptPermissionInfo, decryptUserInfo } from "./utils/decrypt";
 import localStorage from "./utils/localStorage";
 autoFixContext(
   [jsxRuntime, "jsx", "jsxs", "jsxDev"],
@@ -64,14 +63,6 @@ export async function getInitialState(): Promise<{
     isMobile = true;
   }
 
-  const userInfo = decryptUserInfo(
-    localStorage.getValue("token") ?? "",
-    localStorage.getValue("userInfo") ?? ""
-  );
-  const userRBAC = decryptPermissionInfo(
-    localStorage.getValue("token") ?? "",
-    localStorage.getValue("userRBAC") ?? ""
-  );
   function clearCache() {
     const cleanHref = `${window.location.origin}`;
     window.location.href = cleanHref;
@@ -99,8 +90,6 @@ export async function getInitialState(): Promise<{
     token: localStorage.getValue("token"),
     settings: defaultSettings as Partial<LayoutSettings>,
     isMobile,
-    currentUser: userInfo,
-    userRBAC,
     FrontSetting: false,
     AI: false,
     person: false,
@@ -133,6 +122,7 @@ export const layout: RunTimeLayoutConfig = ({
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
+
       // 如果没有登录，重定向到 login
       if (!initialState?.token && location.pathname !== loginPath) {
         history.push(loginPath);

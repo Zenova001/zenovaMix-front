@@ -442,6 +442,12 @@ const Dialog = ({ open, close, ...props }: any) => {
                                   logicalConnectionWord: "AND",
                                   value: "1",
                                 },
+                                {
+                                  condition: "=",
+                                  field: "co_form_view_id",
+                                  logicalConnectionWord: "AND",
+                                  value: filterFormView?.id || "''",
+                                },
                               ];
                               const res: any = await getObjectDataList({
                                 page: params.current,

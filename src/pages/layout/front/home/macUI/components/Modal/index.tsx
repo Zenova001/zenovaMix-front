@@ -92,7 +92,8 @@ const Header = memo((props: any) => {
 const MacModal: React.FC<ModalProps> = (props: any) => {
   const { title, children, tiggerDom, width, modalProps } = props;
   const { initialState }: any = useModel("@@initialState") || {};
-  const { isMobile } = initialState;
+
+  const isMobile = initialState?.mobile || {};
   const [fullScreen, setFullScreen] = useState(false);
   const [visible, setVisible] = useState(false);
   // 克隆外部传入的 tiggerDom，添加点击事件（打开 Modal）

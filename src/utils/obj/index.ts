@@ -202,7 +202,8 @@ export const showComponetValue = (component: any) => {
   if (
     component.componentType === "custom_input" ||
     component.componentType === "custom_inputMoney" ||
-    component.componentType === "custom_inputPassword"
+    component.componentType === "custom_inputPassword" ||
+    component.componentType === "custom_inputTextarea"
   ) {
     return component?.componentValue;
   }
@@ -222,7 +223,8 @@ export const showFieldValue = (value: any, component: any) => {
   if (
     component.componentType === "custom_input" ||
     component.componentType === "custom_inputMoney" ||
-    component.componentType === "custom_inputPassword"
+    component.componentType === "custom_inputPassword" ||
+    component.componentType === "custom_inputTextarea"
   ) {
     return value?.trim() || "";
   }

@@ -1,6 +1,5 @@
 import { loginApi } from "@/api/methods/login";
 import { Footer } from "@/components";
-import { decryptPermissionInfo, decryptUserInfo } from "@/utils/decrypt";
 import localStorage from "@/utils/localStorage";
 import {
   DingdingOutlined,
@@ -121,11 +120,6 @@ const Login: React.FC = () => {
         setInitialState((s) => ({
           ...s,
           token: data.sessionId,
-          currentUser: decryptUserInfo(data.sessionId, data.mainUser),
-          userRBACInfo: decryptPermissionInfo(
-            data.sessionId,
-            data.userRBACInfo
-          ),
         }));
       });
     }
@@ -135,10 +129,9 @@ const Login: React.FC = () => {
     try {
       // 登录
       const res: any = await loginApi.login({ ...values });
-      if (res.code === 200) {
-        localStorage.setValue("token", res.sessionId);
-        localStorage.setValue("userInfo", res.mainUser);
-        localStorage.setValue("userRBAC", res.userRBACInfo);
+      if (res.code === "200") {
+        localStorage.setValue("token", res?.data?.accessToken);
+        localStorage.setValue("refreshToken", res?.data?.refreshToken);
         const defaultLoginSuccessMessage = intl.formatMessage({
           id: "pages.login.success",
           defaultMessage: "登录成功！",
@@ -241,7 +234,7 @@ const Login: React.FC = () => {
             <>
               <ProFormText
                 name="loginName"
-                initialValue="liuxiaomei"
+                initialValue="coco"
                 fieldProps={{
                   size: "large",
                   prefix: <UserOutlined />,
@@ -264,7 +257,7 @@ const Login: React.FC = () => {
               />
               <ProFormText.Password
                 name="password"
-                initialValue="12345"
+                initialValue="123456"
                 fieldProps={{
                   size: "large",
                   prefix: <LockOutlined />,
