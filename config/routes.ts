@@ -41,6 +41,13 @@ export default [
     wrappers: ["@/wrappers/auth"],
   },
   {
+    path: "/sys/listdesign",
+    name: "listDesign",
+    layout: false,
+    component: "./layout/admin/listDesign",
+    wrappers: ["@/wrappers/auth"],
+  },
+  {
     path: "/home",
     name: "home",
     layout: false,

@@ -314,6 +314,11 @@ const ComponetEvent = (props: any) => {
             label="触发方式"
           />
         </ProForm.Group>
+        <ProFormTextArea
+          colProps={{ md: 24, xl: 24 }}
+          name="message"
+          label="校验提示信息"
+        />
         {customValidateVisible && (
           <ProForm.Group>
             <ProFormTextArea
@@ -338,7 +343,6 @@ const ComponetEvent = (props: any) => {
     fieldTriggerEvent: FieldTriggerEvent,
     fieldValidateEvent: FieldValidateEvent,
   };
-  // 保存确认处理函数
   // 处理提交
   const handleSubmit = () => {
     eventFormRef.current?.validateFields().then((values: any) => {
@@ -368,12 +372,13 @@ const ComponetEvent = (props: any) => {
       } else if (eventType === "fieldValidateEvent") {
         payload.verificationRule = {
           // 这里可以添加字段校验相关的属性
+          ...values,
           pattern: values.pattern,
-          trigger: values.trigger,
           message: values.message,
           required: values.required,
         };
       }
+
       setSubmitData(payload);
       onOk(payload);
     });

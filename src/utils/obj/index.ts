@@ -1,4 +1,5 @@
 import type { Node } from "@xyflow/react";
+import { JSONPath } from "jsonpath-plus";
 // 生成随机字符串
 const generateCbiStr = (length = 8) => {
   if (!Number.isInteger(length) || length <= 0) {
@@ -168,31 +169,50 @@ export const setComponentValueMixKey = (
   fieldMapArr: any[],
   formObj: Record<string, any>
 ) => {
-  // 1. 预转字段映射表：{ 字段名: componentId } ，提升匹配性能
+  // 1. 预转字段映射表：{ 字段名: componentId } ，保留原性能优化逻辑
   const fieldToId = fieldMapArr.reduce((map, item) => {
     map[item.fieldName] = item.componentId;
     return map;
-  }, {});
+  }, {} as Record<string, string>); // 明确类型，避免 any 隐患
 
-  // 2. 遍历组件数组，解构赋值生成新数组，核心匹配逻辑
-  return componentArr.map((item) => {
-    const currentId = item.componentId;
-    let targetValue = item.componentValue;
+  // 2. 深拷贝原始组件数组，避免修改原数据（关键：JSONPath 可能直接操作对象，先深拷贝隔离原数据）
+  const componentArrCopy = JSON.parse(JSON.stringify(componentArr));
 
-    // 优先级1：如果表单里直接有【componentId】作为key → 直接取值
+  // 3. 定义 JSONPath 表达式，递归查找所有层级的 componentId 字段
+  // 表达式说明：$..componentId → 匹配根节点($)下所有层级(..)的 componentId 属性
+  const jsonPathExpr = "$..componentId";
+
+  // 4. 使用 JSONPath 递归查找所有组件对象（包含所有嵌套层级）
+  // 第二个参数 { resultType: 'parent' }：返回匹配到 componentId 的父对象（即完整组件对象），而非仅 componentId 的值
+  const allComponents = JSONPath({
+    path: jsonPathExpr,
+    json: componentArrCopy,
+    resultType: "parent",
+  });
+
+  // 5. 遍历所有找到的组件对象，执行原有的优先级赋值逻辑
+  allComponents.forEach((component: any) => {
+    if (!component) return; // 边界判断，避免无效对象
+    const currentId = component.componentId;
+    let targetValue = component.componentValue;
+
+    // 优先级1：表单里直接有【componentId】作为 key → 直接取值
     if (formObj.hasOwnProperty(currentId)) {
       targetValue = formObj[currentId];
     } else {
-      // 优先级2：如果没有componentId的key → 找字段名对应的componentId再取值
+      // 优先级2：没有 componentId 的 key → 找字段名对应的 componentId 再取值
       const matchField = Object.keys(formObj).find(
         (field) => fieldToId[field] === currentId
       );
       if (matchField) targetValue = formObj[matchField];
     }
 
-    // 返回新对象，不修改原数据
-    return { ...item, componentValue: targetValue };
+    // 给组件对象更新 componentValue（直接更新拷贝后的对象，不影响原数据）
+    component.componentValue = targetValue;
   });
+
+  // 6. 返回处理后的拷贝数组
+  return componentArrCopy;
 };
 
 // 显示组件值

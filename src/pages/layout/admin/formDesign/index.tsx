@@ -1,7 +1,7 @@
 import objectApi from "@/api/methods/object";
 import Droppable from "@/components/Droppable";
-import ApplicationDynamicComponent from "@/components/DynamicComponent/application";
 import DynamicComponent from "@/components/DynamicComponent/design";
+import PreviewDynamicComponent from "@/components/DynamicComponent/preview";
 import MyIcon from "@/components/MyIcon";
 import SortableItem from "@/components/SortableItem";
 import createFormObj from "@/utils/createFormObj";
@@ -599,16 +599,20 @@ const FormDesign = () => {
                 </div>
               )}
               {mode === "preview" && (
-                <div className="flex-1 overflow-auto overflow-x-hidden border-2 border-gray-300">
+                <div className="p-2 flex-1 overflow-auto overflow-x-hidden border-2 border-gray-300">
                   <ProForm
                     submitter={{ render: () => <></> }}
                     grid
                     layout={"horizontal"}
                     rowProps={{ gutter: [8, 8] }}
+                    validateTrigger={["onChange", "onBlur"]}
                   >
                     {previewComponents.map((item: any, index: number) => (
-                      <Col span={item?.componentSetting?.span ?? 24}>
-                        <ApplicationDynamicComponent
+                      <Col
+                        span={item?.componentSetting?.span ?? 24}
+                        key={item?.componentId}
+                      >
+                        <PreviewDynamicComponent
                           type={item?.componentType ?? ""}
                           props={item}
                           value={item?.componentValue}
@@ -616,6 +620,7 @@ const FormDesign = () => {
                           onChange={(val: any) => {
                             updateComponent(val);
                           }}
+                          name={item?.componentId}
                         />
                       </Col>
                     ))}

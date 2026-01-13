@@ -35,7 +35,20 @@ body {
   align-items: center !important;
   justify-content: center !important;
 }
-
+.title {
+  position: relative;
+  &::before {
+    position: absolute;
+    top: 50%;
+    left: -10px;
+    width: 3px;
+    height: 70%;
+    background-color: #1e84f1;
+    border-radius: 2px;
+    transform: translateY(-50%);
+    content: "";
+  }
+}
 ul,
 ol {
   list-style: none;

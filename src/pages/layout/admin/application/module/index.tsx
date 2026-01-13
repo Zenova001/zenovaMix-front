@@ -38,7 +38,9 @@ const ApplicationModule = () => {
       dataIndex: "icon",
       key: "icon",
       search: false,
-      render: (text: any, record: any) => <Image src={record?.icon} />,
+      render: (text: any, record: any) => (
+        <Image src={`http://192.168.10.99:8898${record?.icon}`} width={60} />
+      ),
     },
     {
       title: "模块状态",
@@ -118,9 +120,13 @@ const ApplicationModule = () => {
                   message.success(res?.message || "编辑成功");
                   tableRef.current?.reload();
                   return true;
+                } else {
+                  message.error(res?.message || "编辑失败");
+                  return false;
                 }
               } catch (err) {
                 console.log(err);
+                return false;
               }
             }}
           >
@@ -151,7 +157,17 @@ const ApplicationModule = () => {
                   setFileList(info.fileList);
                 }}
                 onPreview={handlePreview}
-                fileList={record?.icon ? [record?.icon] : []}
+                fileList={
+                  record?.icon
+                    ? [
+                        {
+                          name: record?.moduleName,
+                          uid: record?.id,
+                          url: `http://192.168.10.99:8898${record?.icon}`,
+                        },
+                      ]
+                    : []
+                }
               >
                 <PlusOutlined />
               </Upload>
@@ -242,9 +258,11 @@ const ApplicationModule = () => {
         return true;
       } else {
         message.error(res?.message ?? "新增应用模块失败");
+        return false;
       }
     } catch (error) {
       message.error("新增应用模块失败");
+      return false;
     }
   };
   return (

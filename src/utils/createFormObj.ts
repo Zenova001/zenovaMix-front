@@ -955,7 +955,6 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-
       componentSetting: {
         isHide: false,
         span: 24,
@@ -966,6 +965,7 @@ const createFormObj = (type: string) => {
         columns: [],
         isShowOperation: false,
         operationList: [],
+        data: [],
         operationConfig: {
           componentId: uuidv4(),
           componentLabel: "操作列",

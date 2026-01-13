@@ -11,21 +11,21 @@ import {
   Select,
   Switch,
 } from "antd";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AddEventModal from "../components/addEventModal";
+import EditEventModal from "../components/editEventModal";
 const InputConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
   const { updateComponent, selectedComponent } = useModel("form");
-  const [events, setEvents] = useState(component?.componentEvents || []);
   // 判断事件类型
   const eventTypeMap: any = {
     fieldTriggerEvent: "字段触发事件",
     fieldValidateEvent: "字段校验事件",
   };
-  useEffect(() => {
-    setEvents(component?.componentEvents || []);
-  }, [component]);
   const [addEventVisible, setAddEventVisible] = useState(false);
+  const [editEventVisible, setEditEventVisible] = useState(false);
+  // 编辑事件弹窗数据
+  const [editEventData, setEditEventData] = useState<any>({});
   const items = [
     {
       key: "1",
@@ -255,19 +255,30 @@ const InputConfig = (props: any) => {
       children: (
         <div>
           <List
-            dataSource={events}
+            dataSource={component?.componentEvents}
             bordered={false}
             renderItem={(item: any, index) => (
               <List.Item
                 actions={[
-                  <a key="list-loadmore-edit">编辑</a>,
+                  <a
+                    key="list-loadmore-edit"
+                    onClick={() => {
+                      setEditEventVisible(true);
+                      setEditEventData(item);
+                    }}
+                  >
+                    编辑
+                  </a>,
                   <a
                     key="list-loadmore-delete"
                     className="text-red-500"
                     onClick={() => {
-                      setEvents(
-                        events.filter((e: any) => e.eventId !== item.eventId)
-                      );
+                      updateComponent({
+                        ...component,
+                        componentEvents: component?.componentEvents.filter(
+                          (e: any) => e.eventId !== item.eventId
+                        ),
+                      });
                     }}
                   >
                     <span>删除</span>
@@ -296,12 +307,27 @@ const InputConfig = (props: any) => {
         visible={addEventVisible}
         onCancel={() => setAddEventVisible(false)}
         onOk={(data: any) => {
-          setEvents([...events, data]);
           updateComponent({
             ...component,
             componentEvents: [...(component?.componentEvents || []), data],
           });
           setAddEventVisible(false);
+        }}
+        allComponents={allComponents}
+      />
+      {/* 编辑事件弹窗 */}
+      <EditEventModal
+        visible={editEventVisible}
+        onCancel={() => setEditEventVisible(false)}
+        editEventData={editEventData}
+        onOk={(data: any) => {
+          updateComponent({
+            ...component,
+            componentEvents: component?.componentEvents?.map((e: any) =>
+              e.eventId === data.eventId ? data : e
+            ),
+          });
+          setEditEventVisible(false);
         }}
         allComponents={allComponents}
       />

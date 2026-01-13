@@ -216,10 +216,14 @@ const MacUI = () => {
                       {/[0-9]+/.test(item.id) && (
                         <div className="flex flex-col items-center justify-center">
                           <div
-                            className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer rounded-md overflow-hidden"
+                            className="hover:-translate-y-1 w-12 h-12 transition-all duration-300 relative cursor-pointer rounded-md overflow-hidden"
                             onClick={() => handleAppClick(item)}
                           >
-                            <img className={`w-12 h-12`} alt="" />
+                            <img
+                              src={`http://192.168.10.99:8898${item?.icon}`}
+                              className={``}
+                              alt=""
+                            />
                           </div>
                           <p className="mt-1 text-white text-xs font-bold">
                             {item?.applicationName || ""}

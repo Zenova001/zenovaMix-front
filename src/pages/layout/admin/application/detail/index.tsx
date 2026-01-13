@@ -213,6 +213,9 @@ const ApplicationDetailPage = () => {
                   message.success(res.msg || "新增成功");
                   getAppInfo();
                   return true;
+                } else {
+                  message.error(res.msg || "新增失败");
+                  return false;
                 }
               }}
             >
@@ -272,7 +275,6 @@ const ApplicationDetailPage = () => {
               backgroundColor: "transparent",
               padding: "4px",
               flex: "1 1 auto",
-              borderRight: "1px solid rgba(253, 253, 253, 0.12)",
             }}
           >
             {/* 搜索框 */}

@@ -37,6 +37,7 @@
   "dependencies": {
     "@alova/adapter-axios": "^2.0.17",
     "@alova/adapter-xhr": "^2.3.1",
+    "@ant-design/charts": "^2.6.7",
     "@ant-design/icons": "^5.6.1",
     "@ant-design/pro-components": "^2.7.19",
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
@@ -81,6 +82,7 @@
     "react-bmapgl": "^1.0.1",
     "react-dom": "^19.1.0",
     "react-redux": "^9.2.0",
+    "sortablejs": "^1.15.6",
     "swiper": "^12.0.1",
     "umi-plugin-keep-alive": "^0.0.1-beta.35",
     "uuid": "^13.0.0"
@@ -102,6 +104,7 @@
     "@types/react": "^19.1.5",
     "@types/react-dom": "^19.1.5",
     "@types/react-helmet": "^6.1.11",
+    "@types/sortablejs": "^1.15.9",
     "@umijs/max": "^4.3.24",
     "cross-env": "^7.0.3",
     "express": "^4.21.1",

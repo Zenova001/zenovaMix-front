@@ -28,7 +28,7 @@ const OrganizationRole = () => {
   };
   // 选中的角色
   const [selectedRow, setSelectedRow] = useState<any>(null);
-  const columns = [
+  const columns: any = [
     {
       title: "角色名称",
       dataIndex: "roleName",

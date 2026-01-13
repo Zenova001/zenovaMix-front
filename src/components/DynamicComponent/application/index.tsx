@@ -1,4 +1,5 @@
 import MyIcon from "@/components/MyIcon";
+import { validateMap } from "@/const/validate";
 import disabledDateMap from "@/utils/map/dateFun";
 import moneyMap from "@/utils/map/money";
 import {
@@ -61,6 +62,7 @@ const componentMapPC: Record<string, any> = {
   custom_input: (props: any) => {
     const { isShowLabel, isShowComponent, search, ...setting } =
       props?.componentInfo.componentSetting;
+
     return (
       <ProFormText
         label={
@@ -74,6 +76,16 @@ const componentMapPC: Record<string, any> = {
           ...setting,
           onChange: props.onChange,
         }}
+        rules={
+          props?.componentInfo?.componentEvents
+            .filter((item: any) => item.eventType === "fieldValidateEvent")
+            .map((item: any) => ({
+              ...item.verificationRule,
+              validateTrigger: item.verificationRule?.trigger || [],
+              pattern: validateMap[item.verificationRule?.pattern || ""],
+              message: item.verificationRule?.message || "请输入正确的格式",
+            })) || []
+        }
       />
     );
   },
@@ -1142,7 +1154,7 @@ const componentMapMobile: Record<string, any> = {
     </MobileForm.Item>
   ),
 };
-const DynamicComponent = ({
+const ApplicationDynamicComponent = ({
   type,
   component,
   disabled,
@@ -1168,4 +1180,4 @@ const DynamicComponent = ({
     />
   );
 };
-export default DynamicComponent;
+export default ApplicationDynamicComponent;

@@ -4,7 +4,7 @@ import dayjs from "dayjs";
 import { JSONPath } from "jsonpath-plus";
 import { useCallback, useState } from "react";
 export default function formModel() {
-  const [components, setComponents]: any = useState([]); // 组件列表
+  const [components, setComponents]: any = useState([]); // pc组件列表
   const [mobileComponents, setMobileComponents]: any = useState([]); // 移动端组件列表
   const [selectedComponent, setSelectedComponent]: any = useState(null); // 选中的组件
   const [previewComponents, setPreviewComponents]: any = useState([]); // 预览组件列表
@@ -216,9 +216,11 @@ export default function formModel() {
     pcHistory,
     mobileHistory,
     shortcutManager,
+
     setMobileFieldList,
     setPcFieldList,
     addComponent,
+    setComponents,
     addMobileComponent,
     updateComponent,
     updateMobileComponent,

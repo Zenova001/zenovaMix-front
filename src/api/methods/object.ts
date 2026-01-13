@@ -57,11 +57,29 @@ const objectApi = {
     );
   },
   /**
-   * 获取表单视图列表接口
+   * 新增列表视图接口
+   */
+  addListViewToApplication: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coListView/couListViewAfterCoCreatedByDesignerDTO",
+      params
+    );
+  },
+  /**
+   * 获取对象表单视图列表接口
    */
   getFormViewList: (params?: any) => {
     return fileAlovaInstance.Post(
       "/api/restful/object/coFormView/getCoFormViewPageInfoByFilterConditions",
+      params
+    );
+  },
+  /**
+   * 获取对象列表视图接口
+   */
+  getListViewList: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coListView/getCoListViewPageInfoByFilterConditions",
       params
     );
   },
@@ -74,11 +92,28 @@ const objectApi = {
     );
   },
   /**
+   * 删除列表视图接口
+   */
+  deleteListViewToApplication: (params?: any) => {
+    return fileAlovaInstance.Delete(
+      "/api/restful/object/coListView/deleteCoFormViewById?id=" + params.id
+    );
+  },
+  /**
    * 根据ID获取表单视图
    */
   getFormViewDetailById: (params?: any) => {
     return fileAlovaInstance.Get(
       "/api/restful/object/coFormView/selectCoFormViewById",
+      { params }
+    );
+  },
+  /**
+   * 根据ID获取列表视图
+   */
+  getListViewDetailById: (params?: any) => {
+    return fileAlovaInstance.Get(
+      "/api/restful/object/coListView/selectCoListViewById",
       { params }
     );
   },

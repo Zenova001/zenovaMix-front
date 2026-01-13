@@ -1,7 +1,6 @@
 import { loginApi } from "@/api/methods/login";
 import MyIcon from "@/components/MyIcon";
 import Time from "@/components/Time";
-import localStorage from "@/utils/localStorage";
 import { history, useModel } from "@umijs/max";
 import { Avatar, Dropdown, Modal, message } from "antd";
 import { Modal as MobileModal } from "antd-mobile";
@@ -67,10 +66,20 @@ const header = () => {
                 message.success({
                   content: "退出成功",
                 });
-                localStorage.cleanValue("token");
-                localStorage.cleanValue("userRBAC");
-                localStorage.cleanValue("userInfo");
-                history.push("/login");
+                const { search, pathname } = window.location;
+                const urlParams = new URL(window.location.href).searchParams;
+                /** 此方法会跳转到 redirect 参数所在的位置 */
+                const redirect = urlParams.get("redirect");
+                const searchParams = new URLSearchParams({
+                  redirect: pathname + search,
+                });
+                if (window.location.pathname !== "/login" && !redirect) {
+                  localStorage.clear();
+                  history.replace({
+                    pathname: "/login",
+                    search: searchParams.toString(),
+                  });
+                }
               }
             },
           });
@@ -85,10 +94,20 @@ const header = () => {
                 message.success({
                   content: "退出成功",
                 });
-                localStorage.cleanValue("token");
-                localStorage.cleanValue("userRBAC");
-                localStorage.cleanValue("userInfo");
-                history.push("/login");
+                const { search, pathname } = window.location;
+                const urlParams = new URL(window.location.href).searchParams;
+                /** 此方法会跳转到 redirect 参数所在的位置 */
+                const redirect = urlParams.get("redirect");
+                const searchParams = new URLSearchParams({
+                  redirect: pathname + search,
+                });
+                if (window.location.pathname !== "/login" && !redirect) {
+                  localStorage.clear();
+                  history.replace({
+                    pathname: "/login",
+                    search: searchParams.toString(),
+                  });
+                }
               }
             },
           });
@@ -162,12 +181,12 @@ const header = () => {
         <Dropdown menu={{ items: avatarItems }} trigger={["hover", "click"]}>
           <div className="bg-[rgb(39,39,39)] bg-opacity-80 py-1 px-2">
             <span className="text-white mr-1 text-xs">
-              {currentUser?.userName ?? ""}
+              {currentUser?.hrupName ?? ""}
             </span>
             <Avatar
               style={{ color: "#f56a00", backgroundColor: "#fde3cf" }}
               size={20}
-              src={currentUser?.avatarImgUrl}
+              src={currentUser?.hrupImg}
             />
           </div>
         </Dropdown>

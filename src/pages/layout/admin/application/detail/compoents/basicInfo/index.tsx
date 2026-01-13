@@ -207,7 +207,13 @@ const indexColumns = [
 ];
 
 const BusinessObjectConfig: React.FC = () => {
-  const { selectedObject, FormViewList, setFormViewList } = useModel("object");
+  const {
+    selectedObject,
+    FormViewList,
+    setFormViewList,
+    ListViewList,
+    setListViewList,
+  } = useModel("object");
   const { search } = useLocation();
   const appId = new URLSearchParams(search).get("appId");
   const [form] = Form.useForm();
@@ -269,7 +275,31 @@ const BusinessObjectConfig: React.FC = () => {
       },
     });
   };
-
+  // 获取列表视图
+  const getListViewList = async () => {
+    try {
+      setLoading(true);
+      const res: any = await objectApi.getListViewList({
+        page: 1,
+        size: 10,
+        filterConditionList: [
+          {
+            field: "custom_object_id",
+            condition: "=",
+            logicalConnectionWord: "AND",
+            value: `'${selectedObject?.id}'`,
+          },
+        ],
+      });
+      if (res.code === "200") {
+        setListViewList(res?.data?.list || []);
+      }
+    } catch (error) {
+      message.error("获取列表视图失败，请检查");
+    } finally {
+      setLoading(false);
+    }
+  };
   // 添加索引
   const addIndex = () => {
     setIndexData([...indexData, { indexName: "", indexType: "BTREE" }]);
@@ -282,6 +312,7 @@ const BusinessObjectConfig: React.FC = () => {
   };
   useEffect(() => {
     getFormViewList();
+    getListViewList();
   }, [selectedObject?.id]);
   return (
     <div>
@@ -560,6 +591,9 @@ const BusinessObjectConfig: React.FC = () => {
                                 message.success("添加视图成功");
                                 getFormViewList();
                                 return true;
+                              } else {
+                                message.error("添加视图失败，请检查");
+                                return false;
                               }
                             }}
                           >
@@ -641,6 +675,9 @@ const BusinessObjectConfig: React.FC = () => {
                                         message.success("编辑视图成功");
                                         getFormViewList();
                                         return true;
+                                      } else {
+                                        message.error("编辑视图失败，请检查");
+                                        return false;
                                       }
                                     }}
                                   >
@@ -722,51 +759,179 @@ const BusinessObjectConfig: React.FC = () => {
                               </Button>
                             }
                             onFinish={async (values) => {
-                              const newForm = {
-                                createTime: "",
-                                updateTime: "",
-                                coFormViewName: "",
-                                status: "DRAFT",
-                                description: "",
-                                customObjectId: "",
-                                pcViewComponentList: [],
-                                mobileViewComponentList: [],
-                                pcViewComponentMappingFieldInfoList: [],
-                                mobileViewComponentMappingFieldInfoList: [],
-                                extendConfig: {},
-                                currentViewVersion: "1.0.0",
-                                coFormViewVersionList: [],
-                                coFormViewLogList: [],
-                                ...values,
+                              const newListView = {
+                                coListView: {
+                                  createTime: "",
+                                  updateTime: "",
+                                  coListViewName: "",
+                                  status: "ENABLED",
+                                  description: "",
+                                  customObjectId: "",
+                                  pcViewComponentList: [],
+                                  mobileViewComponentList: [],
+                                  extendConfig: {},
+                                  currentViewVersion: "1.0.0",
+                                  coListViewVersionList: [],
+                                  coListViewLogList: [],
+                                  ...values,
+                                },
+                                listViewRelatedCoId: selectedObject?.id,
                               };
-                              const res = await formApi.addForm(newForm);
+                              const res: any =
+                                await objectApi.addListViewToApplication(
+                                  newListView
+                                );
+                              if (res.code === "200") {
+                                message.success("添加视图成功");
+                                getListViewList();
+                                return true;
+                              } else {
+                                message.error("添加视图失败，请检查");
+                                return false;
+                              }
                             }}
                           >
                             <ProForm.Group>
                               <ProFormText
                                 width="md"
-                                name="coFormViewName"
-                                label="表单视图名称"
+                                name="coListViewName"
+                                label="列表视图名称"
                                 rules={[
                                   {
                                     required: true,
-                                    message: "请输入表单视图名称",
+                                    message: "请输入列表视图名称",
                                   },
                                 ]}
                               />
                             </ProForm.Group>
                             <ProFormTextArea
                               name="description"
-                              label="表单视图描述"
+                              label="列表视图描述"
                             />
                           </ModalForm>
                         }
                       >
-                        <CustomEmpty
-                          description={"暂无列表视图"}
-                          image="contentEmpty"
-                          size={200}
-                        />
+                        {ListViewList.length ? (
+                          <>
+                            {ListViewList.map((item: any) => (
+                              <div className="flex items-center justify-between p-1 transition-all hover:bg-[#f5f5f5] cursor-pointer">
+                                {/* 表单视图名称 */}
+                                <div>
+                                  <p className="text-[14px] font-bold">
+                                    {item?.coListViewName}
+                                  </p>
+                                  <p className="text-[12px] text-[#666]">
+                                    {item?.description}
+                                  </p>
+                                  <p className="text-[12px] text-[#666]">
+                                    版本：{item?.currentViewVersion}
+                                  </p>
+                                  <p className="text-[12px] text-[#666]">
+                                    创建时间：{item?.createTime}
+                                  </p>
+                                  <p className="text-[12px] text-[#666]">
+                                    更新时间：{item?.updateTime}
+                                  </p>
+                                </div>
+                                {/* 操作 */}
+                                <div>
+                                  <Button
+                                    type="text"
+                                    color="blue"
+                                    onClick={() => {
+                                      window.open(
+                                        `/sys/listdesign?listViewId=${item.id}&objectId=${selectedObject?.id}&appId=${appId}`
+                                      );
+                                    }}
+                                  >
+                                    设计
+                                  </Button>
+                                  <ModalForm
+                                    title="编辑列表视图"
+                                    modalProps={{
+                                      destroyOnClose: true,
+                                      closable: false,
+                                    }}
+                                    trigger={<Button type="text">编辑</Button>}
+                                    onFinish={async (values) => {
+                                      const newForm = {
+                                        coListView: {
+                                          ...item,
+                                          ...values,
+                                        },
+                                        formViewRelatedCoId: selectedObject?.id,
+                                      };
+                                      const res: any =
+                                        await objectApi.addListViewToApplication(
+                                          newForm
+                                        );
+                                      if (res.code === "200") {
+                                        message.success("编辑视图成功");
+                                        getListViewList();
+                                        return true;
+                                      } else {
+                                        message.error("编辑视图失败，请检查");
+                                        return false;
+                                      }
+                                    }}
+                                  >
+                                    <ProForm.Group>
+                                      <ProFormText
+                                        initialValue={item?.coListViewName}
+                                        width="md"
+                                        name="coListViewName"
+                                        label="列表视图名称"
+                                        rules={[
+                                          {
+                                            required: true,
+                                            message: "请输入列表视图名称",
+                                          },
+                                        ]}
+                                      />
+                                    </ProForm.Group>
+                                    <ProFormTextArea
+                                      name="description"
+                                      label="列表视图描述"
+                                      initialValue={item?.description}
+                                    />
+                                  </ModalForm>
+
+                                  <Button
+                                    type="text"
+                                    danger
+                                    onClick={() =>
+                                      Modal.confirm({
+                                        title: "确认删除吗？",
+                                        okText: "确认",
+                                        okType: "danger",
+                                        onOk: async () => {
+                                          const res: any =
+                                            await objectApi.deleteListViewToApplication(
+                                              {
+                                                id: item.id,
+                                              }
+                                            );
+                                          if (res.code === "200") {
+                                            message.success("删除视图成功");
+                                            getFormViewList();
+                                          }
+                                        },
+                                      })
+                                    }
+                                  >
+                                    删除
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </>
+                        ) : (
+                          <CustomEmpty
+                            description={"暂无列表视图"}
+                            image="contentEmpty"
+                            size={200}
+                          />
+                        )}
                       </Card>
                     </Col>
                     <Col span={24}>

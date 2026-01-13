@@ -93,6 +93,7 @@ export async function getInitialState(): Promise<{
     FrontSetting: false,
     AI: false,
     person: false,
+    currentUser: localStorage.getValue("userInfo"),
     FrontSettings: {
       bgImg: [],
       lang: "zh-CN",
@@ -110,7 +111,7 @@ export const layout: RunTimeLayoutConfig = ({
   return {
     actionsRender: () => [<SelectLang key="SelectLang" />],
     avatarProps: {
-      src: initialState?.currentUser?.avatarImgUrl,
+      src: initialState?.currentUser?.hrupImg,
       title: <AvatarName />,
       render: (_, avatarChildren) => {
         return <AvatarDropdown menu>{avatarChildren}</AvatarDropdown>;

@@ -132,6 +132,12 @@ const Login: React.FC = () => {
       if (res.code === "200") {
         localStorage.setValue("token", res?.data?.accessToken);
         localStorage.setValue("refreshToken", res?.data?.refreshToken);
+        localStorage.setValue("systemRoleTag", res?.data?.systemRoleTag);
+        localStorage.setValue(
+          "systemPermissionTag",
+          res?.data?.systemPermissionTag
+        );
+        localStorage.setValue("userInfo", res?.data?.systemUser);
         const defaultLoginSuccessMessage = intl.formatMessage({
           id: "pages.login.success",
           defaultMessage: "登录成功！",

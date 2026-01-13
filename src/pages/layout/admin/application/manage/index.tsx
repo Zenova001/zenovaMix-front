@@ -26,6 +26,14 @@ const ApplicationManage = () => {
       key: "applicationName",
     },
     {
+      title: "应用图标",
+      dataIndex: "icon",
+      key: "icon",
+      render: (text: any, record: any) => (
+        <Image src={`http://192.168.10.99:8898${record?.icon}`} width={60} />
+      ),
+    },
+    {
       title: "应用描述",
       dataIndex: "applicationDescription",
       key: "applicationDescription",

@@ -79,7 +79,15 @@ const ApplicationListPage: React.FC = () => {
             key={item?.id}
           >
             <div className="flex justify-between items-center mb-4">
-              <h1 className="text-xl font-bold">{item?.moduleName}</h1>
+              <h1 className="flex justify-center items-center text-xl gap-2 font-bold">
+                <img
+                  src={`http://192.168.10.99:8898${item?.icon}`}
+                  alt={item?.moduleName}
+                  width={24}
+                  draggable={false}
+                />
+                {item?.moduleName}
+              </h1>
               <Button size="small" type="link">
                 查看更多
               </Button>
@@ -107,10 +115,12 @@ const ApplicationListPage: React.FC = () => {
                   >
                     <img
                       src={
-                        "https://iconfont.alicdn.com/p/illus/preview_image/oqJqoaLrXBXx/fd73a23b-573c-4ac5-ad04-1f038c5216fa.png"
+                        appItem?.icon
+                          ? `http://192.168.10.99:8898${appItem?.icon}`
+                          : ""
                       }
                       alt={appItem?.applicationName}
-                      className="w-12 h-12 rounded-md"
+                      className="w-12 rounded-md"
                     />
                     <div className="text-sm font-medium">
                       {appItem?.applicationName}

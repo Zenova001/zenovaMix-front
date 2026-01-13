@@ -66,6 +66,7 @@ const Right = (props: any) => {
     <div className="w-full h-full overflow-y-auto overflow-x-hidden">
       {props?.type ? (
         <ConfigComponent
+          key={selectedComponent?.componentId}
           component={selectedComponent}
           allComponents={props?.allComponents}
         />

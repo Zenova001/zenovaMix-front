@@ -5,6 +5,7 @@ export default function ObjectModel() {
   const [selectedObject, setSelectedObject] = useState<any>({});
   const [loading, setLoading] = useState<boolean>(false);
   const [FormViewList, setFormViewList] = useState<any>([]);
+  const [ListViewList, setListViewList] = useState<any>([]);
   return {
     objectList,
     setObjectList,
@@ -14,5 +15,7 @@ export default function ObjectModel() {
     setLoading,
     FormViewList,
     setFormViewList,
+    ListViewList,
+    setListViewList,
   };
 }

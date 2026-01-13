@@ -5,7 +5,6 @@ import {
   Collapse,
   Form,
   Input,
-  InputNumber,
   List,
   Segmented,
   Select,
@@ -89,54 +88,7 @@ const DetailedTableConfig = (props: any) => {
                 }}
               />
             </Form.Item>
-            <Form.Item label="默认值">
-              <Input
-                defaultValue={component.componentSetting?.defaultValue}
-                onChange={(e) =>
-                  updateComponent({
-                    ...component,
-                    componentSetting: {
-                      ...component.componentSetting,
-                      defaultValue: e.target.value,
-                    },
-                  })
-                }
-              />
-            </Form.Item>
-            <Form.Item label="输入长度">
-              <InputNumber
-                defaultValue={component.componentSetting?.maxLength}
-                style={{ width: "100%" }}
-                onChange={(value) =>
-                  updateComponent({
-                    ...component,
-                    componentSetting: {
-                      ...component.componentSetting,
-                      maxLength: value,
-                    },
-                  })
-                }
-              />
-            </Form.Item>
-            <Form.Item label="尺寸">
-              <Select
-                defaultValue={component.componentSetting?.size}
-                options={[
-                  { label: "小", value: "small" },
-                  { label: "默认", value: "default" },
-                  { label: "大", value: "large" },
-                ]}
-                onChange={(value) =>
-                  updateComponent({
-                    ...component,
-                    componentSetting: {
-                      ...component.componentSetting,
-                      size: value,
-                    },
-                  })
-                }
-              />
-            </Form.Item>
+
             <Form.Item label="提示">
               <Input
                 defaultValue={component.componentSetting?.tooltip}
@@ -160,6 +112,20 @@ const DetailedTableConfig = (props: any) => {
                     componentSetting: {
                       ...component.componentSetting,
                       placeholder: e.target.value,
+                    },
+                  })
+                }
+              />
+            </Form.Item>
+            <Form.Item label="搜索条件">
+              <Switch
+                defaultValue={component.componentSetting?.search}
+                onChange={(checked) =>
+                  updateComponent({
+                    ...component,
+                    componentSetting: {
+                      ...component.componentSetting,
+                      search: checked,
                     },
                   })
                 }

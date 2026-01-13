@@ -11,7 +11,7 @@ const loginApi = {
    * 登出
    */
   signOut: (params?: any) => {
-    return fileAlovaInstance.Get("/base/systemLogout", { params });
+    return fileAlovaInstance.Post("/api/security/auth/logout", { params });
   },
 };
 export { loginApi };
