@@ -1,4 +1,5 @@
 import { applicationApi } from "@/api/methods/application";
+import feikong from "@/assets/img/feikong.png";
 import MyIcon from "@/components/MyIcon";
 import Time from "@/components/Time";
 import systemApp from "@/const/systemApp";
@@ -91,13 +92,13 @@ const MacUI = () => {
           { id: "time", span: 2 },
           { id: "calendar", span: 4 },
         ]
-          .concat(
+          ?.concat(
             res?.data?.list.map((item: any) => ({
               ...item,
               span: 1,
             })) || []
           )
-          .concat(systemApp),
+          ?.concat(systemApp),
         38
       )
     );
@@ -168,10 +169,10 @@ const MacUI = () => {
         simulateTouch
         style={{ height: "100%" }}
       >
-        {appList.map((array: any[]) => (
+        {appList?.map((array: any[]) => (
           <SwiperSlide className="mx-auto p-2 pb-7 overflow-auto">
             <DndContext onDragEnd={handleDragEnd} sensors={sensors}>
-              <SortableContext items={array.map((item: any) => item.id)}>
+              <SortableContext items={array?.map((item: any) => item?.id)}>
                 <div
                   className="grid p-2 place-content-center grid-flow-row-dense container md:mx-auto md:max-w-[80%] gap-x-8 gap-10 cursor-default"
                   style={{
@@ -182,28 +183,28 @@ const MacUI = () => {
                     placeContent: "center",
                   }}
                 >
-                  {array.map((item: any) => (
+                  {array?.map((item: any) => (
                     <SortableItem
-                      id={item.id}
-                      key={item.id}
+                      id={item?.id}
+                      key={item?.id}
                       className={`${
-                        item.id === "time"
+                        item?.id === "time"
                           ? "col-span-2 row-span-2 w-[150px] h-[160px]"
                           : ""
                       } swiper-no-swiping sort-item ${
-                        item.id === "calendar" &&
+                        item?.id === "calendar" &&
                         "col-span-4 row-span-4 w-full h-full"
                       } ${
-                        item.id === "ai" ||
-                        (/[0-9]+/.test(item.id) && "col-span-1")
+                        item?.id === "ai" ||
+                        (/[0-9]+/.test(item?.id) && "col-span-1")
                       }`}
                     >
-                      {item.id === "time" && (
+                      {item?.id === "time" && (
                         <div className="col-span-2">
                           <Time type="page" />
                         </div>
                       )}
-                      {item.id === "calendar" && (
+                      {item?.id === "calendar" && (
                         <div>
                           <div className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer">
                             <Calendar />
@@ -220,17 +221,17 @@ const MacUI = () => {
                             onClick={() => handleAppClick(item)}
                           >
                             <img
-                              src={`http://192.168.10.99:8898${item?.icon}`}
+                              src={`${process.env.IMG_URL}${item?.icon}`}
                               className={``}
                               alt=""
                             />
                           </div>
-                          <p className="mt-1 text-white text-xs font-bold">
+                          <p className="mt-1 text-white text-xs text-center font-bold">
                             {item?.applicationName || ""}
                           </p>
                         </div>
                       )}
-                      {systemApp.find((app) => app.id === item.id) && (
+                      {systemApp?.find((app) => app.id === item.id) && (
                         <div className="flex flex-col items-center justify-center">
                           <div
                             className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer rounded-md overflow-hidden"
@@ -245,7 +246,7 @@ const MacUI = () => {
                               className={`w-12`}
                             />
                           </div>
-                          <p className="mt-1 text-white text-xs font-bold">
+                          <p className="mt-1 text-white text-xs text-center font-bold">
                             {systemApp.find((app) => app.id === item.id)
                               ?.name || ""}
                           </p>
@@ -253,6 +254,24 @@ const MacUI = () => {
                       )}
                     </SortableItem>
                   ))}
+                  <SortableItem
+                    className={`swiper-no-swiping sort-item col-span-1`}
+                    id="feeControl"
+                  >
+                    <div className="flex flex-col items-center justify-center">
+                      <div
+                        className="hover:-translate-y-1 transition-all duration-300 relative cursor-pointer rounded-md overflow-hidden"
+                        onClick={() => {
+                          location.href = "http://183.238.155.227:8805/demo/";
+                        }}
+                      >
+                        <img src={feikong} alt="Zenova AI" className={`w-12`} />
+                      </div>
+                      <p className="mt-1 text-white text-xs font-bold">
+                        费控中心
+                      </p>
+                    </div>
+                  </SortableItem>
                 </div>
               </SortableContext>
             </DndContext>
@@ -264,7 +283,7 @@ const MacUI = () => {
         wrapClassName="app-category-modal"
         title={
           <div className="flex justify-between">
-            <span>{currentCategory.categoryName}</span>
+            <span>{currentCategory?.categoryName}</span>
             <div>
               <MyIcon iconName="nova-close" size={20} />
             </div>

@@ -137,7 +137,7 @@ const Relationship = () => {
       ),
       children: (
         <>
-          {item?.customObjectList.length ? (
+          {item?.customObjectList?.length ? (
             <div className="grid grid-cols-5 gap-4">
               {item?.customObjectList?.map((form: any) => (
                 <div
@@ -289,7 +289,7 @@ const Relationship = () => {
                       }}
                       form={actionForm}
                       modalProps={{
-                        destroyOnClose: true,
+                        destroyOnHidden: true,
                         onCancel: () => console.log("run"),
                       }}
                       submitTimeout={2000}
@@ -412,7 +412,7 @@ const Relationship = () => {
                       }}
                       form={actionForm}
                       modalProps={{
-                        destroyOnClose: true,
+                        destroyOnHidden: true,
                         onCancel: () => console.log("run"),
                       }}
                       submitTimeout={2000}

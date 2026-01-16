@@ -21,6 +21,24 @@ const objectApi = {
     );
   },
   /**
+   * 删除对象
+   */
+  deleteObject: (params?: any) => {
+    return fileAlovaInstance.Delete(
+      "/api/restful/object/customObject/deleteCustomObjectById?id=" + params.id
+    );
+  },
+  /**
+   * 从应用删除对象接口
+   */
+  removeObjectFromApplication: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coApplication/deleteCustomObjectOnCoApplication?applicationId=" +
+        params.applicationId,
+      params?.customObjectDTO
+    );
+  },
+  /**
    * 更新对象基础信息接口
    */
   updateObjectToApplication: (params?: any) => {

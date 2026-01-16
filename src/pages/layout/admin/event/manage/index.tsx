@@ -99,7 +99,7 @@ const EventManage = () => {
               }}
             >
               <ProFormText
-                name="name"
+                name="actionName"
                 label="事件名称"
                 width="md"
                 tooltip="最长为 24 位，用于标定的唯一 id"
@@ -107,7 +107,7 @@ const EventManage = () => {
                 rules={[{ required: true }]}
               />
               <ProFormSelect
-                name="type"
+                name="actionType"
                 label="事件类型"
                 width="md"
                 rules={[{ required: true }]}

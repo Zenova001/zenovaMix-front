@@ -1,4 +1,5 @@
 import { useModel } from "@umijs/max";
+import Dashboard from "./components/dashboard";
 import DataCard from "./components/dataCard";
 import ListData from "./components/listData";
 import Title from "./components/title";
@@ -8,6 +9,7 @@ const componentMapPC: any = {
   custom_title: ({ component }: any) => <Title component={component} />,
   custom_dataCard: ({ component }: any) => <DataCard component={component} />,
   custom_list: ({ component }: any) => <ListData component={component} />,
+  custom_dashboard: ({ component }: any) => <Dashboard component={component} />,
 };
 const ListDynamicComponent = ({ component }: any) => {
   const { listDesign } = useModel("list");

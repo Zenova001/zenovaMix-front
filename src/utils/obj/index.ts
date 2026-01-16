@@ -223,7 +223,9 @@ export const showComponetValue = (component: any) => {
     component.componentType === "custom_input" ||
     component.componentType === "custom_inputMoney" ||
     component.componentType === "custom_inputPassword" ||
-    component.componentType === "custom_inputTextarea"
+    component.componentType === "custom_inputTextarea" ||
+    component.componentType === "custom_datePicker" ||
+    component.componentType === "custom_dateRangePicker"
   ) {
     return component?.componentValue;
   }
@@ -244,7 +246,9 @@ export const showFieldValue = (value: any, component: any) => {
     component.componentType === "custom_input" ||
     component.componentType === "custom_inputMoney" ||
     component.componentType === "custom_inputPassword" ||
-    component.componentType === "custom_inputTextarea"
+    component.componentType === "custom_inputTextarea" ||
+    component.componentType === "custom_datePicker" ||
+    component.componentType === "custom_dateRangePicker"
   ) {
     return value?.trim() || "";
   }

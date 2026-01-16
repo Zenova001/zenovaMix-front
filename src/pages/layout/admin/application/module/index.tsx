@@ -39,7 +39,7 @@ const ApplicationModule = () => {
       key: "icon",
       search: false,
       render: (text: any, record: any) => (
-        <Image src={`http://192.168.10.99:8898${record?.icon}`} width={60} />
+        <Image src={`${process.env.IMG_URL}${record?.icon}`} width={60} />
       ),
     },
     {
@@ -163,7 +163,7 @@ const ApplicationModule = () => {
                         {
                           name: record?.moduleName,
                           uid: record?.id,
-                          url: `http://192.168.10.99:8898${record?.icon}`,
+                          url: `${process.env.IMG_URL}${record?.icon}`,
                         },
                       ]
                     : []
@@ -210,7 +210,6 @@ const ApplicationModule = () => {
                   const res: any = await moduleApi.deleteApplicationModule({
                     id: record?.id,
                   });
-                  console.log(res);
 
                   if (res?.code === "200") {
                     message.success(res?.message ?? "删除应用模块成功");

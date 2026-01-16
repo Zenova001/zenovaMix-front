@@ -21,7 +21,9 @@ export default defineConfig({
    * @doc https://umijs.org/docs/api/config#hash
    */
   hash: true,
-
+  define: {
+    "process.env.IMG_URL": "http://192.168.10.112:8899",
+  },
   publicPath: PUBLIC_PATH,
 
   /**

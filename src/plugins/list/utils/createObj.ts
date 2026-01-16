@@ -149,7 +149,6 @@ const createListObj = (type: string) => {
         offset: 0,
         trend: "上升",
         title: "用户增长",
-        value: "12345",
         prefix: "¥",
         color: "",
         bg: "",

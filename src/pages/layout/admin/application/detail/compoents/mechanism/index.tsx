@@ -115,7 +115,7 @@ const Mechanism = () => {
                               </div>
                             }
                             drawerProps={{
-                              destroyOnClose: true,
+                              destroyOnHidden: true,
                               closable: false,
                             }}
                           >
@@ -345,7 +345,7 @@ const Mechanism = () => {
                         }}
                         form={printForm}
                         modalProps={{
-                          destroyOnClose: true,
+                          destroyOnHidden: true,
                           onCancel: () => console.log("run"),
                         }}
                         submitTimeout={2000}
@@ -441,7 +441,7 @@ const Mechanism = () => {
                           }}
                           form={printForm}
                           modalProps={{
-                            destroyOnClose: true,
+                            destroyOnHidden: true,
                             onCancel: () => console.log("run"),
                           }}
                           submitTimeout={2000}
@@ -525,7 +525,7 @@ const Mechanism = () => {
                           }}
                           form={printForm}
                           modalProps={{
-                            destroyOnClose: true,
+                            destroyOnHidden: true,
                             onCancel: () => console.log("run"),
                           }}
                           submitTimeout={2000}

@@ -7,7 +7,6 @@ import {
   filterObjKeepValidKeys,
   setComponentValueMixKey,
   showComponetValue,
-  showFieldValue,
 } from "@/utils/obj";
 import {
   CloseOutlined,
@@ -98,18 +97,25 @@ const Dialog = ({ open, close, ...props }: any) => {
   const [filterFormView, setFilterFormView]: any = useState([]);
   // 边框
   const [FormBorder, setFormBorder]: any = useState(true);
-  const getObjectDataList = async (sendData: any) => {
-    // 点击目录树节点，获取表单数据
-    const res: any = await objectApi.getObjectInstancePage(sendData);
-    setTotal(res?.total || 0);
-    return res;
+  // 根据ID获取表单信息
+  const getObjectInfo = async (id: string) => {
+    const res: any = await objectApi.getObjectById({
+      coId: id,
+      body: ["CoListView", "CustomTable", "CoFormView"],
+    });
+    if (res.code === "200") {
+      setSelectedObject(res?.data || {});
+      setFormViewAndField(res?.data || {});
+      setSelectedFormView(res?.data?.coFormViewList?.[0] || {});
+      setFilterFormView(res?.data?.coFormViewList?.[0] || []);
+    }
   };
   // 目录树点击事件
   const onTreeNodeClick = async (node: any) => {
-    setSelectedObject(node);
-    actionRef.current?.reload();
+    getObjectInfo(node?.id || "");
     history.push(`/home/macui/app?appId=${appId}&objectId=${node?.id}`);
     setObjectId(node?.id || "");
+    actionRef.current?.reload();
   };
   const header = () => (
     <div className="px-2 py-1 shadow-md">
@@ -196,105 +202,9 @@ const Dialog = ({ open, close, ...props }: any) => {
         objectId || res?.data?.objInfo?.customObjectList?.[0]?.id || {}
       );
     };
-    // 根据ID获取表单信息
-    const getObjectInfo = async (id: string) => {
-      const res: any = await objectApi.getObjectById({
-        coId: id,
-        body: ["CoListView", "CustomTable", "CoFormView"],
-      });
-      if (res.code === "200") {
-        setSelectedObject(res?.data || {});
-        setFormViewAndField(res?.data || {});
-        setSelectedFormView(res?.data?.coFormViewList?.[0] || {});
-        setFilterFormView(res?.data?.coFormViewList?.[0] || []);
-      }
-    };
-    const [hoveredDataId, setHoveredDataId] = useState<string | null>(null);
-    const [clickedDataId, setClickedDataId] = useState<string | null>(null);
     useEffect(() => {
       getAppInfo();
     }, [appId]);
-    // 处理表格列
-    const handleColumns = () => {
-      return (
-        filterFormView?.pcViewComponentList?.map((item: any) => ({
-          title: item?.componentLabel || "",
-          dataIndex:
-            filterFormView?.pcViewComponentMappingFieldInfoList?.find(
-              (field: any) => field?.componentId === item?.componentId
-            )?.fieldName || "",
-          key:
-            filterFormView?.pcViewComponentMappingFieldInfoList?.find(
-              (field: any) => field?.componentId === item?.componentId
-            )?.fieldName || "",
-          disable: item.isDisabled,
-          width: 200,
-          minWidth: 200,
-          formItemProps: {
-            ...item?.componentSetting,
-            label: "",
-          },
-          search: item?.componentSetting?.search,
-          render: (_: any, record: any) => (
-            <div
-              className="w-full h-full justify-between items-center flex"
-              onMouseEnter={() => setHoveredDataId(item.id + record.id)}
-              onMouseLeave={() => setHoveredDataId(null)}
-            >
-              {item.id + record.id === clickedDataId ? (
-                <AppplictionComponent
-                  type={item.componentType}
-                  component={item}
-                  label={false}
-                />
-              ) : (
-                <>
-                  {record.dynamicFieldValues[
-                    filterFormView?.pcViewComponentMappingFieldInfoList?.find(
-                      (field: any) => field?.componentId === item?.componentId
-                    )?.fieldName || ""
-                  ]
-                    ? showFieldValue(
-                        record.dynamicFieldValues[
-                          filterFormView?.pcViewComponentMappingFieldInfoList?.find(
-                            (field: any) =>
-                              field?.componentId === item?.componentId
-                          )?.fieldName || ""
-                        ],
-                        record.coFormView.pcViewComponentList.filter(
-                          (comp: any) => comp.componentId === item.componentId
-                        )[0]
-                      )
-                    : showComponetValue(
-                        record.coFormView.pcViewComponentList.filter(
-                          (comp: any) => comp.componentId === item.componentId
-                        )[0]
-                      )}
-                </>
-              )}
-              {item.id + record.id === hoveredDataId && (
-                <div
-                  className="cursor-pointer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setClickedDataId(item.id + record.id);
-                  }}
-                >
-                  <MyIcon iconName="nova-bianji" color="#fff" />
-                </div>
-              )}
-            </div>
-          ),
-          renderFormItem: (value: any, record: any) => (
-            <AppplictionComponent
-              type={item.componentType}
-              component={item}
-              label={false}
-            />
-          ),
-        })) || []
-      );
-    };
 
     // 递归处理树形结构，转换为 DirectoryTree 组件需要的格式
     const formatTreeData = (rawData = []) => {
@@ -425,10 +335,7 @@ const Dialog = ({ open, close, ...props }: any) => {
                                   label: item?.coListViewName || "",
                                   key: item?.id || "",
                                   children: (
-                                    <Row
-                                      gutter={[8, 8]}
-                                      id={"list-content-box"}
-                                    >
+                                    <Row gutter={[8, 8]}>
                                       {item.pcViewComponentList.map(
                                         (comp: any) => (
                                           <Col

@@ -81,7 +81,7 @@ const ApplicationListPage: React.FC = () => {
             <div className="flex justify-between items-center mb-4">
               <h1 className="flex justify-center items-center text-xl gap-2 font-bold">
                 <img
-                  src={`http://192.168.10.99:8898${item?.icon}`}
+                  src={item?.icon ? `${process.env.IMG_URL}${item?.icon}` : ""}
                   alt={item?.moduleName}
                   width={24}
                   draggable={false}
@@ -116,7 +116,7 @@ const ApplicationListPage: React.FC = () => {
                     <img
                       src={
                         appItem?.icon
-                          ? `http://192.168.10.99:8898${appItem?.icon}`
+                          ? `${process.env.IMG_URL}${appItem?.icon}`
                           : ""
                       }
                       alt={appItem?.applicationName}

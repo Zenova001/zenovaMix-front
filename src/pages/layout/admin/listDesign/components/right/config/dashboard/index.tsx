@@ -83,6 +83,39 @@ const DashboardConfig = ({ component }: any) => {
           ]}
         />
         <ProFormSelect
+          name="icon"
+          label="图标"
+          initialValue={component?.componentSetting?.icon}
+          fieldProps={{
+            onChange: (value: any) => {
+              updateListComponentConfig(component.componentId, {
+                icon: value,
+              });
+            },
+          }}
+          options={[
+            { label: "比例图标", value: "nova-ratio" },
+            { label: "金额图标", value: "nova-yingfujine" },
+            { label: "库存预警图标", value: "nova-kucunyujing" },
+            {
+              label: "人均图标",
+              value: "nova-perCapita",
+            },
+          ]}
+        />
+        <ProFormText
+          name="trend"
+          label="趋势"
+          initialValue={component?.componentSetting?.trend}
+          fieldProps={{
+            onChange: (e: any) => {
+              updateListComponentConfig(component.componentId, {
+                trend: e.target.value,
+              });
+            },
+          }}
+        />
+        <ProFormSelect
           name="dataSource"
           label="数据源"
           fieldProps={{

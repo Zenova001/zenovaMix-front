@@ -2,7 +2,7 @@ import { useModel } from "@umijs/max";
 import { Image } from "antd";
 
 const Title = ({ component }: any) => {
-  const { objectInfo } = useModel("list");
+  const { selectedObject } = useModel("application");
 
   return (
     <div className="bg-white rounded-xl shadow-sm transition-shadow duration-300 p-6 border border-gray-100">
@@ -18,13 +18,15 @@ const Title = ({ component }: any) => {
         </div>
         {/* <!-- 标题 --> */}
         <h3 className="text-xl font-semibold text-gray-800">
-          {component?.componentSetting?.title || objectInfo?.objectName || ""}
+          {component?.componentSetting?.title ||
+            selectedObject?.objectName ||
+            ""}
         </h3>
       </div>
       {/* <!-- 描述区域（单独下一行） --> */}
       <p className="text-gray-500 text-sm leading-relaxed">
         {component?.componentSetting?.description ||
-          objectInfo?.objectComment ||
+          selectedObject?.objectComment ||
           ""}
       </p>
     </div>

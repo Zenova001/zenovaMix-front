@@ -556,7 +556,7 @@ const BusinessObjectConfig: React.FC = () => {
                           <ModalForm
                             title="添加表单视图"
                             modalProps={{
-                              destroyOnClose: true,
+                              destroyOnHidden: true,
                               closable: false,
                             }}
                             trigger={
@@ -655,7 +655,7 @@ const BusinessObjectConfig: React.FC = () => {
                                   <ModalForm
                                     title="编辑表单视图"
                                     modalProps={{
-                                      destroyOnClose: true,
+                                      destroyOnHidden: true,
                                       closable: false,
                                     }}
                                     trigger={<Button type="text">编辑</Button>}
@@ -749,7 +749,7 @@ const BusinessObjectConfig: React.FC = () => {
                           <ModalForm
                             title="添加列表视图"
                             modalProps={{
-                              destroyOnClose: true,
+                              destroyOnHidden: true,
                               closable: false,
                             }}
                             trigger={
@@ -849,7 +849,7 @@ const BusinessObjectConfig: React.FC = () => {
                                   <ModalForm
                                     title="编辑列表视图"
                                     modalProps={{
-                                      destroyOnClose: true,
+                                      destroyOnHidden: true,
                                       closable: false,
                                     }}
                                     trigger={<Button type="text">编辑</Button>}
@@ -942,7 +942,7 @@ const BusinessObjectConfig: React.FC = () => {
                           <ModalForm
                             title="添加详情视图"
                             modalProps={{
-                              destroyOnClose: true,
+                              destroyOnHidden: true,
                               closable: false,
                             }}
                             trigger={

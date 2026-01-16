@@ -30,7 +30,7 @@ const ApplicationManage = () => {
       dataIndex: "icon",
       key: "icon",
       render: (text: any, record: any) => (
-        <Image src={`http://192.168.10.99:8898${record?.icon}`} width={60} />
+        <Image src={`${process.env.IMG_URL}${record?.icon}`} width={60} />
       ),
     },
     {
@@ -111,6 +111,7 @@ const ApplicationManage = () => {
               const res: any = await applicationApi.updateApplication({
                 ...values,
                 status: values.status ? "ENABLED" : "DISABLED",
+                icon: icon || record?.icon,
                 relatedModule: moduleList?.find(
                   (item: any) => item?.value === values?.relatedModule?.value
                 ),
@@ -120,6 +121,9 @@ const ApplicationManage = () => {
                 message.success("更新成功");
                 tableRef.current?.reload();
                 return true;
+              } else {
+                message.error(res?.message || "更新失败");
+                return false;
               }
             }}
             trigger={<Button type="link">编辑</Button>}
@@ -178,11 +182,22 @@ const ApplicationManage = () => {
                 }}
               />
             </ProForm.Group>
-            <Form.Item label="应用图标">
+            <Form.Item label="应用图标" initialValue={record?.icon}>
               <Upload
                 listType="picture-card"
                 maxCount={1}
                 name="icon"
+                defaultFileList={
+                  record?.icon
+                    ? [
+                        {
+                          name: record?.icon,
+                          uid: record?.icon,
+                          url: `${process.env.IMG_URL}${record?.icon}`,
+                        },
+                      ]
+                    : []
+                }
                 beforeUpload={(file: any) => {
                   const isImage = file.type.startsWith("image/");
                   if (!isImage) {
@@ -190,7 +205,13 @@ const ApplicationManage = () => {
                   }
                   return isImage;
                 }}
-                onChange={(info: any) => {
+                onChange={async (info: any) => {
+                  const formData = new FormData();
+                  formData.append("multipartFile", info.file);
+                  const res: any = await fileApi.uploadSimpleImage(formData);
+                  if (res.code === "200") {
+                    setIcon(res?.data?.imageUrl || "");
+                  }
                   setFileList(info.fileList);
                 }}
                 onPreview={handlePreview}
@@ -248,7 +269,7 @@ const ApplicationManage = () => {
   const [moduleList, setModuleList] = useState<any>([]);
   // 文件列表
   const [fileList, setFileList] = useState<any>([]);
-  // 管理最终提交的 icon 地址
+  // 编辑应用图标
   const [icon, setIcon] = useState<string>("");
   const [previewOpen, setPreviewOpen] = useState<boolean>(false);
   const [previewImage, setPreviewImage] = useState<string>("");
@@ -292,9 +313,13 @@ const ApplicationManage = () => {
         message.success("新增应用成功");
         tableRef.current?.reload();
         return true;
+      } else {
+        message.error(res?.message || "新增应用失败");
+        return false;
       }
     } catch (error) {
       message.error("新增应用失败");
+      return false;
     }
   };
 

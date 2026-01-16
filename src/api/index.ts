@@ -4,8 +4,8 @@ import { createAlova } from "alova";
 import GlobalFetch from "alova/fetch";
 import ReactHook from "alova/react";
 import { message } from "antd";
+
 const HEADER = {
-  "Content-Type": "application/json;charset=UTF-8",
   Authorization: "Bearer " + localStorage.getValue("token"),
 };
 
@@ -90,7 +90,7 @@ export const fileAlovaInstance = createAlova({
   beforeRequest(request) {
     request.config.headers = {
       ...request.config.headers,
-      ...HEADER,
+      Authorization: "Bearer " + localStorage.getValue("token"),
       tenantId: 12345678,
     };
   },

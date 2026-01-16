@@ -32,7 +32,7 @@ const DetailedTable = (props: any) => {
         toolBarRender={() => [
           <ModalForm
             trigger={
-              (actionType === "add" || actionType === "edit") && (
+              actionType !== "detail" && (
                 <Button key="button" type="primary">
                   <PlusOutlined />
                   新建

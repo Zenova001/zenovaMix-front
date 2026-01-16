@@ -114,6 +114,18 @@ const DataCardConfig = ({ component }: any) => {
             { label: "静态数据", value: "staticData" },
           ]}
         />
+        <ProFormText
+          name="value"
+          label="静态数据"
+          initialValue={component?.componentSetting?.statisticValue}
+          fieldProps={{
+            onChange: (e: any) => {
+              updateListComponentConfig(component.componentId, {
+                statisticValue: e.target.value,
+              });
+            },
+          }}
+        />
         <ProFormTextArea
           name="tooltip"
           label="提示"

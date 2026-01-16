@@ -119,7 +119,8 @@ const Login: React.FC = () => {
       flushSync(() => {
         setInitialState((s) => ({
           ...s,
-          token: data.sessionId,
+          token: data?.data?.accessToken,
+          currentUser: data?.data?.systemUser,
         }));
       });
     }
@@ -130,14 +131,14 @@ const Login: React.FC = () => {
       // 登录
       const res: any = await loginApi.login({ ...values });
       if (res.code === "200") {
-        localStorage.setValue("token", res?.data?.accessToken);
-        localStorage.setValue("refreshToken", res?.data?.refreshToken);
-        localStorage.setValue("systemRoleTag", res?.data?.systemRoleTag);
-        localStorage.setValue(
+        await localStorage.setValue("token", res?.data?.accessToken);
+        await localStorage.setValue("refreshToken", res?.data?.refreshToken);
+        await localStorage.setValue("systemRoleTag", res?.data?.systemRoleTag);
+        await localStorage.setValue(
           "systemPermissionTag",
           res?.data?.systemPermissionTag
         );
-        localStorage.setValue("userInfo", res?.data?.systemUser);
+        await localStorage.setValue("userInfo", res?.data?.systemUser);
         const defaultLoginSuccessMessage = intl.formatMessage({
           id: "pages.login.success",
           defaultMessage: "登录成功！",
@@ -184,7 +185,7 @@ const Login: React.FC = () => {
             minWidth: 280,
             maxWidth: "75vw",
           }}
-          logo={<img alt="logo" src="/logo.svg" />}
+          logo={<img alt="logo" src="./Znova-logo.png" />}
           title="Zenova"
           subTitle={intl.formatMessage({
             id: "pages.layouts.userLayout.title",

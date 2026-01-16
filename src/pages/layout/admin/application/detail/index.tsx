@@ -27,6 +27,7 @@ import {
   Input,
   Layout,
   message,
+  Modal,
   Tree,
   TreeDataNode,
 } from "antd";
@@ -109,10 +110,10 @@ const ApplicationDetailPage = () => {
     return rawData.map(transformNode);
   };
   const getAppInfo = async () => {
-    if (!appId) return;
     const res: any = await applicationApi.getApplicationInfoById({
       id: appId,
     });
+
     setAppInfo(res.data.objInfo);
     setTreeData(
       formatTreeData(
@@ -135,7 +136,6 @@ const ApplicationDetailPage = () => {
     }
   }, []);
 
-  generateList(treeData);
   // 过滤树形数据
   const handleSearch = useCallback((value: string) => {
     const newExpandedKeys = dataList
@@ -287,7 +287,7 @@ const ApplicationDetailPage = () => {
                   onSearch={handleSearch}
                 />
               </div>
-              {treeData.length && selectedObject?.id ? (
+              {treeData?.length && selectedObject?.id ? (
                 <DirectoryTree
                   icon={null}
                   showLine
@@ -324,10 +324,36 @@ const ApplicationDetailPage = () => {
                                 label: (
                                   <div className="flex items-center gap-2 text-red-500">
                                     <DeleteOutlined />
-                                    删除对象
+                                    移除对象
                                   </div>
                                 ),
                                 key: "delete",
+                                onClick: async () => {
+                                  Modal.confirm({
+                                    title: "确认从应用中移除对象吗？",
+                                    okText: "确认",
+                                    okType: "danger",
+                                    onOk: async () => {
+                                      const res: any =
+                                        await objectApi.removeObjectFromApplication(
+                                          {
+                                            customObjectDTO: {
+                                              ...node,
+                                            },
+                                            applicationId: appId,
+                                          }
+                                        );
+                                      if (res.code === "200") {
+                                        message.success(res.msg || "移除成功");
+                                        getAppInfo();
+                                        return true;
+                                      } else {
+                                        message.error(res.msg || "移除失败");
+                                        return false;
+                                      }
+                                    },
+                                  });
+                                },
                               },
                             ],
                           }}
