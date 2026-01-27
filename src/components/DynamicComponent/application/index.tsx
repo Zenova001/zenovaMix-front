@@ -55,7 +55,9 @@ import Map from "../components/PC/Map";
 import ObjectSelect from "../components/PC/ObjectSelect";
 import TableHeader from "../components/PC/tableHeader";
 import TemplateImport from "../components/PC/TemplateImport";
+import CardContainer from "./components/CardContainer";
 import DetailedTable from "./components/DetailedTable";
+import TabContainer from "./components/TabContainer";
 import "./index.less";
 // pc端组件映射表
 const componentMapPC: Record<string, any> = {
@@ -1006,6 +1008,12 @@ const componentMapMobile: Record<string, any> = {
       </MobileForm.Item>
     );
   },
+  custom_tabContainer: (props: any) => (
+    <TabContainer component={props.component} />
+  ),
+  custom_cardContainer: (props: any) => (
+    <CardContainer component={props.component} />
+  ),
   custom_addressBook: (props: any) => (
     <MobileForm.Item
       name={props.name}

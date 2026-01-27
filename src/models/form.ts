@@ -3,6 +3,7 @@ import { ShortcutManager } from "@/utils/form/shortcutManager";
 import dayjs from "dayjs";
 import { JSONPath } from "jsonpath-plus";
 import { useCallback, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
 export default function formModel() {
   const [components, setComponents]: any = useState([]); // pc组件列表
   const [mobileComponents, setMobileComponents]: any = useState([]); // 移动端组件列表
@@ -144,17 +145,96 @@ export default function formModel() {
     },
     [mobileComponents]
   );
-  // 删除组件
+  // 复制组件（支持深层嵌套）
+  const copyComponent = useCallback(
+    (componentId: string) => {
+      // 1. 深拷贝原数据，避免直接修改原数组
+      const newComponents = JSON.parse(JSON.stringify(components));
+
+      // 2. 使用 JSONPath 查找所有匹配 componentId 的元素（含完整路径信息）
+      const matchedItems = JSONPath({
+        path: `$..[?(@.componentId === "${componentId}")]`,
+        json: newComponents,
+        resultType: "all", // 返回完整匹配信息（路径、值、父节点等）
+        ignoreEvalErrors: true,
+      });
+
+      // 3. 遍历匹配结果，复制并插入到对应位置
+      matchedItems.forEach((match: any) => {
+        const { parent, parentProperty, value } = match;
+        // 深拷贝原组件，避免引用关联
+        const copiedComponent = JSON.parse(JSON.stringify(value));
+        // 生成新的唯一componentId（核心：避免和原ID冲突）
+        copiedComponent.componentId = uuidv4();
+        // 如果有子组件，递归更新子组件的componentId（可选，根据你的业务需求）
+        const updateChildComponentId = (node: any) => {
+          if (node?.componentId) {
+            node.componentId = uuidv4();
+          }
+          // 遍历所有子节点（假设子节点字段是children，可根据实际调整）
+          Object.values(node || {}).forEach((child) => {
+            if (typeof child === "object" && child !== null) {
+              updateChildComponentId(child);
+            }
+          });
+        };
+        updateChildComponentId(copiedComponent);
+
+        // 插入到父节点中（和原组件同层级）
+        if (Array.isArray(parent)) {
+          // 数组：插入到原组件的下一个位置
+          parent.splice(Number(parentProperty) + 1, 0, copiedComponent);
+        } else if (typeof parent === "object" && parent !== null) {
+          // 对象：新增属性（这种场景较少，通常组件是数组形式）
+          parent[`${parentProperty}_copy`] = copiedComponent;
+        }
+      });
+
+      // 4. 更新状态 + 保存历史
+      setComponents(newComponents);
+      pcHistory.saveState({
+        type: "copy",
+        data: newComponents,
+        time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
+      });
+      // 可选：选中复制后的组件
+      if (matchedItems.length > 0) {
+        const lastCopied = matchedItems[matchedItems.length - 1].value;
+        setSelectedComponent(lastCopied);
+      }
+    },
+    [components]
+  );
+  // 删除组件（支持深层嵌套）
   const deleteComponent = useCallback(
     (componentId: string) => {
-      setComponents(
-        components.filter((item: any) => item?.componentId !== componentId)
-      );
+      // 1. 深拷贝原数据，避免直接修改原数组
+      const newComponents = JSON.parse(JSON.stringify(components));
+
+      // 2. 使用 JSONPath 查找所有匹配 componentId 的元素（含完整路径信息）
+      const matchedItems = JSONPath({
+        path: `$..[?(@.componentId === "${componentId}")]`,
+        json: newComponents,
+        resultType: "all", // 返回完整匹配信息（路径、值、父节点等）
+        ignoreEvalErrors: true,
+      });
+
+      // 3. 遍历匹配结果，删除对应节点
+      matchedItems.forEach((match: any) => {
+        const { parent, parentProperty } = match;
+        // parentProperty 是数组索引/对象属性名，直接删除
+        if (Array.isArray(parent)) {
+          parent.splice(parentProperty, 1); // 数组删除指定索引元素
+        } else if (typeof parent === "object" && parent !== null) {
+          delete parent[parentProperty]; // 对象删除指定属性
+        }
+      });
+
+      // 4. 更新状态 + 保存历史
+      setComponents(newComponents);
       pcHistory.saveState({
         type: "delete",
-        data: components.filter(
-          (item: any) => item?.componentId !== componentId
-        ),
+        data: newComponents,
         time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
       });
       setSelectedComponent(null);
@@ -216,7 +296,7 @@ export default function formModel() {
     pcHistory,
     mobileHistory,
     shortcutManager,
-
+    copyComponent,
     setMobileFieldList,
     setPcFieldList,
     addComponent,

@@ -23,11 +23,13 @@ const ScriptNode = (props: { id: string; data: any; selected: boolean }) => {
           : "none",
       }}
     >
-      <p>{props.data?.name === "" ? "script 事件" : props.data?.name}</p>
+      <p>
+        {props.data?.codeName === "" ? "script 事件" : props.data?.codeName}
+      </p>
       <p className="text-gray-400">
         {props.data?.description === ""
           ? "通过左侧连接脚本事件节点"
-          : props.data?.description}
+          : props.data?.codeDescription}
       </p>
       <CustomHandle
         type="target"

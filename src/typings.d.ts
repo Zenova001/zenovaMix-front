@@ -14,6 +14,7 @@ declare module "omit.js";
 declare module "numeral";
 declare module "mockjs";
 declare module "react-fittext";
+
 declare global {
   // 百度地图基础对象
   const BMap: any;

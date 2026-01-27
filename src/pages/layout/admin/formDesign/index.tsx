@@ -213,6 +213,7 @@ const FormDesign = () => {
         if (
           !dragSort &&
           !result.over?.id.startsWith("table-form-design") &&
+          !result.over?.id.startsWith("tab") &&
           result.over?.id
         ) {
           const type = result.active.data.current.value;
@@ -240,7 +241,11 @@ const FormDesign = () => {
         }
         setSortEvent(null);
       } else {
-        if (!dragSort && !result.over?.id.startsWith("table-form-design")) {
+        if (
+          !dragSort &&
+          !result.over?.id.startsWith("table-form-design") &&
+          !result.over?.id.startsWith("tab")
+        ) {
           const type = result.active.data.current.value;
           const item = createFormObj(type);
           addMobileComponent(item);
@@ -279,7 +284,6 @@ const FormDesign = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
-
   return (
     <>
       <Layout className="flex flex-col h-screen overflow-hidden">

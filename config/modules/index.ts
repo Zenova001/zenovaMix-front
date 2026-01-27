@@ -9,7 +9,6 @@ import { join } from "path";
 const readModulesRecursively = (dir: string): any[] => {
   const results: any[] = [];
   const items = readdirSync(dir);
-
   items.forEach((item) => {
     const fullPath = join(dir, item);
     const stat = statSync(fullPath);

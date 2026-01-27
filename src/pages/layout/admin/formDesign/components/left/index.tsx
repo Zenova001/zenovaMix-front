@@ -5,6 +5,7 @@ import ModuleMap from "@/const/module";
 import {
   BasicComponentsList,
   ExtendedComponentsList,
+  OtherComponentsList,
 } from "@/plugins/form/source/list";
 import HANDLE_TYPE from "@/utils/dist/action";
 import {
@@ -189,7 +190,24 @@ const Left = (props: any) => {
     ),
     [ExtendedComponentsList, memoizedDragOverlayContent]
   ); // 同上
-
+  // 8. 缓存其他组件组件列表渲染结果
+  const OtherComponentsContent = useMemo(
+    () => (
+      <div className="h-full w-full overflow-hidden">
+        <Row>
+          {OtherComponentsList.map((item: any) => (
+            <Col span={12} key={item.key || `${item.label}-${item.icon}`}>
+              <ComponentItem item={item} />
+            </Col>
+          ))}
+          <DragOverlay dropAnimation={null}>
+            {memoizedDragOverlayContent}
+          </DragOverlay>
+        </Row>
+      </div>
+    ),
+    [memoizedDragOverlayContent, OtherComponentsList]
+  ); // 同上
   // 8. 缓存 Collapse 的 items 数组（仅依赖变化时重新创建）
   const items = useMemo(
     () => [
@@ -206,7 +224,7 @@ const Left = (props: any) => {
       {
         key: "3",
         label: "其他组件",
-        children: null,
+        children: OtherComponentsContent,
       },
     ],
     [BasicComponentsContent, ExtendedComponentsContent] // 仅子内容变化时更新

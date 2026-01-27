@@ -1,5 +1,6 @@
 import CustomBarCode from "@/plugins/form/CustomBarCode";
 import CustomButton from "@/plugins/form/CustomButton";
+import CustomCardContainer from "@/plugins/form/CustomCardContainer";
 import CustomCascader from "@/plugins/form/CustomCascader";
 import CustomDate from "@/plugins/form/CustomDatePicker";
 import CustomDateRangePicker from "@/plugins/form/CustomDateRangePicker";
@@ -19,6 +20,7 @@ import CustomRate from "@/plugins/form/CustomRate";
 import CustomSelect from "@/plugins/form/CustomSelect";
 import CustomSteps from "@/plugins/form/CustomSteps";
 import CustomSwitch from "@/plugins/form/CustomSwitch";
+import CustomTabContainer from "@/plugins/form/CustomTabContainer";
 import CustomTableHeader from "@/plugins/form/CustomTableHeader";
 import CustomTemplateImport from "@/plugins/form/CustomTemplateImport";
 import CustomUpload from "@/plugins/form/CustomUpload";
@@ -1364,6 +1366,87 @@ const createFormObj = (type: string) => {
       viewAuthorityArray: [],
     };
     return new CustomObjectSelect(obj);
+  }
+  if (type === "custom_tabContainer") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_tabContainer",
+      componentName: "选项卡容器",
+      componentIcon: "nova-duixiangxuanze",
+      componentLabel: "选项卡容器",
+      componentValue: [],
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      componentSetting: {
+        isHide: false,
+        title: "选项卡容器",
+        span: 24,
+        offset: 0,
+        isShowLabel: false,
+        disabled: false,
+        tabList: [],
+        tabChildComponentList: [],
+      },
+      creator: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifier: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomTabContainer(obj);
+  }
+  if (type === "custom_cardContainer") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_cardContainer",
+      componentName: "卡片容器",
+      componentIcon: "nova-duixiangxuanze",
+      componentLabel: "卡片容器",
+      componentValue: [],
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: false,
+        disabled: false,
+        columns: [],
+        title: "卡片容器",
+      },
+      creator: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifier: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomCardContainer(obj);
   }
   return;
 };

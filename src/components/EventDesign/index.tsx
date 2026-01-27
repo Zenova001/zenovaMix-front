@@ -1,10 +1,4 @@
-import {
-  ModalForm,
-  ProForm,
-  ProFormSelect,
-  ProFormText,
-  ProFormTextArea,
-} from "@ant-design/pro-components";
+import CommonCodeEditor from "@/components/CodeEditor/CodeEditor/views/extend/CommonCodeEditor";
 import {
   addEdge,
   Background,
@@ -17,7 +11,13 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Col, message, Row } from "antd";
-import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useState,
+} from "react";
 import { v4 as uuidv4 } from "uuid";
 import MyIcon from "../MyIcon";
 import { AnimatedSVGEdge } from "./components/animationSvg";
@@ -36,7 +36,7 @@ const edgeTypes = {
   animatedSvg: AnimatedSVGEdge,
 };
 const EventDesign = forwardRef((props: any, ref: any) => {
-  const { mode } = props;
+  const { mode, initialValues } = props;
   const [reactFlowInstance, setReactFlowInstance] = useState<
     ReactFlowInstance | any
   >(null);
@@ -83,11 +83,28 @@ const EventDesign = forwardRef((props: any, ref: any) => {
     getEdges: () => {
       return edges;
     },
+    getNodeLength: () => {
+      return nodes.length;
+    },
   }));
+
   const [nodes, setNodes, onNodesChange]: any = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange]: any = useEdgesState([]);
   const [selectedNode, setSelectedNode] = useState<any>(null);
-
+  // 初始化节点
+  useEffect(() => {
+    if (initialValues) {
+      setNodes(
+        initialValues.mixScriptEdgeList?.map((script: any) => ({
+          id: script.id,
+          type: script.nodeType,
+          position: script?.position,
+          data: script,
+        }))
+      );
+    }
+  }, [initialValues]);
+  // 节点排序
   const getNodeOrder = () => {
     const sourceToTargetMap: any = {};
     edges.forEach((conn: any) => {
@@ -100,10 +117,6 @@ const EventDesign = forwardRef((props: any, ref: any) => {
     });
     let currentNodeId: any;
     for (const node of nodes) {
-      if (node.type === "StartNode") {
-        currentNodeId = node.id;
-        break;
-      }
       if (!targetToSourceMap[node.id]) {
         currentNodeId = node.id;
         break;
@@ -122,19 +135,21 @@ const EventDesign = forwardRef((props: any, ref: any) => {
 
     return orderedNodes.map((node: any, index: number) => ({
       ...node,
-      order: index + 1,
+      data: {
+        ...node.data,
+        nodeOrder: index + 1,
+        nodeType: node.type,
+      },
     }));
   };
 
   const onConnect = useCallback(
     (connection: any) => {
       const { source, target } = connection;
-
       if (source === target) {
         message.error("不允许连接自身！");
         return;
       }
-
       const edge = { ...connection, type: "animatedSvg", id: uuidv4() };
       setEdges((eds: any[]) => addEdge(edge, eds));
     },
@@ -142,20 +157,27 @@ const EventDesign = forwardRef((props: any, ref: any) => {
   );
   const onDragEnd = (e: DragEvent | any) => {
     const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+    const id = uuidv4();
     const node = {
-      id: uuidv4(),
+      id: id,
       type: data.type,
       position: reactFlowInstance?.screenToFlowPosition({
         x: e.clientX,
         y: e.clientY,
       }),
       data: {
-        value: 123,
-        name: "",
-        event: "",
-        language: "ts",
-        method: "",
-        description: "",
+        contextSourceList: [],
+        scriptPrefixStr: `function execute(arg1: string, arg2: string): void {\n/**Begin**/`,
+        scriptStr: `\n\n\tconst result = arg1+arg2;\n\n\tconsole.log(result);\n\n`,
+        scriptSuffixStr: `/**End**/\n}`,
+        executeMethodName: "execute",
+        language: mode === "mixed" ? "typescript" : "java",
+        codeName: "示例脚本",
+        codeDescription: "这是一个简单的脚本示例",
+        withNextNodeScriptResultLogic: "and",
+        executionType: "normalExecution",
+        staticPlaceholderMap: { arg1: "参数1", arg2: "参数2" },
+        statiContextVariablesMap: { result: "'结果'" },
       },
     };
     setNodes((nds: any) => [...nds, node]);
@@ -180,6 +202,44 @@ const EventDesign = forwardRef((props: any, ref: any) => {
             </Col>
           ))}
         </Row>
+        <CommonCodeEditor
+          openCodeEditor={selectedNode !== null}
+          setOpenCodeEditor={setSelectedNode}
+          // 静态上下文源列表
+          staticContextSourceList={[]}
+          // 尽量不要以太简单的内容作为脚本前缀或后缀，免得在编辑代码过程中出现不可写入的问题
+          mixScriptNode={selectedNode}
+          submitCallback={(newMixScriptNode: any) => {
+            console.log("提交", newMixScriptNode);
+            setSelectedNode(newMixScriptNode);
+            setSelectedNode(null);
+          }}
+          checkCodeCallback={(
+            code: string,
+            logger: (...message: any) => void,
+            mixScriptNode: any,
+            contextSourceList: any
+          ) => {
+            if (
+              mixScriptNode?.language === "typescript" ||
+              mixScriptNode?.language === "tsx"
+            ) {
+              const compileTypeScriptUtils = "";
+              // logger(code, 'success');
+              // compileTypeScriptUtils
+              //   .comprehensiveTsCheck(code)
+              //   .then((validationResult) => {
+              //     logger(
+              //       JSON.stringify(validationResult),
+              //       validationResult?.isValid ? "success" : "error"
+              //     );
+              //   });
+            } else if (mixScriptNode?.language === "java") {
+              // 请求/api/restful/script/mixScriptExecution/validateMixScriptNodeScript
+            }
+          }}
+          dependencyCallbackFunction={{}}
+        />
       </div>
       <div className="flex-1 droparea">
         <ReactFlow
@@ -198,7 +258,7 @@ const EventDesign = forwardRef((props: any, ref: any) => {
             if (node.type === "StartNode" || node.type === "EndNode") {
               return;
             }
-            setSelectedNode(node);
+            setSelectedNode(node.data);
           }}
           nodes={nodes}
           edges={edges}
@@ -212,7 +272,7 @@ const EventDesign = forwardRef((props: any, ref: any) => {
           <MiniMap />
         </ReactFlow>
         {/* 选中节点详情 */}
-        <ModalForm<{
+        {/* <ModalForm<{
           name: string;
           company: string;
         }>
@@ -327,7 +387,44 @@ const EventDesign = forwardRef((props: any, ref: any) => {
               </ProForm.Group>
             </>
           )}
-        </ModalForm>
+        </ModalForm> */}
+        <CommonCodeEditor
+          openCodeEditor={selectedNode !== null}
+          setOpenCodeEditor={setSelectedNode}
+          // 静态上下文源列表
+          staticContextSourceList={selectedNode?.data?.contextSourceList || []}
+          // 尽量不要以太简单的内容作为脚本前缀或后缀，免得在编辑代码过程中出现不可写入的问题
+          mixScriptNode={selectedNode}
+          submitCallback={(newMixScriptNode: any) => {
+            setSelectedNode(null);
+          }}
+          checkCodeCallback={(
+            code: string,
+            logger: (...message: any) => void,
+            mixScriptNode: any,
+            contextSourceList: any
+          ) => {
+            if (
+              mixScriptNode?.language === "typescript" ||
+              mixScriptNode?.language === "tsx"
+            ) {
+              const compileTypeScriptUtils = "";
+              // logger(code, 'success');
+              // compileTypeScriptUtils
+              //   .comprehensiveTsCheck(code)
+              //   .then((validationResult) => {
+              //     logger(
+              //       JSON.stringify(validationResult),
+              //       validationResult?.isValid ? "success" : "error"
+              //     );
+              //   });
+            } else if (mixScriptNode?.language === "java") {
+              // 请求/api/restful/script/mixScriptExecution/validateMixScriptNodeScript
+            }
+          }}
+          dependencyCallbackFunction={{}}
+          mode={mode}
+        />
       </div>
     </>
   );

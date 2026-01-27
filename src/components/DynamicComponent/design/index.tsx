@@ -49,10 +49,12 @@ import MobileDetailedTable from "../components/Mobile/DetailedTable";
 import MobileQRCode from "../components/Mobile/QRCode";
 import AddressBook from "../components/PC/AddressBook";
 import BarcodeGenerator from "../components/PC/BarcodeGenerator";
+import CardContainer from "../components/PC/CardContainer";
 import DetailedTable from "../components/PC/DetailedTable";
 import Editor from "../components/PC/Editor";
 import Map from "../components/PC/Map";
 import ObjectSelect from "../components/PC/ObjectSelect";
+import TabContainer from "../components/PC/TabContainer";
 import TableHeader from "../components/PC/tableHeader";
 import TemplateImport from "../components/PC/TemplateImport";
 import "./index.less";
@@ -440,6 +442,12 @@ const componentMapPC: Record<string, any> = {
         {...props?.componentInfo?.componentSetting}
       />
     </Form.Item>
+  ),
+  custom_tabContainer: (props: any) => (
+    <TabContainer component={props.componentInfo} />
+  ),
+  custom_cardContainer: (props: any) => (
+    <CardContainer component={props.componentInfo} />
   ),
 };
 // 移动端组件映射表

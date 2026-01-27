@@ -2,6 +2,7 @@ import { useModel } from "@umijs/max";
 import AddressBookConfig from "./config/addressBook";
 import BarcodeConfig from "./config/barcode";
 import ButtonConfig from "./config/button";
+import CardContainer from "./config/cardContainer";
 import CascaderConfig from "./config/cascader";
 import CheckBoxConfig from "./config/checkBox";
 import DateConfig from "./config/datePicker";
@@ -24,6 +25,7 @@ import SelectConfig from "./config/select";
 import SliderConfig from "./config/slider";
 import StepsConfig from "./config/steps";
 import SwitchConfig from "./config/switch";
+import TabContainer from "./config/tabContainer";
 import TableHeader from "./config/tableHeader";
 import TemplateImportConfig from "./config/templateImport";
 import TextareaConfig from "./config/textarea";
@@ -58,6 +60,8 @@ const configComponents: any = {
   custom_editor: EditorConfig,
   custom_templateImport: TemplateImportConfig,
   custom_objectSelect: ObjectSelectConfig,
+  custom_tabContainer: TabContainer,
+  custom_cardContainer: CardContainer,
 };
 const Right = (props: any) => {
   const ConfigComponent = configComponents[props?.type] || null;

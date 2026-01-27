@@ -149,4 +149,17 @@ const ExtendedComponentsList = [
     icon: "nova-duixiangxuanze",
   },
 ];
-export { BasicComponentsList, ExtendedComponentsList };
+
+const OtherComponentsList = [
+  {
+    label: "页签容器",
+    value: "custom_tabContainer",
+    icon: "nova-yeqian",
+  },
+  {
+    label: "卡片容器",
+    value: "custom_cardContainer",
+    icon: "nova-kapianrongqi",
+  },
+];
+export { BasicComponentsList, ExtendedComponentsList, OtherComponentsList };

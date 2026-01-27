@@ -74,17 +74,6 @@ const DetailedTable = (props: any) => {
         ),
       },
     });
-    // setDetailComponent({
-    //   ...detailComponent,
-    //   componentSetting: {
-    //     ...detailComponent.componentSetting,
-    //     columns: arrayMove(
-    //       detailComponent.componentSetting?.columns,
-    //       activeIndex,
-    //       overIndex
-    //     ),
-    //   },
-    // });
   };
   const sensors = useSensors(
     useSensor(PointerSensor, {
