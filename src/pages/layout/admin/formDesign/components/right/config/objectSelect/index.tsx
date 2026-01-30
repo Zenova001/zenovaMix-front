@@ -1,4 +1,6 @@
+import objectApi from "@/api/methods/object";
 import AddressBook from "@/components/DynamicComponent/components/PC/AddressBook";
+import { ProFormDependency } from "@ant-design/pro-components";
 import { useModel } from "@umijs/max";
 import {
   Button,
@@ -6,16 +8,20 @@ import {
   Form,
   Input,
   List,
+  Radio,
   Segmented,
   Select,
   Switch,
 } from "antd";
 import { useEffect, useState } from "react";
 import AddEventModal from "../components/addEventModal";
+
 const ObjectSelectConfig = (props: any) => {
   const { component, onChangeComponent, allComponents } = props;
   const { updateComponent } = useModel("form");
   const [events, setEvents] = useState(component?.componentEvents || []);
+  const [objectList, setObjectList] = useState([]);
+  const [allFields, setAllFields] = useState([]);
   // 判断事件类型
   const eventTypeMap: any = {
     fieldTriggerEvent: "字段触发事件",
@@ -25,6 +31,33 @@ const ObjectSelectConfig = (props: any) => {
     setEvents(component?.componentEvents || []);
   }, [component]);
   const [addEventVisible, setAddEventVisible] = useState(false);
+  // 获取对象列表
+  const getObjectList = async () => {
+    const res: any = await objectApi.getObjectListToApplication({
+      page: 1,
+      size: 10,
+      filterConditionList: [],
+    });
+    if (res.code === "200") {
+      setObjectList(res?.data?.list ?? []);
+    }
+  };
+  // 根据对象id获取字段信息
+  const getObjectFields = async () => {
+    const res: any = await objectApi.getObjectById({
+      coId: component.componentSetting.fixedObjectId,
+      body: ["CoFormView", "CustomTable"],
+    });
+    if (res.code === "200") {
+      setAllFields(res?.data?.customTable?.ctFieldList ?? []);
+    }
+  };
+  useEffect(() => {
+    if (!component.componentSetting.fixedObjectId) {
+      return;
+    }
+    getObjectFields();
+  }, [component.componentSetting.fixedObjectId]);
   const items = [
     {
       key: "1",
@@ -108,21 +141,79 @@ const ObjectSelectConfig = (props: any) => {
                 }
               />
             </Form.Item>
-            <Form.Item label="提示">
-              <Input
-                defaultValue={component.componentSetting?.tooltip}
-                onChange={(e) =>
+            <Form.Item
+              label="实例选择来源"
+              name="type"
+              initialValue={component.componentSetting?.type}
+            >
+              <Radio.Group
+                defaultValue={component.componentSetting?.type}
+                onChange={(e) => {
                   updateComponent({
                     ...component,
                     componentSetting: {
                       ...component.componentSetting,
-                      tooltip: e.target.value,
+                      type: e.target.value,
                     },
-                  })
-                }
-              />
+                  });
+                }}
+              >
+                <Radio value="single">单个对象</Radio>
+                <Radio value="multiple">多个对象</Radio>
+              </Radio.Group>
             </Form.Item>
-            <Form.Item label="数据来源"></Form.Item>
+            <ProFormDependency name={["type"]}>
+              {({ type }) =>
+                type === "single" ? (
+                  <Form.Item label="选择对象" name="fixedObjectId">
+                    <Select
+                      options={objectList.map((item: any) => ({
+                        label: item.objectName,
+                        value: item.id,
+                      }))}
+                      onChange={(value) => {
+                        updateComponent({
+                          ...component,
+                          componentSetting: {
+                            ...component.componentSetting,
+                            fixedObjectId: value,
+                            showFields: [],
+                          },
+                        });
+                      }}
+                    />
+                  </Form.Item>
+                ) : null
+              }
+            </ProFormDependency>
+            <ProFormDependency name={["fixedObjectId", "type"]}>
+              {({ fixedObjectId, type }) =>
+                fixedObjectId && type === "single" ? (
+                  <Form.Item
+                    label="选择实例展示字段"
+                    initialValue={component.componentSetting?.showFields}
+                  >
+                    <Select
+                      mode="multiple"
+                      options={allFields.map((item: any) => ({
+                        label: item.fieldShowName,
+                        value: item.fieldName,
+                      }))}
+                      defaultValue={component.componentSetting?.showFields}
+                      onChange={(value) => {
+                        updateComponent({
+                          ...component,
+                          componentSetting: {
+                            ...component.componentSetting,
+                            showFields: value,
+                          },
+                        });
+                      }}
+                    />
+                  </Form.Item>
+                ) : null
+              }
+            </ProFormDependency>
             <Form.Item label="隐藏标签">
               <Switch
                 defaultValue={component.componentSetting?.isShowLabel}
@@ -233,6 +324,9 @@ const ObjectSelectConfig = (props: any) => {
       ),
     },
   ];
+  useEffect(() => {
+    getObjectList();
+  }, []);
   return (
     <>
       <Collapse items={items} bordered={false} ghost></Collapse>

@@ -13,6 +13,11 @@ const Process = {
       name: "processList",
       component: "./layout/admin/process/processList",
     },
+    {
+      path: "/sys/process/processdata",
+      name: "processData",
+      component: "./layout/admin/process/processData",
+    },
   ],
 };
 export default Process;

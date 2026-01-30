@@ -265,9 +265,9 @@ const NodeWrap = (props: any) => {
               ) : (
                 <>
                   <span className="iconfont">
-                    {config.nodeType == "approver" ? (
+                    {config.nodeType == "approval" ? (
                       ""
-                    ) : config.nodeType == "copyer" ? (
+                    ) : config.nodeType == "cc" ? (
                       ""
                     ) : (
                       <div className="flex items-center justify-center">
@@ -340,9 +340,9 @@ const NodeWrap = (props: any) => {
               ) : (
                 <>
                   <span className="iconfont">
-                    {config.nodeType == "approver" ? (
+                    {config.nodeType == "approval" ? (
                       ""
-                    ) : config.nodeType == "copyer" ? (
+                    ) : config.nodeType == "cc" ? (
                       ""
                     ) : (
                       <div className="flex items-center justify-center">

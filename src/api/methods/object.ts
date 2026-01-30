@@ -191,5 +191,41 @@ const objectApi = {
       { params }
     );
   },
+  /**
+   * 新增对象触发场景
+   */
+  addObjectTriggerScene: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/customTriggerScenario/insertCustomTriggerScenario",
+      params
+    );
+  },
+  /**
+   * 更新对象触发场景接口
+   */
+  updateObjectTriggerScene: (params?: any) => {
+    return fileAlovaInstance.Put(
+      "/api/restful/object/customTriggerScenario/updateCustomTriggerScenario",
+      params
+    );
+  },
+  /**
+   * 删除对象触发场景接口
+   */
+  deleteObjectTriggerScene: (params?: any) => {
+    return fileAlovaInstance.Delete(
+      "/api/restful/object/customTriggerScenario/deleteCustomTriggerScenarioById?id=" +
+        params.id
+    );
+  },
+  /**
+   * 获取对象触发场景列表接口
+   */
+  getObjectTriggerSceneList: (params?: any) => {
+    return fileAlovaInstance.Post(
+      `/api/restful/object/customTriggerScenario/getCustomTriggerScenarioPageInfoByFilterConditions?page=${params.page}&size=${params.size}`,
+      { filterConditionList: params.filterConditionList }
+    );
+  },
 };
 export default objectApi;

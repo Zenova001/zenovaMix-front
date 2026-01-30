@@ -147,8 +147,6 @@ const EventManage = () => {
                   (item: any) =>
                     item.type !== "StartNode" && item.type !== "EndNode"
                 );
-              const edges = eventDesignRef.current?.getEdges();
-              console.log(edges);
 
               if (eventDesignRef.current?.getNodes().length === 0) {
                 message.error("请先添加节点！");

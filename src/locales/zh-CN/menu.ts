@@ -14,6 +14,7 @@ export default {
   "menu.process": "流程中心",
   "menu.process.processTemplate": "流程模板",
   "menu.process.processList": "流程列表",
+  "menu.process.processData": "流程数据",
   "menu.system": "系统",
   "menu.system.setting": "系统设置",
   "menu.application.list": "应用列表",
@@ -29,6 +30,7 @@ export default {
   "menu.dashboard.workplace": "工作台",
   "menu.organization.people": "组织人员",
   "menu.workflow": "工作流中心",
+
   "menu.workflow.manage": "工作流管理",
   "menu.organization.permission": "组织权限",
   "menu.organization.role": "组织角色",

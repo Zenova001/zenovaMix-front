@@ -434,7 +434,6 @@ const componentMapPC: Record<string, any> = {
         props?.componentInfo?.componentSetting?.isShowLabel &&
         props.componentInfo?.componentLabel
       }
-      layout="vertical"
     >
       <ObjectSelect
         dataSource={props?.componentValue}

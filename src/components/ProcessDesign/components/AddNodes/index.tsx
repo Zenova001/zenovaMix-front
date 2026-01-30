@@ -10,9 +10,9 @@ const AddNodes = (props: any) => {
     setVisible(false);
     if (type !== "gateway") {
       var data;
-      if (type == "approver") {
+      if (type == "approval") {
         data = {
-          nodeId: `approver-${uuidv4()}`,
+          nodeId: `approval-${uuidv4()}`,
           nodeName: "审核人",
           nodeDetail: "部门经理审批请假申请",
           basicConfig: {
@@ -26,16 +26,16 @@ const AddNodes = (props: any) => {
             examineEndDirectorLevel: 0,
             nodeUserList: [],
           },
-          nodeType: "approver",
+          nodeType: "approval",
           eventScript: {},
           messageTemplate: {},
           childNode: childNodeP,
         };
-      } else if (type == "copyer") {
+      } else if (type == "cc") {
         data = {
-          nodeId: `copyer-${uuidv4()}`,
+          nodeId: `cc-${uuidv4()}`,
           nodeName: "抄送人",
-          nodeType: "copyer",
+          nodeType: "cc",
           basicConfig: {
             ccSelfSelectFlag: 1,
             nodeUserList: [],
@@ -91,7 +91,7 @@ const AddNodes = (props: any) => {
       <div className="add-node-popover-body">
         <a
           className="add-node-popover-item approver"
-          onClick={(e) => addType(e, "approver")}
+          onClick={(e) => addType(e, "approval")}
         >
           <div className="item-wrapper">
             <span className="iconfont"></span>
@@ -100,7 +100,7 @@ const AddNodes = (props: any) => {
         </a>
         <a
           className="add-node-popover-item notifier"
-          onClick={(e) => addType(e, "copyer")}
+          onClick={(e) => addType(e, "cc")}
         >
           <div className="item-wrapper">
             <span className="iconfont"></span>

@@ -262,3 +262,38 @@ export const showFieldValue = (value: any, component: any) => {
       ?.map((item: any) => item.label);
   }
 };
+
+/**
+ * 过滤对象数组，只保留指定字段
+ * @param {Array} objArray - 原始对象数组
+ * @param {Array} keepFields - 要保留的字段数组
+ * @returns {Array} 过滤后的新数组
+ */
+export const filterObjectArrayByFields = (
+  objArray: any[],
+  keepFields: string[]
+) => {
+  // 参数校验，避免传入非数组导致报错
+  if (!Array.isArray(objArray) || !Array.isArray(keepFields)) {
+    console.error("参数错误：必须传入两个数组");
+    return [];
+  }
+
+  // 遍历数组，处理每个对象
+  return objArray.map((item) => {
+    // 只处理对象类型的元素
+    if (typeof item !== "object" || item === null) {
+      return item;
+    }
+
+    // 构建新对象，只保留指定字段
+    const newObj: any = {};
+    keepFields.forEach((field) => {
+      // 只保留对象中存在的字段（可选：如果要保留undefined可以去掉这个判断）
+      if (item.hasOwnProperty(field)) {
+        newObj[field] = item[field];
+      }
+    });
+    return newObj;
+  });
+};

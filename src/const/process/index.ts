@@ -1,7 +1,7 @@
 export const bgColors: any = {
   start: "50,205,50",
-  approver: "87, 106, 149",
-  copyer: "255, 148, 62",
+  approval: "87, 106, 149",
+  cc: "255, 148, 62",
   robot: "50, 150, 250",
   end: "255, 0, 0",
 };
@@ -39,4 +39,26 @@ export let optTypes = [
 export let opt1s = [
   { value: "<", label: "<" },
   { value: "≤", label: "≤" },
+];
+
+export let stateMap: any = {
+  "00": "处理中",
+  "01": "驳回",
+  "02": "废弃",
+  "03": "更换处理人",
+  "04": "流程启动",
+  "05": "流程结束",
+  "06": "流程异常",
+  "07": "草稿",
+};
+
+export let APPROVAL_OPRATION = [
+  { value: "agree", label: "同意" },
+  { value: "reject", label: "驳回" },
+  { value: "read", label: "已读" },
+  { value: "replaceHandler", label: "更换处理人" },
+  { value: "addSignature", label: "加签" },
+  { value: "abandoned", label: "废弃" },
+  { value: "nodeBefore", label: "节点前" },
+  { value: "nodeAfter", label: "节点后" },
 ];

@@ -1338,16 +1338,18 @@ const createFormObj = (type: string) => {
       componentEvents: [],
       componentStyles: "",
       fieldValue: "",
-
       componentSetting: {
         isHide: false,
         span: 24,
         offset: 0,
-        isShowLabel: false,
+        isShowLabel: true,
         disabled: false,
         placeholder: "请选择对象",
         objectData: [],
         emtySelectTip: "尚未选择任何对象",
+        type: "single",
+        fixedObjectId: "",
+        showFields: [],
       },
       creator: {
         hrupId: null,

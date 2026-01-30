@@ -1,17 +1,20 @@
-import MyIcon from "@/components/MyIcon";
-import { AppstoreTwoTone, BookOutlined } from "@ant-design/icons";
-import { ProFormSelect } from "@ant-design/pro-components";
+import { applicationApi } from "@/api/methods/application";
+import objectApi from "@/api/methods/object";
+import defaultField from "@/const/field";
+import { filterObjectArrayByFields } from "@/utils/obj";
+import { BookOutlined, DownOutlined } from "@ant-design/icons";
+import { ProFormSelect, ProTable } from "@ant-design/pro-components";
 import {
-  Card,
   Empty,
   Input,
   Layout,
   Modal,
   Tag,
   Tooltip,
+  Tree,
   TreeDataNode,
 } from "antd";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import "./index.less";
 const { Sider, Content } = Layout;
 const { Search } = Input;
@@ -27,16 +30,18 @@ const ObjectSelect = (props: any) => {
     })) || []
   );
   const [dataSource, setDataSource] = useState(props?.data || defaultData);
-  const [selected, setSelected]: any = useState(props?.data?.[0] || {});
+  const [selected, setSelected]: any = useState(props?.data?.[0] || null);
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>(["111"]);
   const [searchValue, setSearchValue] = useState("");
   const [autoExpandParent, setAutoExpandParent] = useState(true);
+  const [appListInfo, setAppListInfo]: any = useState([]);
   const [confirmSelect, setConfirmSelect] = useState(
     props.value?.map((item: any) => ({
       label: item.hrupName,
       value: item.hrupId,
     })) || []
   );
+  const [currentFormView, setCurrentFormView]: any = useState({});
   // 检查用户是否已选中
   const isSelected = (Id: string) => {
     return selectedItems.some((item: any) => item.id === Id);
@@ -53,11 +58,12 @@ const ObjectSelect = (props: any) => {
       }
     }
   };
+
   const getParentKey = (key: React.Key, tree: TreeDataNode[]): React.Key => {
     let parentKey: React.Key;
     for (let i = 0; i < tree.length; i++) {
       const node = tree[i];
-      console.log(node);
+
       if (node.children) {
         if (node.children.some((item) => item.key === key)) {
           parentKey = node.key;
@@ -94,6 +100,59 @@ const ObjectSelect = (props: any) => {
       userList.filter((item: any) => item.userName.indexOf(value) > -1)
     );
   };
+  // 转换数组数据为树形结构
+  const transformArrayData = useCallback(
+    (dataList: any[]) => {
+      // 遍历数组中的每个元素，逐个转换
+      return dataList.map((item, parentIndex) => {
+        // 处理当前项的customObjectList，生成子节点
+        const children = (item.customObjectList || []).map(
+          (childItem: any, childIndex: number) => ({
+            title: childItem.objectName,
+            key: childItem.id, // 父节点索引-0-子节点索引，保证全局唯一
+            ...childItem, // 保留原属性，可选
+            disabled:
+              props?.type === "single" && childItem.id !== props?.fixedObjectId,
+          })
+        );
+
+        // 返回单个树形节点
+        return {
+          title: item.applicationName,
+          key: item.id,
+          children: children,
+        };
+      });
+    },
+    [props]
+  );
+  // 所有应用信息
+  const getAllAppInfo = useCallback(async () => {
+    try {
+      const res: any = await applicationApi.getApplicationAllList();
+      setAppListInfo(transformArrayData(res?.data.objInfoList));
+    } catch (err) {
+      console.log(err);
+    }
+  }, [transformArrayData]);
+  // 处理选中的对象
+  const handleTreeSelect = async (selectedKeys: React.Key[], info: any) => {
+    const res: any = await objectApi.getObjectById({
+      coId: selectedKeys?.[0],
+      body: ["CoFormView", "CustomTable"],
+    });
+    if (res.code === "200") {
+      setSelected(res?.data || {});
+      setCurrentFormView(res?.data?.coFormViewList?.[0] || {});
+    }
+  };
+
+  useEffect(() => {
+    if (visible) {
+      getAllAppInfo();
+    }
+  }, [visible]);
+
   return (
     <>
       <ProFormSelect
@@ -140,6 +199,7 @@ const ObjectSelect = (props: any) => {
         onCancel={() => setVisible(false)}
         width={"80%"}
         title={props.title}
+        destroyOnHidden
         className="address-book-modal"
         onOk={() => {
           setConfirmSelect(selectedItems);
@@ -162,23 +222,29 @@ const ObjectSelect = (props: any) => {
               </div>
               <div className="px-[24px] py-[12px] border-r flex-1">
                 <>
-                  {dataSource.length ? (
-                    dataSource.map((item: any) => (
-                      <div
-                        className={`flex items-center cursor-pointer ${
-                          selected?.id === item?.id
-                            ? "bg-blue-500 text-white"
-                            : ""
-                        } p-2 hover:text-blue-500 cursor-pointer transition-all`}
-                        key={item?.id}
-                        onClick={() => {
-                          setSelected(item);
-                        }}
-                      >
-                        <AppstoreTwoTone className="mr-2" />
-                        <span>{item?.title ?? ""}</span>
-                      </div>
-                    ))
+                  {appListInfo.length ? (
+                    // appListInfo.map((item: any) => (
+                    //   <div
+                    //     className={`flex items-center cursor-pointer ${
+                    //       selected?.id === item?.id
+                    //         ? "bg-blue-500 text-white"
+                    //         : ""
+                    //     } p-2  cursor-pointer transition-all`}
+                    //     key={item?.id}
+                    //     onClick={() => {
+                    //       setSelected(item);
+                    //     }}
+                    //   >
+                    //     <AppstoreTwoTone className="mr-2" />
+                    //     <span>{item?.applicationName ?? ""}</span>
+                    //   </div>
+                    // ))
+                    <Tree
+                      showLine
+                      switcherIcon={<DownOutlined />}
+                      onSelect={handleTreeSelect}
+                      treeData={appListInfo}
+                    />
                   ) : (
                     <div className="h-full w-full flex items-center justify-center">
                       <Empty
@@ -200,70 +266,136 @@ const ObjectSelect = (props: any) => {
           </Sider>
           <Content
             style={{ background: "#fff" }}
-            className="overflow-hidden flex flex-col h-[400px]"
+            className="overflow-hidden flex flex-col h-[600px]"
           >
-            <div>
-              <div className="border-b px-[24px] py-[12px] border-r border-t">
-                <Search
-                  style={{ marginBottom: 8 }}
-                  placeholder="输入内容"
-                  onSearch={searchUser}
-                />
-                <div></div>
-              </div>
-            </div>
-            {selected?.children?.length ? (
-              <div className="px-[24px] py-[12px]  overflow-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {selected?.children?.map((item: any) => (
-                  <Card hoverable key={item.id} className="h-auto">
-                    <Card.Meta
-                      title={
-                        <div className="justify-between items-center flex">
-                          <h1>{item.title}</h1>
-                          <div
-                            className={`flex items-center justify-center rounded-full p-1 cursor-pointer ${
-                              isSelected(item.id)
-                                ? "bg-blue-500"
-                                : "bg-neutral-200"
-                            }`}
-                            onClick={() => {
-                              toggleUserSelection(item);
-                            }}
-                          >
-                            {isSelected(item.id) ? (
-                              <MyIcon iconName="nova-gouxuan" color="white" />
-                            ) : (
-                              <MyIcon iconName="nova-plus" />
-                            )}
-                          </div>
+            <div className="px-[24px] py-[12px] border-r border-t h-full overflow-auto">
+              {selected ? (
+                <ProTable
+                  tableClassName="app-data-table"
+                  columns={selected?.customTable?.ctFieldList
+                    ?.filter(
+                      (item: any) => !defaultField.includes(item.fieldName)
+                    )
+                    ?.map((item: any) => ({
+                      title: item.fieldShowName,
+                      dataIndex: item.fieldName,
+                      key: item.fieldName,
+                      render: (text: any, record: any) => (
+                        <div className="flex items-center gap-1">
+                          <span>{record[item.fieldName]}</span>
                         </div>
-                      }
-                    />
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="h-full w-full flex items-center justify-center">
-                <Empty
-                  styles={{
-                    root: {
-                      height: "100%",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      ),
+                    }))}
+                  rowSelection={{
+                    type: "checkbox",
+                    onChange: (
+                      selectedRowKeys: React.Key[],
+                      selectedData: any[]
+                    ) => {
+                      const newSelectedItems = filterObjectArrayByFields(
+                        selectedData,
+                        ["co_id", "data_name", ...props.showFields]
+                      );
+                      setSelectedItems(newSelectedItems);
                     },
                   }}
+                  cardBordered
+                  scroll={{ x: 200 * 5, y: `calc(100vh - 600px)` }}
+                  editable={{
+                    type: "multiple",
+                  }}
+                  pagination={{
+                    showSizeChanger: true,
+                  }}
+                  columnsState={{
+                    persistenceKey: "pro-table-singe-demos",
+                    persistenceType: "localStorage",
+                  }}
+                  rowKey="id"
+                  search={{
+                    labelWidth: "auto",
+                  }}
+                  options={{
+                    fullScreen: true,
+                  }}
+                  request={async (params) => {
+                    const res: any = await objectApi.getObjectInstancePage({
+                      page: params.current,
+                      size: params.pageSize,
+                      tableName: selected?.tableName || "",
+                      filterConditionList: [
+                        {
+                          condition: "=",
+                          field: "1",
+                          logicalConnectionWord: "AND",
+                          value: "1",
+                        },
+                        {
+                          condition: "=",
+                          field: "co_form_view_id",
+                          logicalConnectionWord: "AND",
+                          value: currentFormView?.id || "''",
+                        },
+                      ],
+                    });
+                    console.log(
+                      res?.data?.list.map(
+                        (item: any) => item.dynamicFieldValues
+                      )
+                    );
+
+                    return {
+                      success: res?.code === "200",
+                      data:
+                        res?.data?.list.map(
+                          (item: any) => item?.dynamicFieldValues
+                        ) || {},
+                      total: res?.data?.total || 0,
+                    };
+                  }}
+                  form={{
+                    // 由于配置了 transform，提交的参数与定义的不同这里需要转化一下
+                    syncToUrl: (values, type) => {
+                      if (type === "get") {
+                        return {
+                          ...values,
+                          created_at: [values.startTime, values.endTime],
+                        };
+                      }
+                      return values;
+                    },
+                  }}
+                  dateFormatter="string"
+                  headerTitle={selected?.objectName || "高级表格"}
+                  onRow={(record: any) => ({
+                    onSelect: () => {
+                      console.log(record);
+                    },
+                  })}
                 />
-              </div>
-            )}
+              ) : (
+                <div className="h-full w-full flex items-center justify-center">
+                  <Empty
+                    styles={{
+                      root: {
+                        height: "100%",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      },
+                    }}
+                  />
+                </div>
+              )}
+            </div>
           </Content>
         </Layout>
         <div className="px-[24px] py-[12px] border-t border-b">
           {selectedItems?.length > 0 ? (
             <div>
               <div className="flex flex-wrap gap-2">
-                {selectedItems.map((item: any) => (
+                {selectedItems?.map((item: any) => (
                   <Tag
                     closable
                     key={item.id}
@@ -271,11 +403,15 @@ const ObjectSelect = (props: any) => {
                     color="#55acee"
                     onClose={() => {
                       setSelectedItems(
-                        selectedItems?.filter((i: any) => i.id !== item.id)
+                        selectedItems?.filter(
+                          (i: any) => i?.co_id !== item?.co_id
+                        )
                       );
                     }}
                   >
-                    <span className="ml-1">{item.userName}</span>
+                    <span className="ml-1">
+                      {item?.data_name ?? item?.co_id}
+                    </span>
                   </Tag>
                 ))}
               </div>
@@ -284,9 +420,7 @@ const ObjectSelect = (props: any) => {
               </div>
             </div>
           ) : (
-            <div className="text-sm text-neutral-500">
-              {props?.emtySelectTip ?? "尚未选择"}
-            </div>
+            <div className="text-sm text-neutral-500">尚未选择任何实例</div>
           )}
         </div>
       </Modal>

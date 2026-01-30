@@ -23,6 +23,7 @@ export default {
   "menu.message": "MessageCenter",
   "menu.message.data": "MessageData",
   "menu.message.template": "MessageTemplate",
+  "menu.process.processData": "ProcessData",
   "menu.application": "ApplicationCenter",
   "menu.dataCenter": "DataCenter",
   "menu.dataCenter.dataSet": "DataSet",

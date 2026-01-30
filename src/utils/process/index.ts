@@ -154,3 +154,35 @@ export let toggleStrClass = (item: any, key: any) => {
     return item === key;
   });
 };
+
+type FlowNode = {
+  nodeType: string;
+  nodeId: string;
+  nodeName: string;
+  nodeDetail?: string;
+  childNode?: FlowNode;
+  [k: string]: any;
+};
+
+type TreeNode = {
+  label: string;
+  value: string;
+  children?: TreeNode[];
+};
+
+export function flowToTreeData(root: FlowNode): TreeNode[] {
+  const dfs = (node: FlowNode): TreeNode => {
+    const treeNode: TreeNode = {
+      label: node.nodeName,
+      value: node.nodeId,
+    };
+
+    if (node.childNode) {
+      treeNode.children = [dfs(node.childNode)];
+    }
+
+    return treeNode;
+  };
+
+  return [dfs(root)];
+}
