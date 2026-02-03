@@ -253,5 +253,23 @@ const objectApi = {
       { filterConditionList: params.filterConditionList }
     );
   },
+  /**
+   * 获取对象触发动作列表接口
+   */
+  getObjectTriggerActionList: (params?: any) => {
+    return fileAlovaInstance.Post(
+      `/api/restful/object/coBaseAction/getCoBaseActionPageInfoByFilterConditions?page=${params.page}&size=${params.size}`,
+      { filterConditionList: params.filterConditionList }
+    );
+  },
+  /**
+   * 新增对象触发动作接口
+   */
+  addObjectTriggerAction: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/coBaseAction/insertCoBaseAction",
+      params
+    );
+  },
 };
 export default objectApi;

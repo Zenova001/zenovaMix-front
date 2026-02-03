@@ -10,7 +10,9 @@ import {
   ProForm,
   ProFormGroup,
   ProFormSelect,
+  ProFormSwitch,
   ProFormText,
+  ProFormTextArea,
   ProTable,
 } from "@ant-design/pro-components";
 import { useLocation, useModel } from "@umijs/max";
@@ -65,7 +67,7 @@ const Relationship = () => {
   const [scriptList, setScriptList] = useState<any>([]);
   const [triggerSceneList, setTriggerSceneList] = useState<any>([]);
   const [actionForm] = Form.useForm();
-
+  const [actionList, setActionList] = useState<any>([]);
   const screenTableRef = useRef<any>(null);
   // 所有应用信息
   const getAllAppInfo = useCallback(async () => {
@@ -76,6 +78,7 @@ const Relationship = () => {
       console.log(err);
     }
   }, []);
+
   // 获取所有的脚本链
   const getAllScriptChain = useCallback(async () => {
     try {
@@ -444,7 +447,11 @@ const Relationship = () => {
                       company: string;
                     }>
                       title="触发动作"
-                      trigger={<Button type="primary">新增</Button>}
+                      trigger={
+                        <Button type="primary" icon={<PlusOutlined />}>
+                          动作
+                        </Button>
+                      }
                       autoFocusFirstInput
                       initialValues={{
                         actionType: "",
@@ -455,12 +462,21 @@ const Relationship = () => {
                         onCancel: () => console.log("run"),
                       }}
                       submitTimeout={2000}
+                      onFinish={async (values: any) => {
+                        const res: any = await objectApi.addObjectTriggerAction(
+                          values
+                        );
+                        if (res.code === 200) {
+                          message.success("新增成功");
+                        }
+                        return res.code === "200";
+                      }}
                     >
                       <ProForm.Group>
                         <ProFormText
                           width="md"
-                          name="name"
-                          label="名称"
+                          name="actionName"
+                          label="动作名称"
                           tooltip="最长为 24 位"
                           placeholder="请输入名称"
                         />
@@ -489,6 +505,7 @@ const Relationship = () => {
                           label="动作类型"
                         />
                       </ProForm.Group>
+                      <ProFormTextArea name="actionDesc" label="动作描述" />
                       <ObjectSelect
                         title="目标表单"
                         label="目标表单"
@@ -509,10 +526,10 @@ const Relationship = () => {
                           })) || []
                         }
                       />
-                      <p>触发执行条件</p>
+
                       <ProFormText name="triggerMessage" label="触发消息模板" />
                       <p className="mb-2">目标字段</p>
-                      <>
+                      <div className="mb-2">
                         <Table
                           columns={[
                             {
@@ -545,9 +562,44 @@ const Relationship = () => {
                         <Button type="primary" block>
                           新增
                         </Button>
-                      </>
+                      </div>
+                      <ProForm.Group>
+                        <ProFormSwitch
+                          name="isSendMessage"
+                          label="是否发送消息"
+                        />
+                        <ProFormSwitch
+                          name="isBuildAssociation"
+                          label="是否建立关联"
+                        />
+                        <ProFormSwitch
+                          name="isLoopTrigger"
+                          label="是否循环触发"
+                        />
+                      </ProForm.Group>
                     </ModalForm>,
                   ]}
+                  request={async (params) => {
+                    const res: any = await objectApi.getObjectTriggerActionList(
+                      {
+                        page: params.current,
+                        size: params.pageSize,
+                        filterConditionList: [
+                          {
+                            fieldName: "objectId",
+                            operator: "equal",
+                            valueType: "string",
+                            value: selectedObject?.id,
+                          },
+                        ],
+                      }
+                    );
+                    return {
+                      success: res.code === "200",
+                      list: res?.data?.list || [],
+                      total: res?.data?.total || 0,
+                    };
+                  }}
                 ></ProTable>
               </>
             ),

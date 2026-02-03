@@ -475,7 +475,9 @@ const NumberManage = () => {
                           </>
                         )}
                         {item?.key === "custom" && (
-                          <Button>自定义编号规则</Button>
+                          <Button type="primary" onClick={() => setOpen(true)}>
+                            自定义编号规则
+                          </Button>
                         )}
                       </DrawerForm>
                       {index === serialNumber.length - 1 ? (
