@@ -277,7 +277,7 @@ const Dialog = ({ open, close, ...props }: any) => {
                             <div className="mb-2">
                               <Input.Search
                                 name="search"
-                                placeholder="请输入表单/分组名称"
+                                placeholder="请输入对象名称/分组名称"
                                 enterButton
                               />
                             </div>
@@ -294,9 +294,11 @@ const Dialog = ({ open, close, ...props }: any) => {
                               titleRender={(node: any) => {
                                 if (node.isGroup) {
                                   return (
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 truncate">
                                       <MyIcon iconName="nova-Group" />
-                                      {node?.objectName || ""}
+                                      <p className="truncate">
+                                        {node?.objectName || ""}
+                                      </p>
                                     </div>
                                   );
                                 }
@@ -306,7 +308,9 @@ const Dialog = ({ open, close, ...props }: any) => {
                                     onClick={() => onTreeNodeClick(node)}
                                   >
                                     <MyIcon iconName="nova-gform" />
-                                    {node?.objectName || ""}
+                                    <p className="truncate">
+                                      {node?.objectName || ""}
+                                    </p>
                                   </div>
                                 );
                               }}

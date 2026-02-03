@@ -86,11 +86,12 @@ const ApplicationDetailPage = () => {
   );
   // 根据ID获取表单信息
   const getObjectInfo = async (id: string) => {
-    const res: any = await objectApi.getObjectDetailById({
-      id,
+    const res: any = await objectApi.getObjectById({
+      coId: id,
+      body: ["CoFormView", "CustomTable"],
     });
     if (res.code === "200") {
-      setSelectedObject(res?.data?.objInfo);
+      setSelectedObject(res?.data);
     }
   };
   // 递归处理树形结构，转换为 DirectoryTree 组件需要的格式

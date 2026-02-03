@@ -430,6 +430,10 @@ const Left = (props: any) => {
                       label: "日期类型",
                       value: "DATE",
                     },
+                    {
+                      label: "金额类型",
+                      value: "DECIMAL",
+                    },
                   ]}
                   fieldProps={{
                     onChange: (val: string) => setFileType(val),

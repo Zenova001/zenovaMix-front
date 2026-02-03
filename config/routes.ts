@@ -48,6 +48,13 @@ export default [
     wrappers: ["@/wrappers/auth"],
   },
   {
+    path: "/sys/detaildesign",
+    name: "detailDesign",
+    layout: false,
+    component: "./layout/admin/detailDesign",
+    wrappers: ["@/wrappers/auth"],
+  },
+  {
     path: "/home",
     name: "home",
     layout: false,

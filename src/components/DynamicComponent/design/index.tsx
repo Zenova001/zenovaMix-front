@@ -54,6 +54,7 @@ import DetailedTable from "../components/PC/DetailedTable";
 import Editor from "../components/PC/Editor";
 import Map from "../components/PC/Map";
 import ObjectSelect from "../components/PC/ObjectSelect";
+import RelationObject from "../components/PC/RelationObject";
 import TabContainer from "../components/PC/TabContainer";
 import TableHeader from "../components/PC/tableHeader";
 import TemplateImport from "../components/PC/TemplateImport";
@@ -439,6 +440,21 @@ const componentMapPC: Record<string, any> = {
         dataSource={props?.componentValue}
         title={props.componentInfo?.componentLabel}
         {...props?.componentInfo?.componentSetting}
+      />
+    </Form.Item>
+  ),
+  custom_relationObjectSelect: (props: any) => (
+    <Form.Item
+      label={
+        props?.componentInfo?.componentSetting?.isShowLabel &&
+        props.componentInfo?.componentLabel
+      }
+      layout="vertical"
+    >
+      <RelationObject
+        componentId={props?.componentId}
+        componentInfo={props.componentInfo}
+        onChange={props.onChange}
       />
     </Form.Item>
   ),

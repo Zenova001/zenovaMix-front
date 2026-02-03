@@ -21,7 +21,7 @@ import {
 } from "@ant-design/pro-components";
 import { useModel } from "@umijs/max";
 import { Button, Col, message, Modal, Select, Space, Switch } from "antd";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 const ListData = ({ component }: any) => {
   const {
     selectedObject,
@@ -120,6 +120,11 @@ const ListData = ({ component }: any) => {
       },
     });
   };
+  useEffect(() => {
+    if (selectedObject?.coFormViewList?.[0]) {
+      setFilterFormView(selectedObject?.coFormViewList?.[0] || []);
+    }
+  }, [selectedObject]);
   return (
     <>
       <ProTable

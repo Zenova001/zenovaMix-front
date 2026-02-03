@@ -250,7 +250,7 @@ export const showFieldValue = (value: any, component: any) => {
     component.componentType === "custom_datePicker" ||
     component.componentType === "custom_dateRangePicker"
   ) {
-    return value?.trim() || "";
+    return value?.toString()?.trim() || "";
   }
   if (
     component.componentType === "custom_select" ||

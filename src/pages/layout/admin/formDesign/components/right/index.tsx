@@ -21,6 +21,7 @@ import PasswordConfig from "./config/password";
 import QRCodeConfig from "./config/qrcode";
 import RadioConfig from "./config/radio";
 import RateConfig from "./config/rate";
+import RelationObjectConfig from "./config/relationObject";
 import SelectConfig from "./config/select";
 import SliderConfig from "./config/slider";
 import StepsConfig from "./config/steps";
@@ -61,6 +62,7 @@ const configComponents: any = {
   custom_templateImport: TemplateImportConfig,
   custom_objectSelect: ObjectSelectConfig,
   custom_tabContainer: TabContainer,
+  custom_relationObjectSelect: RelationObjectConfig,
   custom_cardContainer: CardContainer,
 };
 const Right = (props: any) => {

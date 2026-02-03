@@ -14,6 +14,8 @@ export default {
   "menu.exception.403": "403",
   "menu.exception.404": "404",
   "menu.exception.500": "500",
+  "menu.number": "NumberCenter",
+  "menu.number.manage": "NumberManage",
   "menu.task": "TaskCenter",
   "menu.task.manage": "TaskManage",
   "menu.workflow": "WorkflowCenter",

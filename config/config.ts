@@ -94,6 +94,7 @@ export default defineConfig({
       pathRewrite: { "^/test": "" },
     },
     "/file": {
+      // target: "http://192.168.10.112:8889",
       target: "http://192.168.10.98:8898",
       changeOrigin: true,
       pathRewrite: { "^/file": "" },

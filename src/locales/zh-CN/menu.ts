@@ -15,6 +15,8 @@ export default {
   "menu.process.processTemplate": "流程模板",
   "menu.process.processList": "流程列表",
   "menu.process.processData": "流程数据",
+  "menu.number": "编号中心",
+  "menu.number.manage": "编号管理",
   "menu.system": "系统",
   "menu.system.setting": "系统设置",
   "menu.application.list": "应用列表",

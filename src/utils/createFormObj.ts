@@ -17,6 +17,7 @@ import CustomObjectSelect from "@/plugins/form/CustomObjectSelect";
 import CustomQRCode from "@/plugins/form/CustomQRCode";
 import CustomRadio from "@/plugins/form/CustomRadio";
 import CustomRate from "@/plugins/form/CustomRate";
+import CustomRelationObjectSelect from "@/plugins/form/CustomRelationObject";
 import CustomSelect from "@/plugins/form/CustomSelect";
 import CustomSteps from "@/plugins/form/CustomSteps";
 import CustomSwitch from "@/plugins/form/CustomSwitch";
@@ -1449,6 +1450,47 @@ const createFormObj = (type: string) => {
       viewAuthorityArray: [],
     };
     return new CustomCardContainer(obj);
+  }
+  if (type === "custom_relationObjectSelect") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "field",
+      componentId: uuidv4(),
+      componentType: "custom_relationObjectSelect",
+      componentName: "关联对象选择",
+      componentIcon: "nova-guanlianduixiang",
+      componentLabel: "关联对象选择",
+      componentValue: [],
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: true,
+        disabled: false,
+        relationObject: "",
+        fixedFormView: "",
+        
+      },
+      creator: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifier: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomRelationObjectSelect(obj);
   }
   return;
 };

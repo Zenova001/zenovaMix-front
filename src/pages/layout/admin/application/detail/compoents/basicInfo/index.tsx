@@ -1,11 +1,16 @@
-import formApi from "@/api/methods/form";
+import fieldApi from "@/api/methods/field";
 import objectApi from "@/api/methods/object";
 import CustomEmpty from "@/components/Empty";
+import defaultField from "@/const/field";
 import { PlusSquareOutlined, SaveOutlined } from "@ant-design/icons";
 import {
   ModalForm,
   ProCard,
   ProForm,
+  ProFormDependency,
+  ProFormDigit,
+  ProFormSelect,
+  ProFormSwitch,
   ProFormText,
   ProFormTextArea,
 } from "@ant-design/pro-components";
@@ -14,15 +19,12 @@ import {
   Button,
   Card,
   Col,
-  Divider,
   Form,
   Input,
   message,
   Modal,
   Row,
   Select,
-  Switch,
-  Table,
 } from "antd";
 import React, { useEffect, useState } from "react";
 // 类型定义
@@ -213,6 +215,8 @@ const BusinessObjectConfig: React.FC = () => {
     setFormViewList,
     ListViewList,
     setListViewList,
+    DetailViewList,
+    setDetailViewList,
   } = useModel("object");
   const { search } = useLocation();
   const appId = new URLSearchParams(search).get("appId");
@@ -300,6 +304,31 @@ const BusinessObjectConfig: React.FC = () => {
       setLoading(false);
     }
   };
+  // 获取详情视图
+  const getDetailViewList = async () => {
+    try {
+      setLoading(true);
+      const res: any = await objectApi.getDetailViewList({
+        page: 1,
+        size: 10,
+        filterConditionList: [
+          {
+            field: "custom_object_id",
+            condition: "=",
+            logicalConnectionWord: "AND",
+            value: `'${selectedObject?.id}'`,
+          },
+        ],
+      });
+      if (res.code === "200") {
+        setDetailViewList(res?.data?.list || []);
+      }
+    } catch (error) {
+      message.error("获取详情视图失败，请检查");
+    } finally {
+      setLoading(false);
+    }
+  };
   // 添加索引
   const addIndex = () => {
     setIndexData([...indexData, { indexName: "", indexType: "BTREE" }]);
@@ -313,6 +342,7 @@ const BusinessObjectConfig: React.FC = () => {
   useEffect(() => {
     getFormViewList();
     getListViewList();
+    getDetailViewList();
   }, [selectedObject?.id]);
   return (
     <div>
@@ -405,141 +435,329 @@ const BusinessObjectConfig: React.FC = () => {
                 ),
               },
               {
-                label: "表配置",
+                label: "字段配置",
                 key: "2",
                 children: (
                   <>
-                    <FormItem>
-                      {(fields: any) => (
-                        <>
-                          {fields.map(({ key, name, ...restField }: any) => (
-                            <Card
-                              key={key}
-                              size="small"
-                              title="自定义表配置"
-                              style={{ marginBottom: 16 }}
-                            >
-                              <Row gutter={[16, 16]}>
-                                <Col span={12}>
-                                  <FormItem
-                                    {...restField}
-                                    name={[name, "tableName"]}
-                                    label="物理表名"
-                                    rules={[
-                                      {
-                                        required: true,
-                                        message: "请输入物理表名",
-                                      },
-                                    ]}
-                                  >
-                                    <Input
-                                      placeholder="请输入物理表名"
-                                      maxLength={64}
-                                    />
-                                  </FormItem>
-                                </Col>
-                                <Col span={12}>
-                                  <FormItem
-                                    {...restField}
-                                    name={[name, "tableType"]}
-                                    label="表类型"
-                                    rules={[
-                                      {
-                                        required: true,
-                                        message: "请选择表类型",
-                                      },
-                                    ]}
-                                  >
-                                    <Select placeholder="请选择表类型">
-                                      <Option value="RELATION">关联表</Option>
-                                      <Option value="MASTER">主表</Option>
-                                      <Option value="SLAVE">从表</Option>
-                                    </Select>
-                                  </FormItem>
-                                </Col>
-                                <Col span={12}>
-                                  <FormItem
-                                    {...restField}
-                                    name={[name, "primaryKey"]}
-                                    label="主键"
-                                    rules={[
-                                      { required: true, message: "请输入主键" },
-                                    ]}
-                                  >
-                                    <Input
-                                      placeholder="请输入主键字段名"
-                                      maxLength={64}
-                                    />
-                                  </FormItem>
-                                </Col>
-                                <Col span={12}>
-                                  <FormItem
-                                    {...restField}
-                                    name={[name, "validPrimaryKey"]}
-                                    label="主键有效"
-                                    valuePropName="checked"
-                                  >
-                                    <Switch />
-                                  </FormItem>
-                                </Col>
-                                <Col span={24}>
-                                  <FormItem
-                                    {...restField}
-                                    name={[name, "tableComment"]}
-                                    label="表描述"
-                                  >
-                                    <Input.TextArea
-                                      placeholder="请输入表描述"
-                                      rows={3}
-                                      maxLength={500}
-                                    />
-                                  </FormItem>
-                                </Col>
-                              </Row>
+                    <div className="flex justify-end mb-2">
+                      <ModalForm
+                        title="新增字段"
+                        modalProps={{
+                          destroyOnHidden: true,
+                        }}
+                        onFinish={async (values: any) => {
+                          const res: any = await fieldApi.addField({
+                            ...values,
+                            relateTable: selectedObject?.tableName,
+                            relateCtId: selectedObject?.customTableId,
+                          });
+                          if (res.code === "200") {
+                            message.success("新增字段成功");
+                            getFormViewList();
+                            getListViewList();
+                            getDetailViewList();
+                          }
+                          return res.code === "200";
+                        }}
+                        trigger={<Button type="primary">新增字段</Button>}
+                      >
+                        <ProForm.Group>
+                          <ProFormText
+                            width="md"
+                            name="fieldShowName"
+                            label="字段显示名称"
+                            placeholder="请输入字段显示名称"
+                            rules={[
+                              {
+                                required: true,
+                                message: "请输入字段显示名称",
+                              },
+                            ]}
+                          />
 
-                              {/* 字段列表 */}
-                              <Divider orientation="left">字段配置</Divider>
-                              <Table
-                                columns={fieldColumns}
-                                dataSource={fieldData}
-                                rowKey="key"
-                                pagination={false}
-                                footer={() => (
-                                  <Button
-                                    type="dashed"
-                                    onClick={addField}
-                                    block
-                                  >
-                                    添加字段
-                                  </Button>
-                                )}
+                          <ProFormText
+                            width="md"
+                            name="fieldName"
+                            label="字段名"
+                            placeholder="请输入字段名"
+                            rules={[
+                              { required: true, message: "请输入字段名" },
+                            ]}
+                          />
+                        </ProForm.Group>
+                        <ProForm.Group>
+                          <ProFormSelect
+                            width="md"
+                            name="fieldType"
+                            label="字段类型"
+                            placeholder="请选择字段类型"
+                            options={[
+                              { label: "文本", value: "VARCHAR" },
+                              { label: "长文本", value: "TEXT" },
+                              { label: "JSONB", value: "JSONB" },
+                              {
+                                label: "整数类型",
+                                value: "INT",
+                              },
+                              {
+                                label: "长整数类型",
+                                value: "BIGINT",
+                              },
+                              {
+                                label: "小数类型",
+                                value: "NUMERIC",
+                              },
+                              {
+                                label: "Boolean类型",
+                                value: "BOOLEAN",
+                              },
+                              {
+                                label: "日期类型",
+                                value: "DATE",
+                              },
+                              {
+                                label: "金额类型",
+                                value: "DECIMAL",
+                              },
+                            ]}
+                            rules={[
+                              { required: true, message: "请选择字段类型" },
+                            ]}
+                          />
+                          <ProFormDependency name={["fieldType"]}>
+                            {({ fieldType }) =>
+                              (fieldType === "VARCHAR" ||
+                                fieldType === "TEXT") && (
+                                <ProFormDigit
+                                  label="字段长度"
+                                  name="length"
+                                  width="md"
+                                  min={1}
+                                  max={65535}
+                                  fieldProps={{
+                                    precision: 0,
+                                  }}
+                                />
+                              )
+                            }
+                          </ProFormDependency>
+                        </ProForm.Group>
+                        <ProFormTextArea label="字段描述" name="comment" />
+                        <ProFormText label="字段默认值" name="defaultValue" />
+
+                        <ProFormDependency name={["fieldType"]}>
+                          {({ fieldType }) => (
+                            <ProForm.Group>
+                              <ProFormDigit
+                                label="精度"
+                                name="precision"
+                                rules={[
+                                  {
+                                    required: fieldType === "DECIMAL",
+                                    message: "请输入精度",
+                                  },
+                                ]}
+                                width="md"
+                              />
+                              <ProFormDigit
+                                label="小数位数"
+                                name="scale"
+                                rules={[
+                                  {
+                                    required:
+                                      fieldType === "DECIMAL" ||
+                                      fieldType === "NUMERIC",
+                                    message: "请输入小数位数",
+                                  },
+                                ]}
+                                width="md"
+                              />
+                            </ProForm.Group>
+                          )}
+                        </ProFormDependency>
+
+                        <ProForm.Group>
+                          <ProFormSwitch
+                            label="是否唯一"
+                            name="isUnique"
+                            width="md"
+                          />
+                          <ProFormSwitch
+                            label="是否启用"
+                            name="status"
+                            width="md"
+                          />
+                          <ProFormSwitch
+                            label="是否自动递增"
+                            name="autoIncrement"
+                            width="md"
+                          />
+                        </ProForm.Group>
+                      </ModalForm>
+                    </div>
+                    <div className="grid grid-cols-5 gap-4">
+                      {selectedObject?.customTable?.ctFieldList
+                        ?.filter(
+                          (item: any) => !defaultField.includes(item.fieldName)
+                        )
+                        ?.map((field: any) => (
+                          <ModalForm
+                            title="编辑字段"
+                            modalProps={{
+                              destroyOnHidden: true,
+                            }}
+                            onFinish={async (values: any) => {}}
+                            trigger={
+                              <Card title={field?.fieldShowName} hoverable>
+                                {field?.comment}
+                              </Card>
+                            }
+                            initialValues={field}
+                          >
+                            <ProForm.Group>
+                              <ProFormText
+                                width="md"
+                                name="fieldShowName"
+                                label="字段显示名称"
+                                placeholder="请输入字段显示名称"
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: "请输入字段显示名称",
+                                  },
+                                ]}
                               />
 
-                              {/* 索引列表 */}
-                              <Divider orientation="left">索引配置</Divider>
-                              <Table
-                                columns={indexColumns}
-                                dataSource={indexData}
-                                rowKey="key"
-                                pagination={false}
-                                footer={() => (
-                                  <Button
-                                    type="dashed"
-                                    onClick={addIndex}
-                                    block
-                                  >
-                                    添加索引
-                                  </Button>
-                                )}
+                              <ProFormText
+                                width="md"
+                                name="fieldName"
+                                label="字段名"
+                                placeholder="请输入字段名"
+                                rules={[
+                                  { required: true, message: "请输入字段名" },
+                                ]}
                               />
-                            </Card>
-                          ))}
-                        </>
-                      )}
-                    </FormItem>
+                            </ProForm.Group>
+                            <ProForm.Group>
+                              <ProFormSelect
+                                width="md"
+                                name="fieldType"
+                                label="字段类型"
+                                placeholder="请选择字段类型"
+                                options={[
+                                  { label: "文本", value: "VARCHAR" },
+                                  { label: "长文本", value: "TEXT" },
+                                  { label: "JSONB", value: "JSONB" },
+                                  {
+                                    label: "整数类型",
+                                    value: "INT",
+                                  },
+                                  {
+                                    label: "长整数类型",
+                                    value: "BIGINT",
+                                  },
+                                  {
+                                    label: "小数类型",
+                                    value: "NUMERIC",
+                                  },
+                                  {
+                                    label: "Boolean类型",
+                                    value: "BOOLEAN",
+                                  },
+                                  {
+                                    label: "日期类型",
+                                    value: "DATE",
+                                  },
+                                  {
+                                    label: "金额类型",
+                                    value: "DECIMAL",
+                                  },
+                                ]}
+                                rules={[
+                                  { required: true, message: "请选择字段类型" },
+                                ]}
+                              />
+                              <ProFormDependency name={["fieldType"]}>
+                                {({ fieldType }) =>
+                                  (fieldType === "VARCHAR" ||
+                                    fieldType === "TEXT") && (
+                                    <ProFormDigit
+                                      label="字段长度"
+                                      name="length"
+                                      width="md"
+                                      min={1}
+                                      max={65535}
+                                      fieldProps={{
+                                        precision: 0,
+                                      }}
+                                    />
+                                  )
+                                }
+                              </ProFormDependency>
+                            </ProForm.Group>
+                            <ProFormTextArea label="字段描述" name="comment" />
+                            <ProFormText
+                              label="字段默认值"
+                              name="defaultValue"
+                            />
+                            <ProFormDependency name={["fieldType"]}>
+                              {({ fieldType }) =>
+                                (fieldType === "NUMERIC" ||
+                                  fieldType === "DECIMAL") && (
+                                  <ProForm.Group>
+                                    <ProFormDigit
+                                      label="精度"
+                                      name="precision"
+                                      rules={[
+                                        {
+                                          required: fieldType === "DECIMAL",
+                                          message: "请输入精度",
+                                        },
+                                      ]}
+                                      width="md"
+                                    />
+                                    <ProFormDigit
+                                      label="小数位数"
+                                      name="scale"
+                                      width="md"
+                                      rules={[
+                                        {
+                                          required:
+                                            fieldType === "NUMERIC" ||
+                                            fieldType === "DECIMAL",
+                                          message: "请输入精度",
+                                        },
+                                      ]}
+                                    />
+                                  </ProForm.Group>
+                                )
+                              }
+                            </ProFormDependency>
+
+                            <ProForm.Group>
+                              <ProFormSwitch
+                                label="是否唯一"
+                                name="isUnique"
+                                width="md"
+                              />
+                              <ProFormSwitch
+                                label="是否启用"
+                                name="status"
+                                width="md"
+                              />
+                              <ProFormSwitch
+                                label="是否自动递增"
+                                name="autoIncrement"
+                                width="md"
+                              />
+                            </ProForm.Group>
+                          </ModalForm>
+                        ))}
+                    </div>
                   </>
                 ),
               },
+
               {
                 label: "视图配置",
                 key: "3",
@@ -859,7 +1077,7 @@ const BusinessObjectConfig: React.FC = () => {
                                           ...item,
                                           ...values,
                                         },
-                                        formViewRelatedCoId: selectedObject?.id,
+                                        listViewRelatedCoId: selectedObject?.id,
                                       };
                                       const res: any =
                                         await objectApi.addListViewToApplication(
@@ -953,50 +1171,178 @@ const BusinessObjectConfig: React.FC = () => {
                             }
                             onFinish={async (values) => {
                               const newForm = {
-                                createTime: "",
-                                updateTime: "",
-                                coFormViewName: "",
-                                status: "DRAFT",
-                                description: "",
-                                customObjectId: "",
-                                pcViewComponentList: [],
-                                mobileViewComponentList: [],
-                                pcViewComponentMappingFieldInfoList: [],
-                                mobileViewComponentMappingFieldInfoList: [],
-                                extendConfig: {},
-                                currentViewVersion: "1.0.0",
-                                coFormViewVersionList: [],
-                                coFormViewLogList: [],
-                                ...values,
+                                coDetailView: {
+                                  createTime: "",
+                                  updateTime: "",
+                                  coDetailViewName: "",
+                                  status: "DRAFT",
+                                  description: "",
+                                  customObjectId: "",
+                                  pcViewComponentList: [],
+                                  mobileViewComponentList: [],
+                                  pcViewComponentMappingFieldInfoList: [],
+                                  mobileViewComponentMappingFieldInfoList: [],
+                                  extendConfig: {},
+                                  currentViewVersion: "1.0.0",
+                                  coFormViewVersionList: [],
+                                  coFormViewLogList: [],
+                                  ...values,
+                                },
+                                detailViewRelatedCoId: selectedObject?.id,
                               };
-                              const res = await formApi.addForm(newForm);
+                              const res: any =
+                                await objectApi.addDetailViewToApplication(
+                                  newForm
+                                );
+                              if (res.code === "200") {
+                                message.success("添加详情视图成功");
+                                getFormViewList();
+                                return true;
+                              } else {
+                                message.error("添加视图失败，请检查");
+                                return false;
+                              }
                             }}
                           >
                             <ProForm.Group>
                               <ProFormText
                                 width="md"
-                                name="coFormViewName"
-                                label="表单视图名称"
+                                name="coDetailViewName"
+                                label="详情视图名称"
                                 rules={[
                                   {
                                     required: true,
-                                    message: "请输入表单视图名称",
+                                    message: "请输入详情视图名称",
                                   },
                                 ]}
                               />
                             </ProForm.Group>
                             <ProFormTextArea
                               name="description"
-                              label="表单视图描述"
+                              label="详情视图描述"
                             />
                           </ModalForm>
                         }
                       >
-                        <CustomEmpty
-                          description={"暂无详情视图"}
-                          image="contentEmpty"
-                          size={200}
-                        />
+                        {DetailViewList.length > 0 ? (
+                          DetailViewList.map((item: any, index: number) => (
+                            <div className="flex items-center justify-between p-1 transition-all hover:bg-[#f5f5f5] cursor-pointer">
+                              {/* 详情视图名称 */}
+                              <div>
+                                <p className="text-[14px] font-bold">
+                                  {item?.coDetailViewName}
+                                </p>
+                                <p className="text-[12px] text-[#666]">
+                                  {item?.description}
+                                </p>
+                                <p className="text-[12px] text-[#666]">
+                                  版本：{item?.currentViewVersion}
+                                </p>
+                                <p className="text-[12px] text-[#666]">
+                                  创建时间：{item?.createTime}
+                                </p>
+                                <p className="text-[12px] text-[#666]">
+                                  更新时间：{item?.updateTime}
+                                </p>
+                              </div>
+                              {/* 操作 */}
+                              <div>
+                                <Button
+                                  type="text"
+                                  color="blue"
+                                  onClick={() => {
+                                    window.open(
+                                      `/sys/detailDesign?detailViewId=${item.id}&objectId=${selectedObject?.id}&appId=${appId}`
+                                    );
+                                  }}
+                                >
+                                  设计
+                                </Button>
+                                <ModalForm
+                                  title="编辑详情视图"
+                                  modalProps={{
+                                    destroyOnHidden: true,
+                                    closable: false,
+                                  }}
+                                  trigger={<Button type="text">编辑</Button>}
+                                  onFinish={async (values) => {
+                                    const newForm = {
+                                      coDetailView: {
+                                        ...item,
+                                        ...values,
+                                      },
+                                      detailViewRelatedCoId: selectedObject?.id,
+                                    };
+                                    const res: any =
+                                      await objectApi.addDetailViewToApplication(
+                                        newForm
+                                      );
+                                    if (res.code === "200") {
+                                      message.success("编辑视图成功");
+                                      getDetailViewList();
+                                      return true;
+                                    } else {
+                                      message.error("编辑视图失败，请检查");
+                                      return false;
+                                    }
+                                  }}
+                                >
+                                  <ProForm.Group>
+                                    <ProFormText
+                                      initialValue={item?.coDetailViewName}
+                                      width="md"
+                                      name="coDetailViewName"
+                                      label="详情视图名称"
+                                      rules={[
+                                        {
+                                          required: true,
+                                          message: "请输入详情视图名称",
+                                        },
+                                      ]}
+                                    />
+                                  </ProForm.Group>
+                                  <ProFormTextArea
+                                    name="description"
+                                    label="详情视图描述"
+                                    initialValue={item?.description}
+                                  />
+                                </ModalForm>
+
+                                <Button
+                                  type="text"
+                                  danger
+                                  onClick={() =>
+                                    Modal.confirm({
+                                      title: "确认删除吗？",
+                                      okText: "确认",
+                                      okType: "danger",
+                                      onOk: async () => {
+                                        const res: any =
+                                          await objectApi.deleteDetailViewToApplication(
+                                            {
+                                              id: item.id,
+                                            }
+                                          );
+                                        if (res.code === "200") {
+                                          message.success("删除视图成功");
+                                          getFormViewList();
+                                        }
+                                      },
+                                    })
+                                  }
+                                >
+                                  删除
+                                </Button>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <CustomEmpty
+                            description={"暂无详情视图"}
+                            image="contentEmpty"
+                            size={200}
+                          />
+                        )}
                       </Card>
                     </Col>
                   </Row>
@@ -1005,6 +1351,71 @@ const BusinessObjectConfig: React.FC = () => {
               {
                 label: "高级配置",
                 key: "4",
+                children: (
+                  <div className="h-[calc(100vh-270px)] overflow-x-hidden overflow-y-auto">
+                    <Row gutter={[16, 16]}>
+                      <Col span={12}>
+                        <FormItem
+                          name={[
+                            "serialNumberTemplate",
+                            "serialNumberRuleName",
+                          ]}
+                          label="序列号规则名称"
+                        >
+                          <Input
+                            placeholder="请输入序列号规则名称"
+                            maxLength={64}
+                          />
+                        </FormItem>
+                      </Col>
+                      <Col span={12}>
+                        <FormItem
+                          name={["serialNumberTemplate", "serialNumberRuleTag"]}
+                          label="序列号规则标签"
+                        >
+                          <Input
+                            placeholder="请输入序列号规则标签"
+                            maxLength={64}
+                          />
+                        </FormItem>
+                      </Col>
+                    </Row>
+                    <FormItem
+                      name={[
+                        "coInstanceDataLockedConfig",
+                        "additionalProperties1",
+                        "lockName",
+                      ]}
+                      label="锁名称"
+                    >
+                      <Input placeholder="请输入锁名称" maxLength={64} />
+                    </FormItem>
+                    <FormItem
+                      name={[
+                        "coInstanceDataLockedConfig",
+                        "additionalProperties1",
+                        "lockKey",
+                      ]}
+                      label="锁标识"
+                    >
+                      <Input placeholder="请输入锁标识" maxLength={64} />
+                    </FormItem>
+                    <FormItem
+                      name={[
+                        "coInstanceDataLockedConfig",
+                        "additionalProperties1",
+                        "lockDescription",
+                      ]}
+                      label="锁描述"
+                    >
+                      <Input.TextArea placeholder="请输入锁描述" rows={3} />
+                    </FormItem>
+                  </div>
+                ),
+              },
+              {
+                label: "索引配置",
+                key: "5",
                 children: (
                   <div className="h-[calc(100vh-270px)] overflow-x-hidden overflow-y-auto">
                     <Row gutter={[16, 16]}>

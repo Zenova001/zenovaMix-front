@@ -148,6 +148,11 @@ const ExtendedComponentsList = [
     value: "custom_objectSelect",
     icon: "nova-duixiangxuanze",
   },
+  {
+    label: "关联对象",
+    value: "custom_relationObjectSelect",
+    icon: "nova-guanlianduixiang",
+  },
 ];
 
 const OtherComponentsList = [
