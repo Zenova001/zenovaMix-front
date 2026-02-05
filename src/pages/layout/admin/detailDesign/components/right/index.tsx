@@ -1,4 +1,5 @@
 import { useModel } from "@umijs/max";
+import AssociatedObjectConfig from "./config/associatedObject";
 import DashboardConfig from "./config/dashboard";
 import DataCardConfig from "./config/dataCard";
 import ListConfig from "./config/list";
@@ -9,11 +10,14 @@ const configComponents: any = {
   custom_list: ListConfig,
   custom_dataCard: DataCardConfig,
   custom_dashboard: DashboardConfig,
+  custom_associatedObject: AssociatedObjectConfig,
 };
+
 const Right = () => {
   const { selectedListComponent } = useModel("list");
   const ConfigComponent =
     configComponents[selectedListComponent?.componentType] || null;
+
   return (
     <div className="w-full h-full overflow-y-auto overflow-x-hidden">
       {selectedListComponent?.componentType ? (
@@ -29,4 +33,5 @@ const Right = () => {
     </div>
   );
 };
+
 export default Right;

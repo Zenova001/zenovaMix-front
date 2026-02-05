@@ -155,7 +155,7 @@ const ExtendedComponentsList = [
   },
 ];
 
-const OtherComponentsList = [
+const ContainerComponentsList = [
   {
     label: "页签容器",
     value: "custom_tabContainer",
@@ -166,5 +166,24 @@ const OtherComponentsList = [
     value: "custom_cardContainer",
     icon: "nova-kapianrongqi",
   },
+  {
+    label: "表格容器",
+    value: "custom_tableContainer",
+    icon: "nova-biaoge",
+  },
+  {
+    label: "栅格容器",
+    value: "custom_gridContainer",
+    icon: "nova-zhage",
+  },
 ];
-export { BasicComponentsList, ExtendedComponentsList, OtherComponentsList };
+
+// 保持向后兼容，OtherComponentsList 作为 ContainerComponentsList 的别名
+const OtherComponentsList = ContainerComponentsList;
+
+export {
+  BasicComponentsList,
+  ExtendedComponentsList,
+  ContainerComponentsList,
+  OtherComponentsList,
+};

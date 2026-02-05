@@ -1,3 +1,6 @@
+/**
+ * 详情页设计器基础组件列表
+ */
 export const detailBasicComponents = [
   {
     label: "标题栏",
@@ -24,4 +27,23 @@ export const detailBasicComponents = [
     value: "custom_cardContainer",
     icon: "nova-kapianrongqi",
   },
+];
+
+/**
+ * 详情页设计器扩展组件列表
+ */
+export const detailExtendedComponents = [
+  {
+    label: "关联对象",
+    value: "custom_associatedObject",
+    icon: "nova-guanlianduixiang",
+  },
+];
+
+/**
+ * 所有详情页组件列表
+ */
+export const allDetailComponents = [
+  ...detailBasicComponents,
+  ...detailExtendedComponents,
 ];

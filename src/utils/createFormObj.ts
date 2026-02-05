@@ -26,6 +26,8 @@ import CustomTableHeader from "@/plugins/form/CustomTableHeader";
 import CustomTemplateImport from "@/plugins/form/CustomTemplateImport";
 import CustomUpload from "@/plugins/form/CustomUpload";
 import CustomDateTimePicker from "@/plugins/form/CutomDateTimePicker";
+import CustomTableContainer from "@/plugins/form/CustomTableContainer";
+import CustomGridContainer from "@/plugins/form/CustomGridContainer";
 import { v4 as uuidv4 } from "uuid";
 const createFormObj = (type: string) => {
   if (type === "custom_input") {
@@ -1491,6 +1493,110 @@ const createFormObj = (type: string) => {
       viewAuthorityArray: [],
     };
     return new CustomRelationObjectSelect(obj);
+  }
+  // 表格容器
+  if (type === "custom_tableContainer") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "container",
+      componentId: uuidv4(),
+      componentType: "custom_tableContainer",
+      componentName: "表格容器",
+      componentIcon: "nova-biaoge",
+      componentLabel: "表格容器",
+      componentValue: [],
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: false,
+        disabled: false,
+      },
+      creator: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifier: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {
+        rows: 2,
+        cols: 2,
+        cellComponents: {},
+        mergedCells: [],
+        showBorder: true,
+        borderStyle: "solid",
+        borderColor: "#e8e8e8",
+        borderWidth: 1,
+        headerConfig: {
+          show: false,
+          labels: [],
+          bgColor: "#fafafa",
+        },
+      },
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomTableContainer(obj);
+  }
+  // 栅格容器
+  if (type === "custom_gridContainer") {
+    const obj = {
+      isPreset: false,
+      componentCategory: "container",
+      componentId: uuidv4(),
+      componentType: "custom_gridContainer",
+      componentName: "栅格容器",
+      componentIcon: "nova-zhage",
+      componentLabel: "栅格容器",
+      componentValue: [],
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      componentSetting: {
+        isHide: false,
+        span: 24,
+        offset: 0,
+        isShowLabel: false,
+        disabled: false,
+      },
+      creator: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifier: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {
+        columns: [
+          { id: "col_1", span: 12, offset: 0, components: [] },
+          { id: "col_2", span: 12, offset: 0, components: [] },
+        ],
+        gutter: [16, 16],
+        justify: "start",
+        align: "top",
+        wrap: true,
+        bgColor: "transparent",
+        padding: 0,
+        enableResponsive: false,
+      },
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    };
+    return new CustomGridContainer(obj);
   }
   return;
 };

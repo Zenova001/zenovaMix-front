@@ -1,10 +1,12 @@
 import { v4 as uuidv4 } from "uuid";
+import CustomAssociatedObject from "../CustomAssociatedObject";
 import CustomCardContainer from "../CustomCardContainer";
 import CustomDashboard from "../CustomDashboard";
 import CustomDataCard from "../CustomDataCard";
 import CustomList from "../CustomList";
 import CustomTabContainer from "../CustomTabContainer";
 import CustomTitle from "../CustomTitle";
+
 const createDetailObj = (type: string) => {
   if (type === "custom_title") {
     const obj = {
@@ -243,6 +245,64 @@ const createDetailObj = (type: string) => {
         hrupImg: "",
       },
       extendAttributes: {},
+      editAuthorityArray: [],
+      viewAuthorityArray: [],
+    });
+  } else if (type === "custom_associatedObject") {
+    // 关联对象组件
+    return new CustomAssociatedObject({
+      componentCategory: "list",
+      componentId: uuidv4(),
+      componentType: "custom_associatedObject",
+      componentName: "关联对象",
+      componentIcon: "nova-guanlianduixiang",
+      componentLabel: "关联对象",
+      componentValue: "",
+      componentEvents: [],
+      componentStyles: "",
+      fieldValue: "",
+      componentSetting: {
+        span: 24,
+        offset: 0,
+      },
+      creator: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      modifier: {
+        hrupId: null,
+        hrupName: "",
+        hrupType: "",
+        hrupImg: "",
+      },
+      extendAttributes: {
+        // 关联对象配置列表
+        associatedObjects: [],
+        // 主对象ID
+        mainObjectId: "",
+        // 主对象表单视图ID
+        mainFormViewId: "",
+        // 当前激活的 Tab Key
+        activeTabKey: "",
+        // Tab 位置
+        tabPosition: "top",
+        // Tab 类型
+        tabType: "line",
+        // 是否显示新增按钮
+        showAddButton: true,
+        // 是否显示删除按钮
+        showDeleteButton: true,
+        // 是否显示编辑按钮
+        showEditButton: true,
+        // 表格分页配置
+        pagination: {
+          pageSize: 10,
+          showSizeChanger: true,
+          showQuickJumper: true,
+        },
+      },
       editAuthorityArray: [],
       viewAuthorityArray: [],
     });

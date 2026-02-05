@@ -271,5 +271,41 @@ const objectApi = {
       params
     );
   },
+  /**
+   * 获取关联对象实例列表接口
+   * @param params.associatedObjectTable 关联对象表
+   * @param params.associatedObjectCbiTagField 第一处锚定的字段
+   * @param params.associatedObjectCbiTag 主对象ID+主对象表单视图ID+关联对象组件ID，以下划线隔开
+   */
+  getAssociatedCbiList: (params?: any) => {
+    return fileAlovaInstance.Get(
+      "/api/restful/object/coBaseInstance/getAssociatedCbiList",
+      { params }
+    );
+  },
+  /**
+   * 获取对象列表接口
+   */
+  getObjectList: (params?: any) => {
+    return fileAlovaInstance.Post(
+      "/api/restful/object/customObject/getCustomObjectPageInfoByFilterConditions",
+      params
+    );
+  },
+  /**
+   * 获取对象字段列表接口
+   */
+  getObjectFieldList: (params?: any) => {
+    return fileAlovaInstance.Get(
+      "/api/restful/object/coField/getCoFieldListByCoId",
+      { params }
+    );
+  },
 };
+
+// 导出单独的 API 方法以便直接引用
+export const getAssociatedCbiList = objectApi.getAssociatedCbiList;
+export const getObjectList = objectApi.getObjectList;
+export const getObjectFieldList = objectApi.getObjectFieldList;
+
 export default objectApi;
